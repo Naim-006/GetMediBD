@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_portal_title">Admin Portal</string>
+    <string name="admin_drawer_open">Open navigation drawer</string>
+    <string name="admin_drawer_close">Close navigation drawer</string>
+    <string name="admin_nav_header_title">GetMediBD Admin</string>
+    <string name="admin_nav_header_subtitle">Operations &amp; Governance</string>
+
+    <!-- Section Titles -->
+    <string name="admin_section_dashboard">Admin Dashboard</string>
+    <string name="admin_section_users">Users Management</string>
+    <string name="admin_section_pharmacies">Pharmacies</string>
+    <string name="admin_section_medicines">Medicines Catalog</string>
+    <string name="admin_section_orders">Orders</string>
+    <string name="admin_section_prescriptions">Prescriptions</string>
+    <string name="admin_section_payments">Payments</string>
+    <string name="admin_section_complaints">Complaints</string>
+    <string name="admin_section_reports">Reports &amp; Analytics</string>
+
+    <!-- Section Subtitles / Descriptions -->
+    <string name="admin_desc_dashboard">System overview and module shortcuts</string>
+    <string name="admin_desc_users">Manage customers, riders, and staff accounts</string>
+    <string name="admin_desc_pharmacies">Verify licenses and monitor pharmacy partners</string>
+    <string name="admin_desc_medicines">Audit medicine catalog and pricing</string>
+    <string name="admin_desc_orders">Track active and completed orders</string>
+    <string name="admin_desc_prescriptions">Review flagged prescription matches</string>
+    <string name="admin_desc_payments">Monitor settlements and transactions</string>
+    <string name="admin_desc_complaints">Resolve customer and partner disputes</string>
+    <string name="admin_desc_reports">Inspect platform metrics and exports</string>
+
+    <!-- Home Overview & KPIs -->
+    <string name="admin_home_welcome">Operations Overview</string>
+    <string name="admin_home_sync_status">Ready for Supabase sync</string>
+    <string name="admin_home_modules_heading">Admin Modules</string>
+    <string name="admin_kpi_placeholder">—</string>
+    <string name="admin_kpi_total_users">Total Users</string>
+    <string name="admin_kpi_pending_pharmacies">Pending Pharmacies</string>
+    <string name="admin_kpi_active_orders">Active Orders</string>
+    <string name="admin_kpi_open_complaints">Open Complaints</string>
+
+    <!-- List Scaffold -->
+    <string name="admin_search_hint">Search records…</string>
+    <string name="admin_filter_all">All</string>
+    <string name="admin_empty_title">No records synced yet</string>
+    <string name="admin_empty_subtitle">Connect Supabase repository to load live data for this module.</string>
+    <string name="admin_loading">Loading…</string>
+</resources>

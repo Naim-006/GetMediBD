@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.payments;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Payments Fragment
+ * Admin module fragment for monitoring payments and settlements.
  */
-public class PaymentsFragment extends Fragment {
-    
+public class PaymentsFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.PAYMENTS;
     }
 }

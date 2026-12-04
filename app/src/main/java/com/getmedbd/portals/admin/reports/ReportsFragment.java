@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.reports;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Reports Fragment
+ * Admin module fragment for viewing platform reports and analytics.
  */
-public class ReportsFragment extends Fragment {
-    
+public class ReportsFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.REPORTS;
     }
 }

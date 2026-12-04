@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.complaints;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Complaints Fragment
+ * Admin module fragment for resolving customer and partner complaints.
  */
-public class ComplaintsFragment extends Fragment {
-    
+public class ComplaintsFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.COMPLAINTS;
     }
 }

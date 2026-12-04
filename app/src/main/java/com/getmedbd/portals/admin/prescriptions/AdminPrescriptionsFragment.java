@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.prescriptions;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Admin Prescriptions Fragment
+ * Admin module fragment for reviewing flagged prescription matches.
  */
-public class AdminPrescriptionsFragment extends Fragment {
-    
+public class AdminPrescriptionsFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.PRESCRIPTIONS;
     }
 }

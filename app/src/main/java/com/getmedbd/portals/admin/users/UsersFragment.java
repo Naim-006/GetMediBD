@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.users;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Users Fragment
+ * Admin module fragment for managing platform user accounts.
  */
-public class UsersFragment extends Fragment {
-    
+public class UsersFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.USERS;
     }
 }

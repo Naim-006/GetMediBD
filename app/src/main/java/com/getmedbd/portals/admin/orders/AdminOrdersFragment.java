@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.orders;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Admin Orders Fragment
+ * Admin module fragment for monitoring platform orders.
  */
-public class AdminOrdersFragment extends Fragment {
-    
+public class AdminOrdersFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.ORDERS;
     }
 }

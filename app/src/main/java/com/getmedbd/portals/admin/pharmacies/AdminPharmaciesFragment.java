@@ -1,16 +1,18 @@
 package com.getmedbd.portals.admin.pharmacies;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+
+import com.getmedbd.portals.admin.base.AdminSection;
+import com.getmedbd.portals.admin.base.BaseAdminListFragment;
 
 /**
- * Admin Pharmacies Fragment
+ * Admin module fragment for verifying and managing pharmacy partners.
  */
-public class AdminPharmaciesFragment extends Fragment {
-    
+public class AdminPharmaciesFragment extends BaseAdminListFragment {
+
+    @NonNull
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+    protected AdminSection getAdminSection() {
+        return AdminSection.PHARMACIES;
     }
 }
