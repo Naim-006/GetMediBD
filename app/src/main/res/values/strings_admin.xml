@@ -98,4 +98,74 @@
     <string name="admin_user_confirm">Confirm</string>
     <string name="admin_user_cancel">Cancel</string>
     <string name="admin_user_status_updated">User account status updated.</string>
+
+    <!-- Dosage Forms -->
+    <string name="admin_dosage_tablet">Tablet</string>
+    <string name="admin_dosage_capsule">Capsule</string>
+    <string name="admin_dosage_syrup">Syrup</string>
+    <string name="admin_dosage_injection">Injection</string>
+    <string name="admin_dosage_ointment">Ointment</string>
+    <string name="admin_dosage_drops">Drops</string>
+    <string name="admin_dosage_other">Other</string>
+
+    <!-- Medicine & Category Validation Errors -->
+    <string name="admin_error_brand_name_required">Brand name is required.</string>
+    <string name="admin_error_generic_name_required">Generic name is required.</string>
+    <string name="admin_error_name_too_short">Must be at least 2 characters.</string>
+    <string name="admin_error_strength_required">Strength is required (e.g., 500mg).</string>
+    <string name="admin_error_strength_invalid">Strength must include a number (e.g., 500mg).</string>
+    <string name="admin_error_price_required">Unit price is required.</string>
+    <string name="admin_error_price_positive">Unit price must be greater than 0.</string>
+    <string name="admin_error_price_invalid">Enter a valid numeric price.</string>
+    <string name="admin_error_category_name_required">Category name is required.</string>
+
+    <!-- Medicine & Category Management -->
+    <string name="admin_tab_medicines">Medicines</string>
+    <string name="admin_tab_categories">Categories</string>
+    <string name="admin_medicine_search_hint">Search brand, generic, manufacturer, or category…</string>
+    <string name="admin_category_search_hint">Search categories by name or description…</string>
+    <string name="admin_filter_rx_required">Prescription Required</string>
+    <string name="admin_filter_otc">OTC</string>
+    <string name="admin_filter_inactive">Inactive</string>
+    <string name="admin_add_medicine">Add Medicine</string>
+    <string name="admin_edit_medicine">Edit Medicine</string>
+    <string name="admin_add_category">Add Category</string>
+    <string name="admin_edit_category">Edit Category</string>
+    <string name="admin_medicine_empty_title">No medicines in catalog</string>
+    <string name="admin_medicine_empty_subtitle">Tap Add Medicine or refresh once connected to Supabase.</string>
+    <string name="admin_category_empty_title">No medicine categories</string>
+    <string name="admin_category_empty_subtitle">Tap Add Category or refresh once connected to Supabase.</string>
+    <string name="admin_rx_badge">Rx</string>
+    <string name="admin_otc_badge">OTC</string>
+    <string name="admin_price_bdt_format">৳ %1$.2f</string>
+    <string name="admin_generic_strength_format">%1$s • %2$s</string>
+    <string name="admin_category_count_format">%1$d medicines</string>
+    <string name="admin_edit">Edit</string>
+    <string name="admin_delete">Delete</string>
+    <string name="admin_save">Save</string>
+
+    <!-- Medicine Form Fields -->
+    <string name="admin_field_brand_name">Brand Name</string>
+    <string name="admin_field_generic_name">Generic Name</string>
+    <string name="admin_field_strength">Strength (e.g., 500mg)</string>
+    <string name="admin_field_dosage_form">Dosage Form</string>
+    <string name="admin_field_manufacturer">Manufacturer</string>
+    <string name="admin_field_category">Category</string>
+    <string name="admin_field_category_uncategorized">Uncategorized</string>
+    <string name="admin_field_unit_price">Unit Price (BDT ৳)</string>
+    <string name="admin_field_rx_required">Prescription Required</string>
+    <string name="admin_field_active">Active</string>
+
+    <!-- Category Form Fields -->
+    <string name="admin_field_category_name">Category Name</string>
+    <string name="admin_field_category_description">Description</string>
+
+    <!-- Confirmations & Feedback -->
+    <string name="admin_confirm_delete_title">Delete Record?</string>
+    <string name="admin_confirm_delete_medicine_msg">Delete medicine \"%1$s\" from the catalog?</string>
+    <string name="admin_confirm_delete_category_msg">Delete category \"%1$s\"?</string>
+    <string name="admin_medicine_saved">Medicine saved.</string>
+    <string name="admin_medicine_deleted">Medicine deleted.</string>
+    <string name="admin_category_saved">Category saved.</string>
+    <string name="admin_category_deleted">Category deleted.</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import com.getmedbd.R;
 import com.getmedbd.databinding.DialogAdminPharmacyVerificationBinding;
 import com.getmedbd.portals.admin.base.AdminInputValidator;
+import com.getmedbd.portals.admin.base.ValidationResult;
 import com.getmedbd.portals.admin.model.AdminPharmacyRecord;
 import com.getmedbd.portals.admin.model.VerificationStatus;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -145,11 +146,11 @@ public class PharmacyVerificationDialog extends BottomSheetDialogFragment {
             String reason = binding.etRejectionReason.getText() != null
                     ? binding.etRejectionReason.getText().toString()
                     : "";
-            AdminInputValidator.ValidationResult result =
-                    AdminInputValidator.validateRejectionReason(reason);
+            ValidationResult result =
+                    AdminInputValidator.validateRejectionReason(requireContext(), reason);
 
             if (!result.isValid()) {
-                binding.tilRejectionReason.setError(getString(result.getErrorMessageRes()));
+                binding.tilRejectionReason.setError(result.getErrorMessage());
                 return;
             }
             binding.tilRejectionReason.setError(null);
