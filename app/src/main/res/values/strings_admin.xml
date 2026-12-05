@@ -44,4 +44,58 @@
     <string name="admin_empty_title">No records synced yet</string>
     <string name="admin_empty_subtitle">Connect Supabase repository to load live data for this module.</string>
     <string name="admin_loading">Loading…</string>
+    <string name="admin_refresh">Refresh</string>
+
+    <!-- Statuses & Roles -->
+    <string name="admin_status_pending">Pending</string>
+    <string name="admin_status_verified">Verified</string>
+    <string name="admin_status_rejected">Rejected</string>
+    <string name="admin_status_suspended">Suspended</string>
+    <string name="admin_status_active">Active</string>
+    <string name="admin_status_inactive">Inactive</string>
+
+    <string name="admin_role_customer">Customer</string>
+    <string name="admin_role_pharmacy">Pharmacy</string>
+    <string name="admin_role_rider">Rider</string>
+    <string name="admin_role_admin">Admin</string>
+
+    <!-- Pharmacy Verification Module -->
+    <string name="admin_pharmacy_search_hint">Search by name, license, or address…</string>
+    <string name="admin_pharmacy_empty_title">No pharmacies to review</string>
+    <string name="admin_pharmacy_empty_subtitle">Pharmacy verification requests will appear here once synced with Supabase.</string>
+    <string name="admin_pharmacy_license_format">License: %1$s</string>
+    <string name="admin_pharmacy_owner_format">Owner: %1$s</string>
+    <string name="admin_pharmacy_phone_format">Phone: %1$s</string>
+    <string name="admin_pharmacy_document_format">Document: %1$s</string>
+    <string name="admin_pharmacy_document_none">No document URL attached</string>
+    <string name="admin_pharmacy_review">Review</string>
+    <string name="admin_pharmacy_approve">Approve</string>
+    <string name="admin_pharmacy_reject">Reject</string>
+    <string name="admin_pharmacy_suspend">Suspend</string>
+    <string name="admin_pharmacy_dialog_title">Pharmacy Verification</string>
+    <string name="admin_pharmacy_rejection_reason_hint">Rejection reason (required to reject)</string>
+    <string name="admin_pharmacy_approved_msg">Pharmacy approved.</string>
+    <string name="admin_pharmacy_rejected_msg">Pharmacy rejected.</string>
+    <string name="admin_pharmacy_suspended_msg">Pharmacy suspended.</string>
+    <string name="admin_error_rejection_reason_required">Please enter a rejection reason.</string>
+    <string name="admin_error_rejection_reason_short">Rejection reason must be at least 5 characters.</string>
+
+    <!-- User Management Module -->
+    <string name="admin_user_search_hint">Search by name, email, or phone…</string>
+    <string name="admin_user_empty_title">No user accounts synced</string>
+    <string name="admin_user_empty_subtitle">Registered customers, pharmacies, and riders will appear here once synced with Supabase.</string>
+    <string name="admin_filter_customers">Customers</string>
+    <string name="admin_filter_pharmacies">Pharmacies</string>
+    <string name="admin_filter_riders">Riders</string>
+    <string name="admin_user_orders_format">Total Orders: %1$d</string>
+    <string name="admin_user_dialog_title">Account Details</string>
+    <string name="admin_user_activate">Activate Account</string>
+    <string name="admin_user_suspend">Suspend Account</string>
+    <string name="admin_user_confirm_suspend_title">Suspend Account?</string>
+    <string name="admin_user_confirm_suspend_msg">Suspend %1$s? They will lose portal access until reactivated.</string>
+    <string name="admin_user_confirm_activate_title">Activate Account?</string>
+    <string name="admin_user_confirm_activate_msg">Restore active access for %1$s?</string>
+    <string name="admin_user_confirm">Confirm</string>
+    <string name="admin_user_cancel">Cancel</string>
+    <string name="admin_user_status_updated">User account status updated.</string>
 </resources>
