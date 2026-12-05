@@ -122,4 +122,25 @@ public final class AdminInputValidator {
         }
         return ValidationResult.ok();
     }
+
+    /**
+     * Validates an admin note required for order cancellation or prescription flag/rejection.
+     */
+    @NonNull
+    public static ValidationResult validateAdminNote(
+            @NonNull Context context,
+            @Nullable String note
+    ) {
+        if (note == null || note.trim().isEmpty()) {
+            return ValidationResult.error(
+                    context.getString(R.string.admin_error_admin_note_required)
+            );
+        }
+        if (note.trim().length() < MIN_REJECTION_REASON_LENGTH) {
+            return ValidationResult.error(
+                    context.getString(R.string.admin_error_admin_note_short)
+            );
+        }
+        return ValidationResult.ok();
+    }
 }
