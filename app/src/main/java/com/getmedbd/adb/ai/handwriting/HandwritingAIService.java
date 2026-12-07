@@ -172,6 +172,13 @@ public class HandwritingAIService {
     }
 
     public String correctOcrWithAI(String rawOcrText) {
-        return null;
+        if (rawOcrText == null || rawOcrText.trim().isEmpty()) {
+            return "";
+        }
+        String prompt = "Fix any misspelled medicine names and dosages in this OCR text. "
+                + "Return only the cleaned medicine lines:\n" + rawOcrText;
+        String payload = buildTextRequestJson(prompt);
+        String corrected = sendGeminiRequest(payload);
+        return corrected.isEmpty() ? rawOcrText : corrected;
     }
 }
