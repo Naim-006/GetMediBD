@@ -49,6 +49,35 @@ public class HandwritingAIService {
         return Base64.getEncoder().encodeToString(bytes);
     }
 
+    protected String buildVisionRequestJson(String prompt, String mimeType, String base64Image) {
+        String safePrompt = escapeJson(prompt);
+        return "{"
+                + "\"contents\":[{"
+                + "\"parts\":["
+                + "{\"text\":\"" + safePrompt + "\"},"
+                + "{\"inline_data\":{\"mime_type\":\"" + mimeType + "\",\"data\":\"" + base64Image + "\"}}"
+                + "]"
+                + "}]"
+                + "}";
+    }
+
+    protected String buildTextRequestJson(String prompt) {
+        return "{"
+                + "\"contents\":[{"
+                + "\"parts\":[{\"text\":\"" + escapeJson(prompt) + "\"}]"
+                + "}]"
+                + "}";
+    }
+
+    protected String escapeJson(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
+    }
+
     public String analyzeHandwrittenPrescription(String imagePath) {
         return null;
     }
