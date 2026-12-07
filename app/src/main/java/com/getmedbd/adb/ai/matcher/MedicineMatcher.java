@@ -3,7 +3,10 @@ package com.getmedbd.adb.ai.matcher;
 import com.getmedbd.db.models.ExtractedMedicineItem;
 import com.getmedbd.db.models.Medicine;
 import com.getmedbd.db.models.PrescriptionMatchResult;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Medicine Matcher Engine
@@ -12,9 +15,35 @@ import java.util.List;
  */
 public class MedicineMatcher {
 
+    private static final Pattern DOSAGE_PATTERN =
+            Pattern.compile("(\\d+\\s*(?:mg|ml|mcg|g)|\\d\\+\\d\\+\\d)", Pattern.CASE_INSENSITIVE);
+
     public List<ExtractedMedicineItem> parsePrescriptionLines(String rawExtractedText) {
-        // Parse raw text into structured medicine tokens (name, dosage, frequency, duration)
-        return null;
+        List<ExtractedMedicineItem> items = new ArrayList<>();
+        if (rawExtractedText == null || rawExtractedText.trim().isEmpty()) {
+            return items;
+        }
+
+        String[] lines = rawExtractedText.split("\\r?\\n");
+        for (String line : lines) {
+            String cleaned = line.trim().replaceFirst("^[-*•\\d.)\\s]+", "");
+            if (cleaned.length() < 2) {
+                continue;
+            }
+            ExtractedMedicineItem item = new ExtractedMedicineItem();
+            item.setRawScannedText(cleaned);
+            item.setDosage(extractDosageHint(cleaned));
+            items.add(item);
+        }
+        return items;
+    }
+
+    private String extractDosageHint(String line) {
+        Matcher matcher = DOSAGE_PATTERN.matcher(line);
+        if (matcher.find()) {
+            return matcher.group(1).trim();
+        }
+        return "";
     }
 
     public PrescriptionMatchResult matchAgainstCatalog(String extractedText, List<Medicine> catalog) {
