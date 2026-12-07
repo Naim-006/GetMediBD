@@ -3,8 +3,8 @@ package com.getmedbd.ai.prescription;
 import android.graphics.Bitmap;
 import com.getmedbd.ai.handwriting.HandwritingAIService;
 import com.getmedbd.ai.matcher.MedicineMatcher;
-import com.getmedbd.data.models.Medicine;
-import com.getmedbd.data.models.PrescriptionMatchResult;
+import com.getmedbd.db.models.Medicine;
+import com.getmedbd.db.models.PrescriptionMatchResult;
 import com.getmedbd.ocr.tesseract.TesseractOCRService;
 import java.util.List;
 

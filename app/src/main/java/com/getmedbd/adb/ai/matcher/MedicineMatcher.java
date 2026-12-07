@@ -1,8 +1,8 @@
 package com.getmedbd.ai.matcher;
 
-import com.getmedbd.data.models.Medicine;
-import com.getmedbd.data.models.PrescriptionMatchResult;
-import com.getmedbd.data.models.ExtractedMedicineItem;
+import com.getmedbd.db.models.Medicine;
+import com.getmedbd.db.models.PrescriptionMatchResult;
+import com.getmedbd.db.models.ExtractedMedicineItem;
 import java.util.List;
 
 /**
