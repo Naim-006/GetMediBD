@@ -3,35 +3,51 @@
     <!-- Spacing -->
     <dimen name="spacing_xs">4dp</dimen>
     <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_12">12dp</dimen>
     <dimen name="spacing_md">16dp</dimen>
+    <dimen name="spacing_20">20dp</dimen>
     <dimen name="spacing_lg">24dp</dimen>
     <dimen name="spacing_xl">32dp</dimen>
-    
+
     <!-- Text Size -->
-    <dimen name="text_xs">12sp</dimen>
-    <dimen name="text_sm">14sp</dimen>
-    <dimen name="text_md">16sp</dimen>
+    <dimen name="text_xs">11sp</dimen>
+    <dimen name="text_sm">13sp</dimen>
+    <dimen name="text_md">15sp</dimen>
     <dimen name="text_lg">18sp</dimen>
-    <dimen name="text_xl">20sp</dimen>
-    <dimen name="text_xx">24sp</dimen>
-    
+    <dimen name="text_xl">22sp</dimen>
+    <dimen name="text_xx">28sp</dimen>
+    <dimen name="text_hero">34sp</dimen>
+
     <!-- Button Height -->
-    <dimen name="button_height">48dp</dimen>
-    <dimen name="button_height_small">36dp</dimen>
-    
-    <!-- Border Radius -->
-    <dimen name="radius_sm">4dp</dimen>
-    <dimen name="radius_md">8dp</dimen>
-    <dimen name="radius_lg">16dp</dimen>
-    
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="button_height_small">38dp</dimen>
+    <dimen name="icon_button_size">42dp</dimen>
+
+    <!-- Sculpted Geometry Radii -->
+    <dimen name="radius_sm">12dp</dimen>
+    <dimen name="radius_md">18dp</dimen>
+    <dimen name="radius_lg">24dp</dimen>
+    <dimen name="radius_card">26dp</dimen>
+    <dimen name="radius_card_lg">30dp</dimen>
+    <dimen name="radius_sheet">36dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+
+    <!-- Blur & Specular Stroke -->
+    <dimen name="glass_blur_radius">22dp</dimen>
+    <dimen name="glass_stroke_width">1dp</dimen>
+
     <!-- Icon Size -->
     <dimen name="icon_sm">16dp</dimen>
-    <dimen name="icon_md">24dp</dimen>
-    <dimen name="icon_lg">32dp</dimen>
+    <dimen name="icon_md">22dp</dimen>
+    <dimen name="icon_lg">30dp</dimen>
     <dimen name="icon_xl">48dp</dimen>
-    
+
     <!-- Elevation -->
-    <dimen name="elevation_sm">2dp</dimen>
+    <dimen name="elevation_sm">0dp</dimen>
     <dimen name="elevation_md">4dp</dimen>
-    <dimen name="elevation_lg">8dp</dimen>
+    <dimen name="elevation_lg">12dp</dimen>
+
+    <!-- Floating Nav Clearance -->
+    <dimen name="floating_nav_bottom_margin">18dp</dimen>
+    <dimen name="scroll_bottom_clearance">156dp</dimen>
 </resources>

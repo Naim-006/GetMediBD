@@ -86,4 +86,30 @@
     <string name="analyzing_handwriting">Analyzing doctor handwriting with AI…</string>
     <string name="matching_medicines">Matching medicines with catalog…</string>
     <string name="matched_medicines">Matched Medicines</string>
+
+    <!-- GetMediBD Luxury Customer Portal -->
+    <string name="brand_title">GetMediBD</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_rx_scan">Rx Scan</string>
+    <string name="get_started">Get Started</string>
+    <string name="home_greeting">Your Daily Health Partner</string>
+    <string name="home_rx_banner_title">Upload Prescription</string>
+    <string name="home_rx_banner_sub">Instant Pharmacy Quotes &amp; AI OCR Verification</string>
+    <string name="verified_pharmacies">Verified Pharmacies</string>
+    <string name="view_all">View All</string>
+    <string name="compare_pharmacies">Compare Verified Pharmacies</string>
+    <string name="add_to_cart">Add to Cart</string>
+    <string name="buy_now">Buy Now</string>
+    <string name="my_cart">My Cart</string>
+    <string name="empty_default_title">Nothing Here Yet</string>
+    <string name="empty_default_subtitle">Explore verified pharmacies across Dhaka for genuine medicines.</string>
+    <string name="cd_decrease_qty">Decrease quantity</string>
+    <string name="cd_increase_qty">Increase quantity</string>
+    <string name="cd_product_render">3D product artwork</string>
+    <string name="cd_add_to_cart">Add to cart</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_favorite">Favorite</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_close">Close</string>
 </resources>

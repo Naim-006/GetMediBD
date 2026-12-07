@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_glass_card"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/tvBentoBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:background="@drawable/bg_badge_accent"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/gm_accent_badge_text"
+            android:textSize="10sp" />
+
+        <ImageView
+            android:id="@+id/ivBentoColdChain"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="end|center_vertical"
+            android:src="@drawable/ic_gm_snowflake"
+            android:visibility="gone"
+            app:tint="@color/gm_cold_chain" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/ivBentoRender"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="@string/cd_product_render"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/tvBentoTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/cormorant_garamond_bold"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/gm_text_primary"
+        android:textSize="17sp" />
+
+    <TextView
+        android:id="@+id/tvBentoMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/gm_text_secondary"
+        android:textSize="11sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/gm_divider" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvBentoPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.GetMediBD.Price"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tvBentoVendors"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/gm_text_muted"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnBentoAdd"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_pill_primary"
+            android:contentDescription="@string/cd_add_to_cart"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_gm_plus"
+            app:tint="@color/gm_pill_primary_text" />
+    </LinearLayout>
+</LinearLayout>

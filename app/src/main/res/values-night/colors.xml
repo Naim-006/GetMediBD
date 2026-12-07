@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Botanical Glass Mode Tokens (Signature Default) -->
+    <color name="gm_canvas_start">#04140F</color>
+    <color name="gm_canvas_mid">#071D16</color>
+    <color name="gm_canvas_end">#051510</color>
+
+    <!-- Ambient Botanical Bokeh Orbs (Dark) -->
+    <color name="gm_orb_primary">#4D0E3B2C</color>
+    <color name="gm_orb_secondary">#3A138A67</color>
+    <color name="gm_orb_tertiary">#380D6E52</color>
+
+    <!-- Hero 3D Stage Backdrop -->
+    <color name="gm_hero_stage_start">#103326</color>
+    <color name="gm_hero_stage_mid">#0A241B</color>
+    <color name="gm_hero_stage_end">#05140F</color>
+
+    <!-- True Frosted Glass Surfaces -->
+    <color name="gm_glass_surface">#14FFFFFF</color>
+    <color name="gm_glass_elevated">#1FFFFFFF</color>
+    <color name="gm_glass_pill">#1AFFFFFF</color>
+    <color name="gm_glass_subtle">#0FFFFFFF</color>
+    <color name="gm_glass_overlay">#180D2B21</color>
+    <color name="gm_sheet_bg">#EB071B14</color>
+    <color name="gm_dock_bg">#D9092018</color>
+    <color name="gm_scrim">#99020C09</color>
+
+    <!-- Specular Borders & Dividers -->
+    <color name="gm_glass_stroke_start">#33FFFFFF</color>
+    <color name="gm_glass_stroke_end">#0AFFFFFF</color>
+    <color name="gm_border">#22FFFFFF</color>
+    <color name="gm_divider">#18FFFFFF</color>
+
+    <!-- Luxury Emerald & Sage Accents -->
+    <color name="gm_accent_primary">#138A67</color>
+    <color name="gm_accent_secondary">#0D6E52</color>
+    <color name="gm_soft_sage">#A8C9A5</color>
+    <color name="gm_accent_badge_bg">#24A8C9A5</color>
+    <color name="gm_accent_badge_text">#CFE5CD</color>
+
+    <!-- Luminous Frosted Primary Pill & Active Dock -->
+    <color name="gm_pill_primary_start">#D7ECE0</color>
+    <color name="gm_pill_primary_end">#B9DFC8</color>
+    <color name="gm_pill_primary_text">#051912</color>
+    <color name="gm_dock_active_bg">#D7ECE0</color>
+    <color name="gm_dock_active_text">#051912</color>
+
+    <!-- Typography -->
+    <color name="gm_text_primary">#F3F7F4</color>
+    <color name="gm_text_secondary">#9AB0A6</color>
+    <color name="gm_text_muted">#6E877C</color>
+    <color name="gm_text_on_hero">#F3F7F4</color>
+
+    <!-- Semantic Status -->
+    <color name="gm_success">#22A876</color>
+    <color name="gm_success_bg">#2622A876</color>
+    <color name="gm_warning">#E5A94C</color>
+    <color name="gm_warning_bg">#24E5A94C</color>
+    <color name="gm_error">#D9605A</color>
+    <color name="gm_error_bg">#24D9605A</color>
+    <color name="gm_cold_chain">#7AC8EA</color>
+    <color name="gm_cold_chain_bg">#245AB5DC</color>
+
+    <!-- Preserved App Compatibility Aliases -->
+    <color name="primary">@color/gm_accent_primary</color>
+    <color name="primary_dark">#04140F</color>
+    <color name="primary_light">@color/gm_soft_sage</color>
+    <color name="accent">@color/gm_soft_sage</color>
+    <color name="accent_light">@color/gm_soft_sage</color>
+    <color name="background">@color/gm_canvas_start</color>
+    <color name="surface">@color/gm_glass_surface</color>
+    <color name="card_background">@color/gm_glass_surface</color>
+    <color name="text_primary">@color/gm_text_primary</color>
+    <color name="text_secondary">@color/gm_text_secondary</color>
+    <color name="text_hint">@color/gm_text_muted</color>
+    <color name="success">@color/gm_success</color>
+    <color name="warning">@color/gm_warning</color>
+    <color name="error">@color/gm_error</color>
+    <color name="info">@color/gm_cold_chain</color>
+</resources>

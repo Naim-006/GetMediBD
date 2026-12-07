@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:paddingBottom="@dimen/scroll_bottom_clearance"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:id="@+id/rxRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:text="PHARMACIST RX DESK (SIMULATED OCR)"
+            android:textColor="@color/gm_soft_sage"
+            android:textSize="10sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/cormorant_garamond_bold"
+            android:text="Prescription Assistant"
+            android:textColor="@color/gm_text_primary"
+            android:textSize="30sp" />
+
+        <!-- Step 1: Landing / Upload / Camera Capture -->
+        <LinearLayout
+            android:id="@+id/rxStepLanding"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_elevated"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:background="@drawable/bg_glass_subtle">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:src="@drawable/ic_gm_camera"
+                        app:tint="@color/gm_soft_sage" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:text="Rx Document Frame Alignment Guide"
+                        android:textColor="@color/gm_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnRxCamera"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_glass"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:gravity="center"
+                    android:text="Capture Rx"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnRxGallery"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_glass"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:gravity="center"
+                    android:text="Upload Gallery"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnRxQuickDemoScan"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_pill_primary"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:gravity="center"
+                android:text="Preview &amp; Simulate Rx Extraction →"
+                android:textColor="@color/gm_pill_primary_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Step 2: Image Preview (Retake / Confirm) -->
+        <LinearLayout
+            android:id="@+id/rxStepPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_elevated"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:text="Rx Image Preview (Simulated Sample)"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="130dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_subtle"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/cormorant_garamond_bold"
+                    android:text="Dhaka Medical College · Dr. Ashraf Hossain"
+                    android:textColor="@color/gm_soft_sage"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Rx: Seclo 20mg (1+0+1) · Brodil Inhaler (SOS) · Napa Extend (1+1+1)"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnRxRetake"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_glass"
+                    android:gravity="center"
+                    android:text="Retake"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnRxConfirmScan"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_primary"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:gravity="center"
+                    android:text="Confirm &amp; Scan"
+                    android:textColor="@color/gm_pill_primary_text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Step 3: Processing Animation -->
+        <LinearLayout
+            android:id="@+id/rxStepScanning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_elevated"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/lottieRxScan"
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                app:lottie_autoPlay="false"
+                app:lottie_loop="true"
+                app:lottie_rawRes="@raw/rx_scan_beam" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:text="Simulating OCR Line Extraction &amp; Matching..."
+                android:textColor="@color/gm_soft_sage"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Step 4: Extracted Medicine Review & Pharmacy Select -->
+        <LinearLayout
+            android:id="@+id/rxStepReview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_elevated"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/cormorant_garamond_bold"
+                android:text="Review Matched Medicines (Demo)"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="22sp" />
+
+            <LinearLayout
+                android:id="@+id/rxExtractedLinesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:text="SELECT TARGET PHARMACY"
+                android:textColor="@color/gm_text_muted"
+                android:textSize="10sp" />
+
+            <LinearLayout
+                android:id="@+id/rxSelectPharmacyRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/btnRxSubmitToDesk"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_pill_primary"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:gravity="center"
+                android:text="Submit Prescription to Pharmacy →"
+                android:textColor="@color/gm_pill_primary_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Prescription History -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:fontFamily="@font/cormorant_garamond_bold"
+            android:text="Prescription History"
+            android:textColor="@color/gm_text_primary"
+            android:textSize="22sp" />
+
+        <LinearLayout
+            android:id="@+id/rxHistoryContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
