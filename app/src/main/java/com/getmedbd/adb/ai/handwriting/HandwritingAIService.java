@@ -4,7 +4,12 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
+import java.time.Duration;
 import java.util.Base64;
 import javax.imageio.ImageIO;
 
@@ -15,13 +20,17 @@ import javax.imageio.ImageIO;
 public class HandwritingAIService {
 
     private final GeminiConfig config;
+    private final HttpClient httpClient;
 
     public HandwritingAIService() {
-        this.config = new GeminiConfig();
+        this(new GeminiConfig());
     }
 
     public HandwritingAIService(GeminiConfig config) {
         this.config = config;
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(15))
+                .build();
     }
 
     public GeminiConfig getConfig() {
@@ -78,12 +87,88 @@ public class HandwritingAIService {
                 .replace("\t", "\\t");
     }
 
+    private static final String PRESCRIPTION_PROMPT =
+            "Read this doctor prescription image and list only the medicine names, "
+            + "strength (e.g. 500mg), and dosage instructions, one per line.";
+
+    protected String sendGeminiRequest(String jsonPayload) {
+        if (!config.hasApiKey()) {
+            return "";
+        }
+
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(config.getGenerateContentUrl()))
+                    .timeout(Duration.ofSeconds(30))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                return extractTextFromResponse(response.body());
+            }
+        } catch (IOException | InterruptedException ignored) {
+        }
+        return "";
+    }
+
+    protected String extractTextFromResponse(String json) {
+        if (json == null || json.isEmpty()) {
+            return "";
+        }
+        String marker = "\"text\":";
+        int idx = json.indexOf(marker);
+        if (idx == -1) {
+            return "";
+        }
+        int startQuote = json.indexOf('"', idx + marker.length());
+        if (startQuote == -1) {
+            return "";
+        }
+
+        StringBuilder result = new StringBuilder();
+        boolean escaping = false;
+        for (int i = startQuote + 1; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (escaping) {
+                if (c == 'n') result.append('\n');
+                else if (c == 't') result.append('\t');
+                else if (c == 'r') result.append('\r');
+                else result.append(c);
+                escaping = false;
+            } else if (c == '\\') {
+                escaping = true;
+            } else if (c == '"') {
+                break;
+            } else {
+                result.append(c);
+            }
+        }
+        return result.toString().trim();
+    }
+
     public String analyzeHandwrittenPrescription(String imagePath) {
-        return null;
+        try {
+            String base64 = encodeFileToBase64(imagePath);
+            if (base64.isEmpty()) return "";
+            String mimeType = imagePath.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+            String payload = buildVisionRequestJson(PRESCRIPTION_PROMPT, mimeType, base64);
+            return sendGeminiRequest(payload);
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     public String analyzeHandwrittenPrescription(BufferedImage image) {
-        return null;
+        try {
+            String base64 = encodeImageToBase64(image);
+            if (base64.isEmpty()) return "";
+            String payload = buildVisionRequestJson(PRESCRIPTION_PROMPT, "image/png", base64);
+            return sendGeminiRequest(payload);
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     public String correctOcrWithAI(String rawOcrText) {
