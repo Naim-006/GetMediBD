@@ -1,26 +1,63 @@
 package com.getmedbd.adb.ai.handwriting;
 
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.Base64;
+import javax.imageio.ImageIO;
 
 /**
- * AI Vision API fallback service for complex or handwritten doctor prescriptions
- * Used when traditional OCR (Tesseract) confidence is low or fails to extract text
+ * AI Vision API fallback service for complex or handwritten doctor prescriptions.
+ * Used when traditional OCR (Tesseract) confidence is low or fails to extract text.
  */
 public class HandwritingAIService {
 
+    private final GeminiConfig config;
+
+    public HandwritingAIService() {
+        this.config = new GeminiConfig();
+    }
+
+    public HandwritingAIService(GeminiConfig config) {
+        this.config = config;
+    }
+
+    public GeminiConfig getConfig() {
+        return config;
+    }
+
+    protected String encodeImageToBase64(BufferedImage image) throws IOException {
+        if (image == null) {
+            return "";
+        }
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", baos);
+        return Base64.getEncoder().encodeToString(baos.toByteArray());
+    }
+
+    protected String encodeFileToBase64(String imagePath) throws IOException {
+        if (imagePath == null || imagePath.trim().isEmpty()) {
+            return "";
+        }
+        File file = new File(imagePath);
+        if (!file.exists()) {
+            return "";
+        }
+        byte[] bytes = Files.readAllBytes(file.toPath());
+        return Base64.getEncoder().encodeToString(bytes);
+    }
+
     public String analyzeHandwrittenPrescription(String imagePath) {
-        // Send prescription image to Vision AI API (e.g. Gemini Vision)
-        // Extract doctor's handwriting including medicine names, strength, and dosages
         return null;
     }
 
     public String analyzeHandwrittenPrescription(BufferedImage image) {
-        // Encode BufferedImage to Base64 and process via Gemini Vision API
         return null;
     }
 
     public String correctOcrWithAI(String rawOcrText) {
-        // Use LLM API to fix misspelled pharmaceutical names from raw OCR output
         return null;
     }
 }
