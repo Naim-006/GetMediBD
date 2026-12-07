@@ -1,64 +1,335 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:paddingBottom="@dimen/scroll_bottom_clearance"
+    android:scrollbars="none">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/welcome"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp" />
-
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp">
 
+        <!-- Header -->
         <LinearLayout
+            android:id="@+id/homeTopHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="10dp">
 
-            <!-- Quick Actions -->
             <TextView
+                android:id="@+id/tvHeaderAvatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_pill_primary"
+                android:fontFamily="@font/cormorant_garamond_bold"
+                android:gravity="center"
+                android:text="NH"
+                android:textColor="@color/gm_pill_primary_text"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/btnLocationPill"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_glass"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:src="@drawable/ic_gm_pin"
+                    app:tint="@color/gm_soft_sage" />
+
+                <TextView
+                    android:id="@+id/tvSelectedLocation"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:maxLines="1"
+                    android:text="Mirpur 10, Dhaka"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:src="@drawable/ic_gm_chevron_down"
+                    app:tint="@color/gm_text_secondary" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnCustomerDevSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_glass"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="5 Portals"
+                android:textColor="@color/gm_soft_sage"
+                android:textSize="10sp" />
+
+            <FrameLayout
+                android:id="@+id/btnHeaderNotifications"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_pill_glass">
+
+                <ImageView
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/cd_notifications"
+                    android:src="@drawable/ic_gm_bell"
+                    app:tint="@color/gm_text_primary" />
+
+                <View
+                    android:id="@+id/viewNotificationDot"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_pill_primary" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Greeting -->
+        <TextView
+            android:id="@+id/tvHomeGuestTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:letterSpacing="0.14"
+            android:text="DHAKA VERIFIED PHARMACY"
+            android:textColor="@color/gm_soft_sage"
+            android:textSize="10sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/cormorant_garamond_bold"
+            android:lineSpacingMultiplier="0.94"
+            android:text="@string/home_greeting"
+            android:textColor="@color/gm_text_primary"
+            android:textSize="32sp" />
+
+        <!-- Frosted Search Trigger -->
+        <LinearLayout
+            android:id="@+id/homeSearchBarTrigger"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_pill_glass"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:src="@drawable/ic_gm_search"
+                app:tint="@color/gm_text_secondary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="Search Napa, Seclo, Omega-3, pharmacies..."
+                android:textColor="@color/gm_text_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Promotional Campaigns & Offers -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHomeCampaigns"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never" />
+
+        <!-- Quick Prescription Banner -->
+        <LinearLayout
+            android:id="@+id/homeRxBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_elevated"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_badge_accent">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_gm_camera"
+                    app:tint="@color/gm_accent_badge_text" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:text="@string/home_rx_banner_title"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_rx_banner_sub"
+                    android:textColor="@color/gm_text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_pill_primary">
+
+                <ImageView
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_gm_arrow_up_right"
+                    app:tint="@color/gm_pill_primary_text" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Category Filter Pills -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/categoryPillsRow"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Quick Actions"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="16dp" />
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <com.getmedbd.ui.components.GlassSkeletonLoader
+            android:id="@+id/homeSkeletonLoader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <!-- Asymmetric Bento Grid (Featured / Popular / Trending / Recommended) -->
+        <LinearLayout
+            android:id="@+id/bentoContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="24dp">
+                android:orientation="horizontal">
 
-                <Button
+                <com.getmedbd.ui.components.ProductBentoCard
+                    android:id="@+id/bentoCardLeft"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/find_medicines"
-                    android:layout_marginEnd="8dp" />
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1" />
 
-                <Button
+                <com.getmedbd.ui.components.ProductBentoCard
+                    android:id="@+id/bentoCardRight"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/nearby_pharmacies"
-                    android:layout_marginStart="8dp" />
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1" />
             </LinearLayout>
 
-            <Button
+            <include
+                android:id="@+id/bentoFeaturedWide"
+                layout="@layout/item_product_bento_wide"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/upload_prescription"
-                android:layout_marginBottom="24dp" />
+                android:layout_marginTop="12dp" />
 
+            <LinearLayout
+                android:id="@+id/bentoExtraRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal" />
         </LinearLayout>
-    </ScrollView>
 
-</LinearLayout>
+        <!-- Verified Pharmacies Carousel -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/cormorant_garamond_bold"
+                android:text="@string/verified_pharmacies"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/btnViewAllPharmacies"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:padding="4dp"
+                android:text="@string/view_all"
+                android:textColor="@color/gm_soft_sage"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvVerifiedPharmacies"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

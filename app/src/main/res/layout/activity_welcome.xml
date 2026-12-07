@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/welcomeBlurTarget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_canvas_botanical">
+
+    <com.getmedbd.ui.components.AmbientBokehView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Top Bar -->
+        <LinearLayout
+            android:id="@+id/welcomeTopBar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:letterSpacing="0.16"
+                android:text="GETMEDIBD · DHAKA"
+                android:textColor="@color/gm_text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btnWelcomeDemoPortals"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_glass"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="5 Portals ▾"
+                android:textColor="@color/gm_soft_sage"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btnWelcomeGuestSkip"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_pill_glass"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="Guest"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Native Interactive 3D Product Stage -->
+        <com.getmedbd.ui.components.Pharmaceutical3DStageView
+            android:id="@+id/welcome3DStage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toTopOf="@id/welcomeBottomGlassCard"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/welcomeTopBar" />
+
+        <TextView
+            android:id="@+id/tvDragHint"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_pill_glass"
+            android:fontFamily="@font/plus_jakarta_sans_medium"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="Touch &amp; tilt 3D bottle"
+            android:textColor="@color/gm_text_secondary"
+            android:textSize="11sp"
+            app:layout_constraintBottom_toTopOf="@id/welcomeBottomGlassCard"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Frosted Glass Caption Card with 4 Slides -->
+        <eightbitlab.com.blurview.BlurView
+            android:id="@+id/welcomeBottomGlassCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_glass_elevated"
+            app:blurOverlayColor="@color/gm_glass_overlay"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_accent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp">
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:src="@drawable/ic_gm_shield_check"
+                        app:tint="@color/gm_accent_badge_text" />
+
+                    <TextView
+                        android:id="@+id/tvWelcomeStepTag"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:text="01 / 04 · DISCOVER MEDICINES"
+                        android:textColor="@color/gm_accent_badge_text"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/welcomePager"
+                    android:layout_width="match_parent"
+                    android:layout_height="128dp"
+                    android:layout_marginTop="10dp" />
+
+                <LinearLayout
+                    android:id="@+id/welcomeIndicators"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+
+                <!-- Get Started / Next Pill CTA -->
+                <LinearLayout
+                    android:id="@+id/btnGetStarted"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_pill_primary"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="22dp"
+                    android:paddingEnd="7dp">
+
+                    <TextView
+                        android:id="@+id/tvGetStartedLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:text="Next Step"
+                        android:textColor="@color/gm_pill_primary_text"
+                        android:textSize="15sp" />
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_pill_glass">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_gm_arrow_right"
+                            app:tint="@color/gm_pill_primary_text" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSkipLogin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:padding="4dp"
+                    android:text="Already registered? Sign in →"
+                    android:textColor="@color/gm_soft_sage"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </eightbitlab.com.blurview.BlurView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>
