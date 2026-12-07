@@ -235,7 +235,7 @@ GetMedBD/
 │   │       │           │   ├── navigation/
 │   │       │           │   └── common/
 │   │       │           │
-│   │       │           ├── db/                    # Naim-178 & Rezuan-045
+│   │       │           ├── db/                    # Naim-178 
 │   │       │           │   ├── models/
 │   │       │           │   ├── remote/
 │   │       │           │   │   ├── supabase/
