@@ -1,14 +1,14 @@
-package com.getmedbd.ocr.tesseract;
+package com.getmedbd.adb.ai.ocr.tesseract;
 
-import android.content.Context;
-import android.graphics.Bitmap;
+import java.awt.image.BufferedImage;
+import java.io.File;
 
 /**
  * Tesseract OCR Service for optical character recognition on printed prescriptions
  */
 public class TesseractOCRService {
 
-    public boolean initTesseract(Context context, String dataPath, String language) {
+    public boolean initTesseract(String dataPath, String language) {
         // Initialize Tesseract engine with traineddata models
         return false;
     }
@@ -18,8 +18,13 @@ public class TesseractOCRService {
         return null;
     }
 
-    public String extractTextFromBitmap(Bitmap bitmap) {
-        // Process bitmap with image preprocessing (grayscale, binarization) and extract text
+    public String extractTextFromImage(File imageFile) {
+        if (imageFile == null) return null;
+        return extractTextFromImage(imageFile.getAbsolutePath());
+    }
+
+    public String extractTextFromImage(BufferedImage image) {
+        // Process BufferedImage and extract text
         return null;
     }
 

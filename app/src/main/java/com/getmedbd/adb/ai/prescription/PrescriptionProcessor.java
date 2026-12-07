@@ -1,11 +1,11 @@
-package com.getmedbd.ai.prescription;
+package com.getmedbd.adb.ai.prescription;
 
-import android.graphics.Bitmap;
-import com.getmedbd.ai.handwriting.HandwritingAIService;
-import com.getmedbd.ai.matcher.MedicineMatcher;
-import com.getmedbd.data.models.Medicine;
-import com.getmedbd.data.models.PrescriptionMatchResult;
-import com.getmedbd.ocr.tesseract.TesseractOCRService;
+import com.getmedbd.adb.ai.handwriting.HandwritingAIService;
+import com.getmedbd.adb.ai.matcher.MedicineMatcher;
+import com.getmedbd.adb.ai.ocr.tesseract.TesseractOCRService;
+import com.getmedbd.db.models.Medicine;
+import com.getmedbd.db.models.PrescriptionMatchResult;
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 /**
@@ -32,8 +32,8 @@ public class PrescriptionProcessor {
         return null;
     }
 
-    public PrescriptionMatchResult processPrescriptionBitmap(Bitmap bitmap, List<Medicine> catalog) {
-        // Process bitmap through the hybrid OCR -> AI -> Matcher pipeline
+    public PrescriptionMatchResult processPrescriptionImage(BufferedImage image, List<Medicine> catalog) {
+        // Process BufferedImage through the hybrid OCR -> AI -> Matcher pipeline
         return null;
     }
 }

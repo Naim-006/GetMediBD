@@ -1,6 +1,6 @@
-package com.getmedbd.ai.handwriting;
+package com.getmedbd.adb.ai.handwriting;
 
-import android.graphics.Bitmap;
+import java.awt.image.BufferedImage;
 
 /**
  * AI Vision API fallback service for complex or handwritten doctor prescriptions
@@ -9,13 +9,13 @@ import android.graphics.Bitmap;
 public class HandwritingAIService {
 
     public String analyzeHandwrittenPrescription(String imagePath) {
-        // Send prescription image to Vision AI API (e.g. Gemini Vision / Cloud Vision)
+        // Send prescription image to Vision AI API (e.g. Gemini Vision)
         // Extract doctor's handwriting including medicine names, strength, and dosages
         return null;
     }
 
-    public String analyzeHandwrittenPrescription(Bitmap bitmap) {
-        // Encode bitmap to Base64 and process via AI Vision API
+    public String analyzeHandwrittenPrescription(BufferedImage image) {
+        // Encode BufferedImage to Base64 and process via Gemini Vision API
         return null;
     }
 
