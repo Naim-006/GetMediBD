@@ -1,4 +1,4 @@
-package com.getmedbd.ai.prescription;
+package com.getmedbd.adb.ai.prescription;
 
 /**
  * Prescription OCR service for scanning prescriptions

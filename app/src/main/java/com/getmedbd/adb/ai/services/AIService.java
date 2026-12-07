@@ -1,4 +1,4 @@
-package com.getmedbd.ai.services;
+package com.getmedbd.adb.ai.services;
 
 /**
  * AI Service for various AI-powered features
