@@ -16,6 +16,7 @@ import com.getmedbd.portals.admin.base.ValidationResult;
 import com.getmedbd.portals.admin.model.AdminCategoryRecord;
 import com.getmedbd.portals.admin.model.AdminMedicineRecord;
 import com.getmedbd.portals.admin.model.DosageForm;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.ArrayList;
@@ -58,6 +59,11 @@ public class MedicineFormDialog extends BottomSheetDialogFragment {
         dialog.availableCategories = new ArrayList<>(categories);
         dialog.savedListener = listener;
         return dialog;
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.ThemeOverlay_GetMediBD_GlassBottomSheet;
     }
 
     @Nullable
@@ -158,6 +164,8 @@ public class MedicineFormDialog extends BottomSheetDialogFragment {
     }
 
     private void setupButtons(@NonNull DialogAdminMedicineFormBinding binding) {
+        GlassMotionHelper.attachSpringPress(binding.btnMedicineCancel);
+        GlassMotionHelper.attachSpringPress(binding.btnMedicineSave);
         binding.btnMedicineCancel.setOnClickListener(v -> dismiss());
         binding.btnMedicineSave.setOnClickListener(v -> attemptSave(binding));
     }

@@ -13,6 +13,7 @@ import com.getmedbd.databinding.DialogAdminCategoryFormBinding;
 import com.getmedbd.portals.admin.base.AdminInputValidator;
 import com.getmedbd.portals.admin.base.ValidationResult;
 import com.getmedbd.portals.admin.model.AdminCategoryRecord;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 /**
@@ -45,6 +46,11 @@ public class CategoryFormDialog extends BottomSheetDialogFragment {
         return dialog;
     }
 
+    @Override
+    public int getTheme() {
+        return R.style.ThemeOverlay_GetMediBD_GlassBottomSheet;
+    }
+
     @Nullable
     @Override
     public View onCreateView(
@@ -71,6 +77,8 @@ public class CategoryFormDialog extends BottomSheetDialogFragment {
             binding.tvCategoryFormTitle.setText(R.string.admin_add_category);
         }
 
+        GlassMotionHelper.attachSpringPress(binding.btnCategoryCancel);
+        GlassMotionHelper.attachSpringPress(binding.btnCategorySave);
         binding.btnCategoryCancel.setOnClickListener(v -> dismiss());
         binding.btnCategorySave.setOnClickListener(v -> attemptSave(binding));
     }

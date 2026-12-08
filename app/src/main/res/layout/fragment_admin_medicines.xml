@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@android:color/transparent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,10 +14,10 @@
             android:id="@+id/tabLayoutCatalog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/surface"
-            app:tabIndicatorColor="@color/primary"
-            app:tabSelectedTextColor="@color/primary"
-            app:tabTextColor="@color/text_secondary">
+            android:background="@drawable/bg_glass_subtle"
+            app:tabIndicatorColor="@color/gm_accent_primary"
+            app:tabSelectedTextColor="@color/gm_accent_primary"
+            app:tabTextColor="@color/gm_text_secondary">
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
@@ -137,6 +137,7 @@
                     android:id="@+id/emptyStateCatalog"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/bg_glass_subtle"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="24dp">
