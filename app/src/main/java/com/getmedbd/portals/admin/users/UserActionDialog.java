@@ -15,6 +15,7 @@ import com.getmedbd.R;
 import com.getmedbd.databinding.DialogAdminUserActionBinding;
 import com.getmedbd.portals.admin.model.AccountStatus;
 import com.getmedbd.portals.admin.model.AdminUserRecord;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -50,6 +51,11 @@ public class UserActionDialog extends BottomSheetDialogFragment {
         dialog.user = user;
         dialog.actionListener = listener;
         return dialog;
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.ThemeOverlay_GetMediBD_GlassBottomSheet;
     }
 
     @Nullable
@@ -116,6 +122,7 @@ public class UserActionDialog extends BottomSheetDialogFragment {
             @NonNull DialogAdminUserActionBinding binding,
             @NonNull AdminUserRecord record
     ) {
+        GlassMotionHelper.attachSpringPress(binding.btnDialogUserAction);
         binding.btnDialogUserAction.setOnClickListener(v -> {
             boolean isActive = record.getStatus() == AccountStatus.ACTIVE;
             AccountStatus targetStatus = isActive ? AccountStatus.SUSPENDED : AccountStatus.ACTIVE;

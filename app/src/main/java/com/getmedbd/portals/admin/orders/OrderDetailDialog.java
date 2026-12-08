@@ -18,6 +18,7 @@ import com.getmedbd.portals.admin.base.AdminInputValidator;
 import com.getmedbd.portals.admin.base.ValidationResult;
 import com.getmedbd.portals.admin.model.AdminOrderRecord;
 import com.getmedbd.portals.admin.model.OrderStatus;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 /**
@@ -50,6 +51,11 @@ public class OrderDetailDialog extends BottomSheetDialogFragment {
         dialog.order = order;
         dialog.actionListener = listener;
         return dialog;
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.ThemeOverlay_GetMediBD_GlassBottomSheet;
     }
 
     @Nullable
@@ -145,6 +151,8 @@ public class OrderDetailDialog extends BottomSheetDialogFragment {
             @NonNull DialogAdminOrderDetailBinding binding,
             @NonNull AdminOrderRecord record
     ) {
+        GlassMotionHelper.attachSpringPress(binding.btnDialogUpdateOrder);
+        GlassMotionHelper.attachSpringPress(binding.btnDialogCancelOrder);
         binding.btnDialogUpdateOrder.setOnClickListener(v -> {
             if (actionListener != null) {
                 actionListener.onUpdateOrderStatus(record, selectedStatus);

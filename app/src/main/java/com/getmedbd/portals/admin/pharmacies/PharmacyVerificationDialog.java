@@ -17,6 +17,7 @@ import com.getmedbd.portals.admin.base.AdminInputValidator;
 import com.getmedbd.portals.admin.base.ValidationResult;
 import com.getmedbd.portals.admin.model.AdminPharmacyRecord;
 import com.getmedbd.portals.admin.model.VerificationStatus;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 /**
@@ -50,6 +51,11 @@ public class PharmacyVerificationDialog extends BottomSheetDialogFragment {
         dialog.pharmacy = pharmacy;
         dialog.decisionListener = listener;
         return dialog;
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.ThemeOverlay_GetMediBD_GlassBottomSheet;
     }
 
     @Nullable
@@ -128,6 +134,9 @@ public class PharmacyVerificationDialog extends BottomSheetDialogFragment {
             @NonNull DialogAdminPharmacyVerificationBinding binding,
             @NonNull AdminPharmacyRecord record
     ) {
+        GlassMotionHelper.attachSpringPress(binding.btnDialogApprove);
+        GlassMotionHelper.attachSpringPress(binding.btnDialogReject);
+        GlassMotionHelper.attachSpringPress(binding.btnDialogSuspend);
         binding.btnDialogApprove.setOnClickListener(v -> {
             if (decisionListener != null) {
                 decisionListener.onApprove(record);

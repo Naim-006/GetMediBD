@@ -17,6 +17,7 @@ import com.getmedbd.portals.admin.base.AdminInputValidator;
 import com.getmedbd.portals.admin.base.ValidationResult;
 import com.getmedbd.portals.admin.model.AdminPrescriptionRecord;
 import com.getmedbd.portals.admin.model.PrescriptionReviewStatus;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.Locale;
@@ -52,6 +53,11 @@ public class PrescriptionMonitorDialog extends BottomSheetDialogFragment {
         dialog.prescription = prescription;
         dialog.decisionListener = listener;
         return dialog;
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.ThemeOverlay_GetMediBD_GlassBottomSheet;
     }
 
     @Nullable
@@ -126,6 +132,9 @@ public class PrescriptionMonitorDialog extends BottomSheetDialogFragment {
             @NonNull DialogAdminPrescriptionMonitorBinding binding,
             @NonNull AdminPrescriptionRecord record
     ) {
+        GlassMotionHelper.attachSpringPress(binding.btnDialogRxVerify);
+        GlassMotionHelper.attachSpringPress(binding.btnDialogRxFlag);
+        GlassMotionHelper.attachSpringPress(binding.btnDialogRxReject);
         binding.btnDialogRxVerify.setOnClickListener(v -> {
             if (decisionListener != null) {
                 decisionListener.onVerify(record);

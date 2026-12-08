@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -121,6 +121,7 @@
             android:id="@+id/emptyStatePrescriptions"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@drawable/bg_glass_subtle"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="24dp">
