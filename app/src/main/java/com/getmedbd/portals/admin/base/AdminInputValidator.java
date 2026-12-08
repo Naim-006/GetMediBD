@@ -143,4 +143,78 @@ public final class AdminInputValidator {
         }
         return ValidationResult.ok();
     }
+
+    /**
+     * Validates a commission rule name.
+     */
+    @NonNull
+    public static ValidationResult validateRuleName(
+            @NonNull Context context,
+            @Nullable String ruleName
+    ) {
+        if (ruleName == null || ruleName.trim().isEmpty()) {
+            return ValidationResult.error(
+                    context.getString(R.string.admin_error_rule_name_required)
+            );
+        }
+        if (ruleName.trim().length() < MIN_NAME_LENGTH) {
+            return ValidationResult.error(context.getString(R.string.admin_error_name_too_short));
+        }
+        return ValidationResult.ok();
+    }
+
+    /**
+     * Validates a commission rate percentage (0 to 100 inclusive).
+     */
+    @NonNull
+    public static ValidationResult validateCommissionRate(
+            @NonNull Context context,
+            @Nullable String rateText
+    ) {
+        if (rateText == null || rateText.trim().isEmpty()) {
+            return ValidationResult.error(context.getString(R.string.admin_error_rate_required));
+        }
+        try {
+            double rate = Double.parseDouble(rateText.trim());
+            if (rate < 0.0 || rate > 100.0) {
+                return ValidationResult.error(context.getString(R.string.admin_error_rate_range));
+            }
+            return ValidationResult.ok();
+        } catch (NumberFormatException ex) {
+            return ValidationResult.error(context.getString(R.string.admin_error_rate_invalid));
+        }
+    }
+
+    /**
+     * Validates an optional maximum commission cap amount (empty or >= 0).
+     */
+    @NonNull
+    public static ValidationResult validateOptionalCapAmount(
+            @NonNull Context context,
+            @Nullable String capText
+    ) {
+        if (capText == null || capText.trim().isEmpty()) {
+            return ValidationResult.ok();
+        }
+        try {
+            double cap = Double.parseDouble(capText.trim());
+            if (cap < 0.0) {
+                return ValidationResult.error(context.getString(R.string.admin_error_cap_negative));
+            }
+            return ValidationResult.ok();
+        } catch (NumberFormatException ex) {
+            return ValidationResult.error(context.getString(R.string.admin_error_cap_invalid));
+        }
+    }
+
+    /**
+     * Validates a resolution or settlement note (non-empty, >= 5 characters).
+     */
+    @NonNull
+    public static ValidationResult validateResolutionNote(
+            @NonNull Context context,
+            @Nullable String note
+    ) {
+        return validateAdminNote(context, note);
+    }
 }

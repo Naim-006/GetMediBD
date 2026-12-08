@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.getmedbd.portals.admin.model.BaseAdminRecord;
+import com.getmedbd.ui.components.GlassMotionHelper;
 
 /**
  * Reusable generic RecyclerView adapter for {@link BaseAdminRecord} lists.
@@ -69,6 +70,7 @@ public abstract class BaseAdminAdapter<T extends BaseAdminRecord, VB extends Vie
     @Override
     public final AdminViewHolder<VB> onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         VB binding = inflateBinding(LayoutInflater.from(parent.getContext()), parent);
+        GlassMotionHelper.attachSpringPress(binding.getRoot());
         return new AdminViewHolder<>(binding);
     }
 

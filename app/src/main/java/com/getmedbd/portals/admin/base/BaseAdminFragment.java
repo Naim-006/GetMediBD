@@ -10,12 +10,14 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
+import com.getmedbd.core.utils.CurrencyUtils;
+import com.getmedbd.ui.components.GlassMotionHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Abstract base Fragment for all Admin Portal screens.
- * Handles ViewBinding lifecycle safety, host navigation access, loading state hooks,
- * and polymorphic toolbar title synchronization.
+ * Abstract base Fragment for all Admin Portal tab destinations.
+ * Handles ViewBinding lifecycle safety, Editorial Sage Glass motion/inset helpers,
+ * BDT currency formatting, and loading state hooks.
  *
  * @param <VB> generated ViewBinding type for the fragment's layout
  */
@@ -42,7 +44,7 @@ public abstract class BaseAdminFragment<VB extends ViewBinding> extends Fragment
     );
 
     /**
-     * Returns the localized title to display in the host toolbar for this section.
+     * Returns the localized title for this Admin section.
      */
     @NonNull
     protected abstract String getSectionTitle();
@@ -67,15 +69,6 @@ public abstract class BaseAdminFragment<VB extends ViewBinding> extends Fragment
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
-        AdminHostNavigator navigator = getNavigator();
-        if (navigator != null) {
-            navigator.updateToolbarTitle(getSectionTitle());
-        }
-    }
-
-    @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
@@ -90,14 +83,26 @@ public abstract class BaseAdminFragment<VB extends ViewBinding> extends Fragment
     }
 
     /**
-     * Returns the host {@link AdminHostNavigator} if attached to a compatible Activity.
+     * Applies bottom navigation bar insets to scrollable list containers.
+     * Top status-bar padding is handled by {@code AdminDashboardActivity}.
      */
-    @Nullable
-    protected final AdminHostNavigator getNavigator() {
-        if (getActivity() instanceof AdminHostNavigator) {
-            return (AdminHostNavigator) getActivity();
-        }
-        return null;
+    protected void applyBottomListInsets(@NonNull View targetView) {
+        GlassMotionHelper.applyBottomNavInsets(targetView, 20);
+    }
+
+    /**
+     * Attaches Editorial Sage Glass spring press physics and haptic feedback.
+     */
+    protected void attachGlassPress(@NonNull View view) {
+        GlassMotionHelper.attachSpringPress(view);
+    }
+
+    /**
+     * Formats a BDT monetary amount consistently via {@link CurrencyUtils}.
+     */
+    @NonNull
+    protected String formatCurrency(double amount) {
+        return CurrencyUtils.formatBdtExact(amount);
     }
 
     /**
