@@ -22,7 +22,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GetMedBD"
         tools:targetApi="31">
-        
+
+        <!-- Shared Auth Entry Launcher -->
         <activity
             android:name=".adb.auth.LoginActivity"
             android:exported="true">
@@ -31,35 +32,73 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        
+
+        <activity
+            android:name=".adb.auth.RegisterActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.ForgotPasswordActivity"
+            android:exported="false" />
+
+        <!-- Development-Only Portal Selector -->
+        <activity
+            android:name=".core.dev.PortalSelectorActivity"
+            android:exported="false" />
+
+        <!-- 3D Showcase Preview & Customer Portal (Ajmine) -->
+        <activity
+            android:name=".portals.customer.onboarding.SplashActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.onboarding.WelcomeActivity"
+            android:exported="false" />
+
         <activity
             android:name=".portals.customer.home.MainActivity"
             android:exported="false" />
-            
+
+        <activity
+            android:name=".portals.customer.checkout.CheckoutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.addresses.AddressActivity"
+            android:exported="false" />
+
+        <!-- Pharmacy Portal (Naim) -->
         <activity
             android:name=".portals.pharmacy.dashboard.PharmacyDashboardActivity"
             android:exported="false" />
-            
+
+        <activity
+            android:name=".portals.pharmacy.profile.PharmacyProfileActivity"
+            android:exported="false" />
+
+        <!-- Admin Portal (Rezuan) -->
         <activity
             android:name=".portals.admin.dashboard.AdminDashboardActivity"
             android:exported="false" />
-            
+
+        <!-- SuperAdmin Portal (Asha) -->
         <activity
             android:name=".portals.superintendent.dashboard.SuperAdminDashboardActivity"
             android:exported="false" />
-            
+
+        <!-- Rider Portal (Jhuma - Preserved) -->
         <activity
             android:name=".portals.rider.dashboard.RiderDashboardActivity"
             android:exported="false" />
-            
+
         <activity
             android:name=".portals.rider.profile.RiderProfileActivity"
             android:exported="false" />
-            
+
         <activity
             android:name=".portals.rider.verification.ProofOfDeliveryActivity"
             android:exported="false" />
-            
+
         <service
             android:name=".portals.rider.tracking.RiderLocationService"
             android:exported="false" />
