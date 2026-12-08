@@ -1,16 +1,17 @@
 package com.getmedbd.portals.superintendent.admins;
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+import com.getmedbd.ui.components.PortalPlaceholderFragment;
 
 /**
- * Admins Fragment
+ * SuperAdmin Operations Admins Management destination foundation (Owner: Asha).
  */
-public class AdminsFragment extends Fragment {
-    
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Setup fragment
+public class AdminsFragment extends PortalPlaceholderFragment {
+    @Override protected boolean applyStatusBarInset() { return false; }
+    @NonNull @Override protected String getPortalBadge() { return "SUPERADMIN PORTAL · OWNER: ASHA"; }
+    @NonNull @Override protected String getFeatureTitle() { return "Admin Directory"; }
+    @NonNull @Override protected String getFeatureSubtitle() { return "Create, verify & manage Operations Admins across Dhaka zones"; }
+    @NonNull @Override protected String getFeatureScopeBullets() {
+        return "• Admin role assignment & suspension controls\n• Zone coverage & executive GMV analytics";
     }
 }
