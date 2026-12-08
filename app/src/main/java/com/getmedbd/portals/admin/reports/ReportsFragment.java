@@ -1,18 +1,17 @@
 package com.getmedbd.portals.admin.reports;
 
 import androidx.annotation.NonNull;
-
-import com.getmedbd.portals.admin.base.AdminSection;
-import com.getmedbd.portals.admin.base.BaseAdminListFragment;
+import com.getmedbd.ui.components.PortalPlaceholderFragment;
 
 /**
- * Admin module fragment for viewing platform reports and analytics.
+ * Admin Operational Reports destination foundation (Owner: Rezuan).
  */
-public class ReportsFragment extends BaseAdminListFragment {
-
-    @NonNull
-    @Override
-    protected AdminSection getAdminSection() {
-        return AdminSection.REPORTS;
+public class ReportsFragment extends PortalPlaceholderFragment {
+    @Override protected boolean applyStatusBarInset() { return false; }
+    @NonNull @Override protected String getPortalBadge() { return "ADMIN PORTAL · OWNER: REZUAN"; }
+    @NonNull @Override protected String getFeatureTitle() { return "Ops Reports"; }
+    @NonNull @Override protected String getFeatureSubtitle() { return "Zone fulfillment metrics, SLA compliance & Supabase exports"; }
+    @NonNull @Override protected String getFeatureScopeBullets() {
+        return "• Daily Dhaka zone fulfillment reports\n• Supabase schema & database analytics integration";
     }
 }
