@@ -1,33 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <!-- Legacy Material Compatibility Tokens -->
+    <color name="purple_200">#FFA8C9A5</color>
+    <color name="purple_500">#FF116A4B</color>
+    <color name="purple_700">#FF0C4D36</color>
+    <color name="teal_200">#FF6E8D76</color>
+    <color name="teal_700">#FF116A4B</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    
-    <!-- GetMedBD Brand Colors -->
-    <color name="primary">#00A651</color>
-    <color name="primary_dark">#007A3C</color>
-    <color name="primary_light">#4CAF50</color>
-    <color name="accent">#FF6B35</color>
-    <color name="accent_light">#FF9F7A</color>
-    
-    <!-- Background Colors -->
-    <color name="background">#F5F5F5</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="card_background">#FFFFFF</color>
-    
-    <!-- Text Colors -->
-    <color name="text_primary">#212121</color>
-    <color name="text_secondary">#757575</color>
-    <color name="text_hint">#9E9E9E</color>
-    
-    <!-- Status Colors -->
-    <color name="success">#4CAF50</color>
-    <color name="warning">#FFC107</color>
-    <color name="error">#F44336</color>
-    <color name="info">#2196F3</color>
+
+    <!-- Clean Commercial Healthcare Light Mode Tokens (Default) -->
+    <color name="gm_canvas_start">#F5F7F6</color>
+    <color name="gm_canvas_mid">#F5F7F6</color>
+    <color name="gm_canvas_end">#F5F7F6</color>
+
+    <!-- No blotchy orbs in Light Mode -->
+    <color name="gm_orb_primary">#00000000</color>
+    <color name="gm_orb_secondary">#00000000</color>
+    <color name="gm_orb_tertiary">#00000000</color>
+
+    <!-- Clean Studio Medicine Stage Backdrop -->
+    <color name="gm_hero_stage_start">#EEF3F0</color>
+    <color name="gm_hero_stage_mid">#EAF0EC</color>
+    <color name="gm_hero_stage_end">#E3ECE7</color>
+
+    <!-- Crisp Elevated Surfaces & Translucent Floating Chrome -->
+    <color name="gm_glass_surface">#FFFFFF</color>
+    <color name="gm_glass_elevated">#FFFFFF</color>
+    <color name="gm_glass_selected">#EEF7F2</color>
+    <color name="gm_glass_pill">#FFFFFF</color>
+    <color name="gm_glass_subtle">#EFF3F1</color>
+    <color name="gm_glass_overlay">#40FFFFFF</color>
+    <color name="gm_sheet_bg">#FFFFFF</color>
+    <color name="gm_dock_bg">#F2FFFFFF</color>
+    <color name="gm_scrim">#6614251F</color>
+
+    <!-- Clean 1dp Hairline Borders & Dividers -->
+    <color name="gm_glass_stroke_start">#E4EBE7</color>
+    <color name="gm_glass_stroke_end">#E4EBE7</color>
+    <color name="gm_border">#E4EBE7</color>
+    <color name="gm_divider">#ECF1EE</color>
+
+    <!-- Emerald Healthcare Accents (TSX Primary #087F5B) -->
+    <color name="gm_accent_primary">#087F5B</color>
+    <color name="gm_accent_secondary">#065F46</color>
+    <color name="gm_soft_sage">#087F5B</color>
+    <color name="gm_accent_badge_bg">#E7F4EE</color>
+    <color name="gm_accent_badge_text">#087F5B</color>
+
+    <!-- Primary Pill / CTA Button & Active Navigation -->
+    <color name="gm_pill_primary_start">#087F5B</color>
+    <color name="gm_pill_primary_end">#065F46</color>
+    <color name="gm_pill_primary_text">#FFFFFF</color>
+    <color name="gm_dock_active_bg">#E7F4EE</color>
+    <color name="gm_dock_active_text">#087F5B</color>
+
+    <!-- Typography Hierarchy (TSX Clean Clinical Ink) -->
+    <color name="gm_text_primary">#14251F</color>
+    <color name="gm_text_secondary">#52645C</color>
+    <color name="gm_text_muted">#7C8C85</color>
+    <color name="gm_text_on_hero">#14251F</color>
+
+    <!-- Restrained Semantic Status -->
+    <color name="gm_success">#19855B</color>
+    <color name="gm_success_bg">#E7F6EF</color>
+    <color name="gm_warning">#B67317</color>
+    <color name="gm_warning_bg">#FDF3E2</color>
+    <color name="gm_error">#C63F3A</color>
+    <color name="gm_error_bg">#FBEAEA</color>
+    <color name="gm_cold_chain">#1D6E96</color>
+    <color name="gm_cold_chain_bg">#E6F3F9</color>
+
+    <!-- Preserved App Compatibility Aliases -->
+    <color name="primary">@color/gm_accent_primary</color>
+    <color name="primary_dark">#0C4D36</color>
+    <color name="primary_light">@color/gm_soft_sage</color>
+    <color name="accent">@color/gm_accent_secondary</color>
+    <color name="accent_light">@color/gm_soft_sage</color>
+    <color name="background">@color/gm_canvas_start</color>
+    <color name="surface">@color/gm_glass_surface</color>
+    <color name="card_background">@color/gm_glass_surface</color>
+    <color name="text_primary">@color/gm_text_primary</color>
+    <color name="text_secondary">@color/gm_text_secondary</color>
+    <color name="text_hint">@color/gm_text_muted</color>
+    <color name="success">@color/gm_success</color>
+    <color name="warning">@color/gm_warning</color>
+    <color name="error">@color/gm_error</color>
+    <color name="info">@color/gm_cold_chain</color>
 </resources>

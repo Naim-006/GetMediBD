@@ -1,68 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="@drawable/bg_canvas_botanical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/pharmacy_dashboard"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp" />
-
-    <!-- Stats Cards -->
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/pharmacyBlurTarget"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="24dp">
+        android:layout_height="match_parent">
+
+        <com.getmedbd.ui.components.AmbientBokehView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:background="@drawable/card_background"
-            android:layout_marginEnd="8dp">
+            android:id="@+id/pharmacyHeaderContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- Clean Pharmacy Header Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="12"
-                android:textSize="32sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_glass_card">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/brand_title"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_gm_logo" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:text="Pharmacy Partner"
+                        android:textColor="@color/gm_text_primary"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:text="Lazz Pharma · Mirpur 10"
+                        android:textColor="@color/gm_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnPharmacyThemeToggle"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_pill_glass"
+                    android:contentDescription="Toggle Light or Dark Glass Theme"
+                    android:padding="9dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_gm_moon"
+                    app:tint="@color/gm_accent_primary" />
+
+                <ImageButton
+                    android:id="@+id/btnPharmacyProfile"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_pill_glass"
+                    android:contentDescription="@string/profile"
+                    android:padding="9dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_gm_profile"
+                    app:tint="@color/gm_text_primary" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/pharmacyFragmentContainer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- 4-Tab Docked Frosted Navigation: Dashboard · Orders · Inventory · Business -->
+            <eightbitlab.com.blurview.BlurView
+                android:id="@+id/pharmacyDockBlur"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/incoming_orders" />
+                android:background="@drawable/bg_dock_glass"
+                android:elevation="8dp"
+                app:blurOverlayColor="@color/gm_dock_bg">
+
+                <LinearLayout
+                    android:id="@+id/pharmacyBottomDock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp" />
+            </eightbitlab.com.blurview.BlurView>
         </LinearLayout>
+    </FrameLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:background="@drawable/card_background"
-            android:layout_marginStart="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="৳5,000"
-                android:textSize="32sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/earnings" />
-        </LinearLayout>
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>
