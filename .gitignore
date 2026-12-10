@@ -1,5 +1,9 @@
 /build/
+app/build/
 /dist/
 /nbproject/private/
 *.class
 .gradle/
+local.properties
+.env
+.env.*

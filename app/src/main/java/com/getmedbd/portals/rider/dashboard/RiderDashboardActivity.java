@@ -5,8 +5,9 @@ import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import com.getmedbd.core.common.BaseActivity;
+import com.getmedbd.core.session.PortalRole;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -24,7 +25,12 @@ import com.getmedbd.portals.rider.tracking.RiderLocationService;
  * Main Rider Dashboard Activity
  * Responsible: Jhuma (252-15-713)
  */
-public class RiderDashboardActivity extends AppCompatActivity {
+public class RiderDashboardActivity extends BaseActivity {
+
+    @Override
+    protected PortalRole requiredPortalRole() {
+        return PortalRole.RIDER;
+    }
 
     private TextView tvRiderName;
     private TextView tvDutyStatusLabel;
@@ -39,7 +45,29 @@ public class RiderDashboardActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!isPortalAccessGranted()) return;
         setContentView(R.layout.activity_rider_dashboard);
+
+        android.view.View headerBar = findViewById(R.id.rider_header_bar);
+        if (headerBar != null) {
+            com.getmedbd.ui.components.GlassMotionHelper.applyTopStatusInsets(headerBar, 6);
+        }
+        eightbitlab.com.blurview.BlurView riderDockBlur = findViewById(R.id.riderDockBlur);
+        android.view.ViewGroup riderBlurTarget = findViewById(R.id.riderBlurTarget);
+        if (riderDockBlur != null && riderBlurTarget != null) {
+            com.getmedbd.ui.components.GlassMotionHelper.applyBottomDockInsets(riderDockBlur, 0);
+            com.getmedbd.ui.components.GlassMotionHelper.setupBlur(riderDockBlur, riderBlurTarget, this, 18f);
+        }
+        android.widget.ImageButton btnRiderThemeToggle = findViewById(R.id.btnRiderThemeToggle);
+        if (btnRiderThemeToggle != null) {
+            com.getmedbd.ui.components.GlassMotionHelper.attachSpringPress(btnRiderThemeToggle);
+            boolean dark = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(this);
+            btnRiderThemeToggle.setImageResource(dark ? R.drawable.ic_gm_sun : R.drawable.ic_gm_moon);
+            btnRiderThemeToggle.setOnClickListener(v -> {
+                com.getmedbd.core.theme.ThemeManager.toggleTheme(this);
+                recreate();
+            });
+        }
 
         initViews();
         setupDutyToggle();
@@ -120,14 +148,22 @@ public class RiderDashboardActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_history) {
                 loadFragment(new DeliveryHistoryFragment());
                 return true;
+            } else if (itemId == R.id.nav_rider_profile) {
+                loadFragment(new com.getmedbd.portals.rider.profile.RiderProfileFragment());
+                return true;
             }
             return false;
         });
     }
 
+    public void openRequestsTab() {
+        bottomNav.setSelectedItemId(R.id.nav_requests);
+    }
+
     public void loadFragment(Fragment fragment) {
         getSupportFragmentManager()
                 .beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.rider_fragment_container, fragment)
                 .commit();
     }

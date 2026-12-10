@@ -1,0 +1,14 @@
+# GetMediBD — API & Backend Integration Status
+
+| Module / Integration | Code Implementation | Completion Status | External Configuration Still Required |
+| :--- | :--- | :--- | :--- |
+| Supabase Auth (Email/Password, Verification, Recovery, MFA, Token Refresh, Encrypted Keystore) | `AuthSessionManager`, `SupabaseAuthHelper`, `SupabaseAuthApi`, `EncryptedSessionStore` | **VERIFIED LOCALLY** (Auth & Isolation JUnit + Clean Build) | Add `getmedibd://auth/callback` in Supabase Redirect URLs; configure SMTP & SMS OTP provider in Supabase Dashboard. |
+| Versioned PostgreSQL Schema, RLS & Atomic RPCs | `supabase/migrations/0001..0006` | **IMPLEMENTED — NOT VERIFIED AGAINST LIVE BACKEND** | Run SQL migrations `0001` through `0006` in Supabase SQL Editor (`dvmlzgwkwbrndvtslwtb`). |
+| Multi-Vendor Catalog & Atomic Stock (`CatalogContract`) | `SupabaseCatalogRepository`, `InventoryFragment`, `adjust_pharmacy_stock_atomic` | **IMPLEMENTED — NOT VERIFIED AGAINST LIVE BACKEND** | Run `0002` + seed medicines; verify branch pharmacist `scoped_entity_id` assignment. |
+| Multi-Vendor Orders & Checkout (`OrderContract`) | `SupabaseOrderRepository`, `CheckoutActivity`, `checkout_cart_multi_vendor` RPC | **IMPLEMENTED — NOT VERIFIED AGAINST LIVE BACKEND** | Run `0003` + `0004` SQL migrations. |
+| Private File Storage (`StorageContract`) | `SupabaseStorageRepository`, `PrescriptionFragment`, `ProofOfDeliveryActivity`, Onboarding | **IMPLEMENTED — NOT VERIFIED AGAINST LIVE BACKEND** | Execute `0006_storage_buckets_and_policies.sql` in Supabase. |
+| Server-Initiated Payments (`PaymentContract`: bKash / Nagad / SSLCommerz / COD) | `SupabasePaymentRepository` (`payments` table with idempotency key) | **IMPLEMENTED — NOT VERIFIED** | Deploy Supabase Edge Function (`create-payment-session` & `payment-webhook`) holding merchant API keys (`BKASH_*`, `NAGAD_*`, `SSLCZ_*`). |
+| Prescription OCR AI Extraction | Private Rx upload + pharmacist queue in `SupabasePrescriptionRepository` | **IMPLEMENTED — NOT VERIFIED** (manual pharmacist review ready; server OCR optional) | Configure Vision/LLM OCR Edge Function webhook if automated pre-fill hints are desired. |
+| Realtime Order & Delivery Stream | `SupabaseRealtimeClient` (`wss://.../realtime/v1/websocket`) | **IMPLEMENTED — NOT VERIFIED AGAINST LIVE BACKEND** | Execute `0005` (`supabase_realtime` publication). |
+| Rider GPS & Live Location | `RiderLocationService` + `SupabaseDeliveryRepository.pushRiderLocation` + `rider_locations` | **IMPLEMENTED — NOT VERIFIED AGAINST LIVE BACKEND** | Request `ACCESS_FINE_LOCATION` at runtime; add Google Maps SDK API key (`MAPS_API_KEY`) for in-app embedded map view (currently launches Google Maps turn-by-turn intent). |
+| Push Notifications (FCM) | `PushNotificationRegistrar` -> `public.device_tokens` | **IN PROGRESS** | Add `google-services.json`, `com.google.firebase:firebase-messaging`, and Edge Function database trigger dispatching FCM v1 messages. |

@@ -1,0 +1,717 @@
+-- =============================================================================
+-- GetMediBD — Complete Supabase PostgreSQL Schema, Triggers, RLS & Seed Data
+-- Target Project: dvmlzgwkwbrndvtslwtb (Safe & idempotent for Supabase SQL Editor)
+-- =============================================================================
+
+create extension if not exists pgcrypto;
+
+-- =============================================================================
+-- PART A: IDENTITY & ACCESS CONTROL REGISTRY (Phase 1)
+-- =============================================================================
+
+create table if not exists public.profiles (
+    id uuid primary key default gen_random_uuid(),
+    auth_user_id uuid not null unique references auth.users(id) on delete cascade,
+    full_name text not null default '',
+    phone_e164 text,
+    phone_verified boolean not null default false,
+    default_area text not null default 'Mirpur 10, Dhaka',
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create unique index if not exists idx_profiles_verified_phone_unique
+    on public.profiles (phone_e164)
+    where phone_e164 is not null and phone_verified = true;
+
+create table if not exists public.user_roles (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users(id) on delete cascade,
+    role text not null check (role in ('customer', 'pharmacy', 'rider', 'admin', 'super_admin')),
+    status text not null default 'pending' check (status in ('pending', 'active', 'action_required', 'rejected', 'suspended')),
+    scoped_entity_id text,
+    status_reason text,
+    assigned_by uuid references auth.users(id),
+    assigned_at timestamptz not null default now(),
+    constraint uq_user_role unique (user_id, role)
+);
+
+create table if not exists public.account_status (
+    user_id uuid primary key references auth.users(id) on delete cascade,
+    status text not null default 'unverified' check (status in ('unverified', 'active', 'restricted', 'suspended', 'blocked', 'deactivated')),
+    reason_code text,
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists public.auth_audit_events (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid references auth.users(id) on delete set null,
+    event_type text not null,
+    actor_role text,
+    actor_name text,
+    detail text,
+    metadata jsonb not null default '{}'::jsonb,
+    created_at timestamptz not null default now()
+);
+
+-- =============================================================================
+-- PART B: AUTHORITATIVE ROLE PREDICATES (Non-recursive SECURITY DEFINER)
+-- =============================================================================
+
+create or replace function public.is_admin_or_super()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+    select exists (
+        select 1 from public.user_roles
+        where user_id = auth.uid()
+          and role in ('admin', 'super_admin')
+          and status = 'active'
+    );
+$$;
+
+create or replace function public.is_super_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+    select exists (
+        select 1 from public.user_roles
+        where user_id = auth.uid()
+          and role = 'super_admin'
+          and status = 'active'
+    );
+$$;
+
+create or replace function public.my_pharmacy_id()
+returns text
+language sql
+security definer
+stable
+set search_path = public
+as $$
+    select scoped_entity_id
+    from public.user_roles
+    where user_id = auth.uid()
+      and role = 'pharmacy'
+      and status = 'active'
+    limit 1;
+$$;
+
+create or replace function public.my_rider_id()
+returns text
+language sql
+security definer
+stable
+set search_path = public
+as $$
+    select scoped_entity_id
+    from public.user_roles
+    where user_id = auth.uid()
+      and role = 'rider'
+      and status = 'active'
+    limit 1;
+$$;
+
+-- =============================================================================
+-- PART C: RLS POLICIES FOR IDENTITY & ACCESS TABLES
+-- =============================================================================
+
+alter table public.profiles enable row level security;
+alter table public.user_roles enable row level security;
+alter table public.account_status enable row level security;
+alter table public.auth_audit_events enable row level security;
+
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own" on public.profiles
+    for select to authenticated
+    using (auth.uid() = auth_user_id or public.is_admin_or_super());
+
+drop policy if exists "profiles_update_own_display" on public.profiles;
+create policy "profiles_update_own_display" on public.profiles
+    for update to authenticated
+    using (auth.uid() = auth_user_id)
+    with check (auth.uid() = auth_user_id);
+
+drop policy if exists "user_roles_select_own" on public.user_roles;
+create policy "user_roles_select_own" on public.user_roles
+    for select to authenticated
+    using (auth.uid() = user_id or public.is_admin_or_super());
+
+drop policy if exists "user_roles_admin_manage" on public.user_roles;
+create policy "user_roles_admin_manage" on public.user_roles
+    for all to authenticated
+    using (public.is_super_admin())
+    with check (public.is_super_admin());
+
+drop policy if exists "account_status_select_own" on public.account_status;
+create policy "account_status_select_own" on public.account_status
+    for select to authenticated
+    using (auth.uid() = user_id or public.is_admin_or_super());
+
+drop policy if exists "account_status_admin_update" on public.account_status;
+create policy "account_status_admin_update" on public.account_status
+    for update to authenticated
+    using (public.is_admin_or_super())
+    with check (public.is_admin_or_super());
+
+drop policy if exists "auth_audit_select_own" on public.auth_audit_events;
+create policy "auth_audit_select_own" on public.auth_audit_events
+    for select to authenticated
+    using (auth.uid() = user_id or public.is_admin_or_super());
+
+drop policy if exists "auth_audit_insert_own_or_admin" on public.auth_audit_events;
+create policy "auth_audit_insert_own_or_admin" on public.auth_audit_events
+    for insert to authenticated
+    with check (auth.uid() = user_id or public.is_admin_or_super());
+
+-- Protect phone_verified against direct client modification
+create or replace function public.protect_profile_security_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    if current_setting('role', true) = 'authenticated' then
+        new.phone_verified := old.phone_verified;
+        if new.phone_e164 is distinct from old.phone_e164 then
+            new.phone_verified := false;
+        end if;
+    end if;
+    new.updated_at := now();
+    return new;
+end;
+$$;
+
+drop trigger if exists trg_protect_profile_columns on public.profiles;
+create trigger trg_protect_profile_columns
+    before update on public.profiles
+    for each row execute function public.protect_profile_security_columns();
+
+-- Trusted Auth triggers
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    requested_role text;
+    initial_status text;
+    v_full_name text;
+    v_phone text;
+    v_email_verified boolean;
+begin
+    v_full_name := coalesce(nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''), split_part(coalesce(new.email, 'User'), '@', 1));
+    v_phone := nullif(trim(new.raw_user_meta_data ->> 'contact_phone_e164'), '');
+    v_email_verified := (new.email_confirmed_at is not null);
+
+    insert into public.profiles (auth_user_id, full_name, phone_e164, phone_verified)
+    values (new.id, v_full_name, v_phone, false)
+    on conflict (auth_user_id) do nothing;
+
+    insert into public.account_status (user_id, status, reason_code)
+    values (new.id, case when v_email_verified then 'active' else 'unverified' end, null)
+    on conflict (user_id) do nothing;
+
+    requested_role := lower(coalesce(new.raw_user_meta_data ->> 'signup_portal', 'customer'));
+    if requested_role not in ('customer', 'pharmacy', 'rider') then
+        requested_role := 'customer';
+    end if;
+
+    initial_status := case when requested_role = 'customer' then 'active' else 'pending' end;
+
+    insert into public.user_roles (user_id, role, status, scoped_entity_id)
+    values (new.id, requested_role, initial_status, case when requested_role = 'customer' then new.id::text else null end)
+    on conflict (user_id, role) do nothing;
+
+    insert into public.auth_audit_events (user_id, event_type, actor_role, actor_name, detail, metadata)
+    values (new.id, 'account_created', requested_role, v_full_name, 'Registered via Supabase Auth', jsonb_build_object('email_verified', v_email_verified));
+
+    return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_auth_user();
+
+create or replace function public.handle_auth_user_updated()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    if old.email_confirmed_at is null and new.email_confirmed_at is not null then
+        update public.account_status
+           set status = case when status = 'unverified' then 'active' else status end,
+               updated_at = now()
+         where user_id = new.id;
+
+        insert into public.auth_audit_events (user_id, event_type, detail, metadata)
+        values (new.id, 'email_verified', 'Email verification completed', jsonb_build_object('confirmed_at', new.email_confirmed_at));
+    end if;
+
+    if (old.phone_confirmed_at is null and new.phone_confirmed_at is not null and new.phone is not null)
+       or (new.phone is distinct from old.phone and new.phone_confirmed_at is not null) then
+        update public.profiles
+           set phone_e164 = new.phone,
+               phone_verified = true,
+               updated_at = now()
+         where auth_user_id = new.id;
+
+        insert into public.auth_audit_events (user_id, event_type, detail, metadata)
+        values (new.id, 'phone_verified_linked', 'Verified mobile login alias linked', jsonb_build_object('phone_suffix', right(new.phone, 4)));
+    end if;
+
+    return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_updated on auth.users;
+create trigger on_auth_user_updated
+    after update on auth.users
+    for each row execute function public.handle_auth_user_updated();
+
+-- Backfill any pre-existing auth.users rows safely if script is uploaded after creating test accounts
+insert into public.profiles (auth_user_id, full_name, phone_verified)
+select id, coalesce(nullif(raw_user_meta_data ->> 'full_name', ''), split_part(coalesce(email, 'User'), '@', 1)), (phone_confirmed_at is not null)
+from auth.users
+on conflict (auth_user_id) do nothing;
+
+insert into public.account_status (user_id, status)
+select id, case when email_confirmed_at is not null then 'active' else 'unverified' end
+from auth.users
+on conflict (user_id) do nothing;
+
+insert into public.user_roles (user_id, role, status, scoped_entity_id)
+select id, 'customer', 'active', id::text
+from auth.users
+on conflict (user_id, role) do nothing;
+
+-- =============================================================================
+-- PART D: LIVE MARKETPLACE & OPERATIONS TABLES (Phase 2)
+-- =============================================================================
+
+create table if not exists public.pharmacies (
+    id text primary key,
+    name text not null,
+    branch text not null default '',
+    address text not null default '',
+    dgda_license text not null default '',
+    pharmacist_reg text not null default '',
+    rating numeric not null default 4.8,
+    review_count int not null default 0,
+    eta text not null default '25 min',
+    eta_minutes int not null default 25,
+    distance text not null default '1.2 km',
+    delivery_fee numeric not null default 40.0,
+    operating_hours text not null default 'Open 24 Hours',
+    verified boolean not null default false,
+    is_open boolean not null default false,
+    status text not null default 'Pending Review',
+    cold_chain_capable boolean not null default false,
+    owner_user_id uuid references auth.users(id),
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.medicines (
+    id text primary key,
+    name text not null,
+    strength text not null default '',
+    generic_name text not null default '',
+    brand text not null default '',
+    category text not null default 'Daily Relief',
+    dosage_form text not null default 'Tablet',
+    rx_required boolean not null default false,
+    cold_chain boolean not null default false,
+    rating numeric not null default 4.8,
+    review_count int not null default 0,
+    model_type text not null default 'vial',
+    label_theme text not null default 'emerald',
+    badge text not null default '',
+    batch_no text not null default '',
+    expiry text not null default '2028-01',
+    stock int not null default 20,
+    featured boolean not null default false,
+    base_price numeric not null default 100.0,
+    description text not null default '',
+    usage_safety_note text not null default '',
+    packs jsonb not null default '[]'::jsonb,
+    offers jsonb not null default '[]'::jsonb,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists public.customer_addresses (
+    id text primary key,
+    user_id uuid not null references auth.users(id) on delete cascade,
+    label text not null,
+    area text not null,
+    full_address text not null,
+    phone text not null default '',
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.orders (
+    id text primary key,
+    customer_user_id uuid references auth.users(id) on delete set null,
+    customer_name text not null,
+    customer_area text not null,
+    customer_phone text not null default '',
+    pharmacy_id text not null,
+    pharmacy_name text not null,
+    rider_id text,
+    rider_name text not null default 'Unassigned',
+    status text not null default 'New Order',
+    rx_status text not null default 'Not Required',
+    cold_chain boolean not null default false,
+    temp_reading text not null default '21.5°C',
+    payment_method text not null default 'COD',
+    delivery_otp text not null default '4829',
+    created_at_label text not null default 'Just now',
+    subtotal numeric not null default 0,
+    delivery_fee numeric not null default 40,
+    cold_surcharge numeric not null default 0,
+    discount numeric not null default 0,
+    total numeric not null default 0,
+    items jsonb not null default '[]'::jsonb,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists public.prescriptions (
+    id text primary key,
+    user_id uuid references auth.users(id) on delete set null,
+    order_id text,
+    customer_name text not null,
+    area text not null default '',
+    pharmacy_id text not null,
+    pharmacy_name text not null,
+    doctor_name text not null default '',
+    bmdc_reg text not null default '',
+    hospital text not null default '',
+    urgency text not null default 'Standard',
+    ocr_confidence int not null default 94,
+    status text not null default 'Pending Review',
+    submitted_at text not null default 'Just now',
+    clinical_notes text not null default '',
+    lines jsonb not null default '[]'::jsonb,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.deliveries (
+    id text primary key,
+    order_id text not null,
+    pharmacy_id text not null default 'p1',
+    pharmacy_name text not null,
+    pharmacy_address text not null default '',
+    pharmacy_phone text not null default '',
+    customer_name text not null,
+    customer_phone text not null default '',
+    delivery_address text not null,
+    rider_id text,
+    status text not null default 'AVAILABLE',
+    delivery_fee numeric not null default 60,
+    cod_amount numeric not null default 0,
+    is_cod boolean not null default false,
+    distance_km numeric not null default 2.0,
+    pickup_otp text not null default '3812',
+    delivery_otp text not null default '4829',
+    medicines_summary text not null default '',
+    assigned_time text,
+    picked_up_time text,
+    delivered_time text,
+    proof_photo_uri text,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists public.reviews (
+    id text primary key,
+    user_id uuid references auth.users(id) on delete set null,
+    target_id text not null,
+    author_name text not null,
+    rating numeric not null default 5,
+    comment text not null,
+    created_at_label text not null default 'Just now',
+    pharmacy_reply text not null default '',
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.support_tickets (
+    id text primary key,
+    user_id uuid references auth.users(id) on delete set null,
+    order_id text not null default '',
+    customer_name text not null,
+    subject text not null,
+    status text not null default 'Open',
+    priority text not null default 'Normal',
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.rider_applicants (
+    id text primary key,
+    user_id uuid references auth.users(id) on delete set null,
+    name text not null,
+    phone text not null default '',
+    vehicle text not null default 'Motorbike',
+    plate_no text not null default '',
+    zone text not null default 'Dhaka',
+    status text not null default 'Pending KYC',
+    rating numeric not null default 4.9,
+    completed_trips int not null default 0,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.platform_settings (
+    id int primary key default 1,
+    commission_pct int not null default 12,
+    express_delivery_fee numeric not null default 40,
+    cold_chain_surcharge numeric not null default 25,
+    cold_chain_routing boolean not null default true,
+    ai_ocr_simulation_enabled boolean not null default true,
+    cod_enabled boolean not null default true,
+    maintenance_mode boolean not null default false,
+    updated_at timestamptz not null default now()
+);
+
+-- =============================================================================
+-- PART E: ROW LEVEL SECURITY FOR LIVE MARKETPLACE TABLES
+-- =============================================================================
+
+alter table public.pharmacies enable row level security;
+alter table public.medicines enable row level security;
+alter table public.customer_addresses enable row level security;
+alter table public.orders enable row level security;
+alter table public.prescriptions enable row level security;
+alter table public.deliveries enable row level security;
+alter table public.reviews enable row level security;
+alter table public.support_tickets enable row level security;
+alter table public.rider_applicants enable row level security;
+alter table public.platform_settings enable row level security;
+
+-- Public catalog & reviews readable by guests & signed-in users
+drop policy if exists "pharmacies_public_read" on public.pharmacies;
+create policy "pharmacies_public_read" on public.pharmacies for select to anon, authenticated using (true);
+drop policy if exists "pharmacies_partner_admin_write" on public.pharmacies;
+create policy "pharmacies_partner_admin_write" on public.pharmacies for all to authenticated
+    using (public.is_admin_or_super() or id = public.my_pharmacy_id())
+    with check (public.is_admin_or_super() or id = public.my_pharmacy_id());
+
+drop policy if exists "medicines_public_read" on public.medicines;
+create policy "medicines_public_read" on public.medicines for select to anon, authenticated using (true);
+drop policy if exists "medicines_pharmacy_admin_write" on public.medicines;
+create policy "medicines_pharmacy_admin_write" on public.medicines for all to authenticated
+    using (public.is_admin_or_super() or public.my_pharmacy_id() is not null)
+    with check (public.is_admin_or_super() or public.my_pharmacy_id() is not null);
+
+drop policy if exists "platform_settings_public_read" on public.platform_settings;
+create policy "platform_settings_public_read" on public.platform_settings for select to anon, authenticated using (true);
+drop policy if exists "platform_settings_superadmin_write" on public.platform_settings;
+create policy "platform_settings_superadmin_write" on public.platform_settings for all to authenticated
+    using (public.is_super_admin())
+    with check (public.is_super_admin());
+
+drop policy if exists "reviews_public_read" on public.reviews;
+create policy "reviews_public_read" on public.reviews for select to anon, authenticated using (true);
+drop policy if exists "reviews_auth_insert" on public.reviews;
+create policy "reviews_auth_insert" on public.reviews for insert to authenticated with check (auth.uid() = user_id or user_id is null);
+drop policy if exists "reviews_partner_reply" on public.reviews;
+create policy "reviews_partner_reply" on public.reviews for update to authenticated
+    using (public.my_pharmacy_id() is not null or public.is_admin_or_super());
+
+-- Customer private addresses
+drop policy if exists "addresses_own" on public.customer_addresses;
+create policy "addresses_own" on public.customer_addresses for all to authenticated
+    using (auth.uid() = user_id or public.is_admin_or_super())
+    with check (auth.uid() = user_id or public.is_admin_or_super());
+
+-- Orders (strict ownership across Customer / Pharmacy / Rider / Admin)
+drop policy if exists "orders_select_scoped" on public.orders;
+create policy "orders_select_scoped" on public.orders for select to authenticated
+    using (
+        auth.uid() = customer_user_id
+        or pharmacy_id = public.my_pharmacy_id()
+        or rider_id = public.my_rider_id()
+        or public.is_admin_or_super()
+    );
+drop policy if exists "orders_insert_customer" on public.orders;
+create policy "orders_insert_customer" on public.orders for insert to authenticated
+    with check (auth.uid() = customer_user_id or public.is_admin_or_super());
+drop policy if exists "orders_update_scoped" on public.orders;
+create policy "orders_update_scoped" on public.orders for update to authenticated
+    using (
+        auth.uid() = customer_user_id
+        or pharmacy_id = public.my_pharmacy_id()
+        or rider_id = public.my_rider_id()
+        or public.is_admin_or_super()
+    );
+
+-- Prescriptions
+drop policy if exists "prescriptions_scoped" on public.prescriptions;
+create policy "prescriptions_scoped" on public.prescriptions for all to authenticated
+    using (auth.uid() = user_id or pharmacy_id = public.my_pharmacy_id() or public.is_admin_or_super())
+    with check (auth.uid() = user_id or pharmacy_id = public.my_pharmacy_id() or public.is_admin_or_super());
+
+-- Deliveries
+drop policy if exists "deliveries_scoped" on public.deliveries;
+create policy "deliveries_scoped" on public.deliveries for all to authenticated
+    using (
+        rider_id = public.my_rider_id()
+        or (status = 'AVAILABLE' and public.my_rider_id() is not null)
+        or pharmacy_id = public.my_pharmacy_id()
+        or public.is_admin_or_super()
+        or exists (select 1 from public.orders o where o.id = order_id and o.customer_user_id = auth.uid())
+    )
+    with check (
+        public.my_rider_id() is not null
+        or pharmacy_id = public.my_pharmacy_id()
+        or public.is_admin_or_super()
+    );
+
+-- Support tickets & rider roster
+drop policy if exists "tickets_scoped" on public.support_tickets;
+create policy "tickets_scoped" on public.support_tickets for all to authenticated
+    using (auth.uid() = user_id or public.is_admin_or_super())
+    with check (auth.uid() = user_id or public.is_admin_or_super());
+
+drop policy if exists "rider_applicants_scoped" on public.rider_applicants;
+create policy "rider_applicants_scoped" on public.rider_applicants for all to authenticated
+    using (auth.uid() = user_id or public.my_rider_id() = id or public.is_admin_or_super())
+    with check (public.is_admin_or_super() or auth.uid() = user_id);
+
+-- =============================================================================
+-- PART F: SAFE AUTHENTICATED RPCs FOR ACCESS RESOLUTION & AUDIT
+-- =============================================================================
+
+create or replace function public.get_my_access_context()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_uid uuid := auth.uid();
+    v_profile public.profiles%rowtype;
+    v_acct public.account_status%rowtype;
+    v_roles jsonb;
+begin
+    if v_uid is null then
+        raise exception 'Not authenticated';
+    end if;
+
+    select * into v_profile from public.profiles where auth_user_id = v_uid;
+    select * into v_acct from public.account_status where user_id = v_uid;
+
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'role', ur.role,
+        'status', ur.status,
+        'scoped_entity_id', ur.scoped_entity_id,
+        'status_reason', ur.status_reason
+    ) order by ur.assigned_at asc), '[]'::jsonb)
+    into v_roles
+    from public.user_roles ur
+    where ur.user_id = v_uid;
+
+    return jsonb_build_object(
+        'user_id', v_uid,
+        'full_name', coalesce(v_profile.full_name, ''),
+        'phone_e164', coalesce(v_profile.phone_e164, ''),
+        'phone_verified', coalesce(v_profile.phone_verified, false),
+        'account_status', coalesce(v_acct.status, 'unverified'),
+        'reason_code', v_acct.reason_code,
+        'roles', v_roles
+    );
+end;
+$$;
+
+grant execute on function public.get_my_access_context() to authenticated;
+
+create or replace function public.log_my_auth_event(p_event_type text, p_actor_role text default null)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    v_uid uuid := auth.uid();
+begin
+    if v_uid is null then return; end if;
+    if p_event_type not in ('password_changed', 'email_change_requested', 'phone_link_requested', 'signed_out') then
+        return;
+    end if;
+    insert into public.auth_audit_events (user_id, event_type, actor_role)
+    values (v_uid, p_event_type, p_actor_role);
+end;
+$$;
+
+grant execute on function public.log_my_auth_event(text, text) to authenticated;
+
+-- =============================================================================
+-- PART G: INITIAL LIVE MARKETPLACE SEED DATA (Idempotent)
+-- =============================================================================
+
+insert into public.platform_settings (id, commission_pct, express_delivery_fee, cold_chain_surcharge, cold_chain_routing, ai_ocr_simulation_enabled, cod_enabled, maintenance_mode)
+values (1, 12, 40, 25, true, true, true, false)
+on conflict (id) do nothing;
+
+insert into public.pharmacies (id, name, branch, address, dgda_license, pharmacist_reg, rating, review_count, eta, eta_minutes, distance, delivery_fee, verified, is_open, status, cold_chain_capable)
+values
+('p1', 'Lazz Pharma', 'Mirpur 10', 'Begum Rokeya Sarani, Mirpur 10, Dhaka', 'DGDA-DHK-48291', 'PCB-A-14920', 4.9, 1640, '25 min', 25, '0.8 km', 40, true, true, 'Verified', true),
+('p2', 'Tamanna Pharmacy', 'Dhanmondi 27', 'Satmasjid Road, Dhanmondi 27, Dhaka', 'DGDA-DHK-39102', 'PCB-A-11803', 4.8, 1210, '32 min', 32, '2.3 km', 40, true, true, 'Verified', true),
+('p3', 'Wellbeing Care', 'Gulshan 2', 'Road 71, Circle 2, Gulshan, Dhaka', 'DGDA-DHK-51904', 'PCB-A-18211', 4.9, 940, '28 min', 28, '3.4 km', 40, true, true, 'Verified', true),
+('p4', 'Model Pharmacy', 'Uttara Sector 7', 'Sonargaon Janapath, Sector 7, Uttara', 'DGDA-DHK-44120', 'PCB-A-13245', 4.7, 720, '40 min', 40, '4.9 km', 40, true, true, 'Verified', false),
+('p5', 'Shohag Medico', 'Uttara Sector 11', 'Garib-E-Newaz Ave, Sector 11, Uttara', 'DGDA-DHK-60319', 'PCB-A-21908', 4.6, 0, '35 min', 35, '5.4 km', 40, false, false, 'Pending Review', true),
+('p6', 'Arogya Health Hub', 'Banani 11', 'Road 11, Block H, Banani, Dhaka', 'DGDA-DHK-61402', 'PCB-A-22411', 4.8, 0, '26 min', 26, '3.1 km', 40, false, false, 'Pending Review', true)
+on conflict (id) do nothing;
+
+insert into public.medicines (id, name, strength, generic_name, brand, category, dosage_form, rx_required, cold_chain, rating, review_count, model_type, label_theme, badge, batch_no, expiry, stock, featured, base_price, description, usage_safety_note, packs, offers)
+values
+('m1', 'Napa Extend Vial', '665mg · Bio-Vial', 'Paracetamol Extended', 'Beximco Pharma', 'Daily Relief', 'Extended-Release Vial', false, false, 4.9, 518, 'vial', 'emerald', 'Bestseller', 'BX-2609A', '2028-04', 46, true, 178,
+ 'Sustained-release analgesic formulation sealed in UV-shielded emerald glass.', 'Follow pack labeling or registered physician instructions. Store below 25°C.',
+ '[{"label":"1 Vial (20)","multiplier":1.0},{"label":"Twin Pack","multiplier":1.9}]'::jsonb,
+ '[{"pharmacyId":"p1","price":185,"eta":"25 min","stockNote":"In stock · Mirpur 10","inStock":true},{"pharmacyId":"p2","price":178,"eta":"32 min","stockNote":"Lowest price","inStock":true},{"pharmacyId":"p3","price":192,"eta":"28 min","stockNote":"Express sealed","inStock":true}]'::jsonb),
+('m2', 'Omega-3 & D3 Complex', '1000mg + 2000IU', 'EPA/DHA + Cholecalciferol', 'Incepta Pharma', 'Daily Nutrition', 'Softgel Capsule Jar', false, false, 4.9, 394, 'jar', 'ivory', 'Bestseller', 'IN-2611C', '2028-08', 18, true, 520,
+ 'Molecularly distilled Omega-3 paired with Vitamin D3 in a moisture-barrier jar.', 'Take with a primary meal or as advised by your healthcare provider.',
+ '[{"label":"30 Softgels","multiplier":1.0},{"label":"60 Softgels","multiplier":1.88}]'::jsonb,
+ '[{"pharmacyId":"p1","price":540,"eta":"25 min","stockNote":"Fresh batch","inStock":true},{"pharmacyId":"p2","price":520,"eta":"32 min","stockNote":"Best price","inStock":true},{"pharmacyId":"p3","price":550,"eta":"28 min","stockNote":"24/7 dispatch","inStock":true}]'::jsonb),
+('m3', 'Seclo 20mg GastroCare', '20mg MUPS', 'Omeprazole BP', 'Square Pharma', 'Gastro Care', 'Enteric Capsule Blister', true, false, 4.9, 672, 'blister', 'ivory', 'Rx Required', 'SQ-2610M', '2027-11', 84, true, 68,
+ 'Enteric-coated proton pump inhibitor capsules sealed in moisture-proof aluminum blisters.', 'Dispensed against a valid prescription or licensed pharmacist review.',
+ '[{"label":"10 Caps","multiplier":1.0},{"label":"30 Caps","multiplier":2.85},{"label":"Box (60)","multiplier":5.4}]'::jsonb,
+ '[{"pharmacyId":"p1","price":72,"eta":"25 min","stockNote":"Nearest branch","inStock":true},{"pharmacyId":"p2","price":68,"eta":"32 min","stockNote":"Lowest price","inStock":true},{"pharmacyId":"p3","price":75,"eta":"28 min","stockNote":"Verified stock","inStock":true}]'::jsonb),
+('m4', 'Vitamin D3 Oral Drops', '400 IU/ml · 30ml', 'Cholecalciferol', 'Renata Limited', 'Vitamins', 'Apothecary Dropper', false, true, 4.9, 281, 'dropper', 'emerald', 'Cold-Chain', 'RN-2608D', '2027-09', 9, false, 355,
+ 'Calibrated oral Vitamin D3 elixir housed in dark emerald UV-filtering glass.', 'Monitored 2°C–8°C thermal transit pack required.',
+ '[{"label":"30ml Dropper","multiplier":1.0},{"label":"Family Twin","multiplier":1.9}]'::jsonb,
+ '[{"pharmacyId":"p3","price":360,"eta":"28 min","stockNote":"2°C–8°C Cold Pack","inStock":true},{"pharmacyId":"p1","price":370,"eta":"25 min","stockNote":"Cold-chain ready","inStock":true},{"pharmacyId":"p2","price":355,"eta":"32 min","stockNote":"Best price","inStock":true}]'::jsonb),
+('m5', 'Brodil Respira Inhaler', '100mcg · 200 Doses', 'Salbutamol CFC-Free', 'Square Pharma', 'Devices', 'Metered Dose Inhaler', true, false, 4.8, 315, 'inhaler', 'ivory', 'Rx Required', 'SQ-2612R', '2028-02', 22, false, 160,
+ 'Ergonomic CFC-free metered-dose respiratory inhaler with precision actuator.', 'Shake before actuation. Store away from direct heat.',
+ '[{"label":"200 Puffs","multiplier":1.0},{"label":"2x Rescue Kit","multiplier":1.92}]'::jsonb,
+ '[{"pharmacyId":"p1","price":165,"eta":"25 min","stockNote":"Pharmacist verified","inStock":true},{"pharmacyId":"p3","price":170,"eta":"28 min","stockNote":"24/7 Gulshan","inStock":true},{"pharmacyId":"p4","price":160,"eta":"40 min","stockNote":"Best value","inStock":true}]'::jsonb),
+('m6', 'Dermal Ceramide Serum', '5% Barrier · 30ml', 'Ceramide NP + Niacinamide', 'Radiant Dermacare', 'Skin & Care', 'Topical Glass Dropper', false, false, 4.9, 190, 'dropper', 'emerald', 'Popular', 'RD-2607S', '2028-05', 28, false, 675,
+ 'Fragrance-free dermatological barrier serum formulated in UV-shielded emerald glass.', 'External use only. Patch test before routine application.',
+ '[{"label":"30ml Bottle","multiplier":1.0},{"label":"50ml Pro","multiplier":1.55}]'::jsonb,
+ '[{"pharmacyId":"p1","price":690,"eta":"25 min","stockNote":"Mirpur 10 stock","inStock":true},{"pharmacyId":"p3","price":675,"eta":"28 min","stockNote":"Lowest price","inStock":true}]'::jsonb),
+('m7', 'Sergel 20mg MUPS', '20mg · Blister', 'Esomeprazole', 'Healthcare Pharma', 'Gastro Care', 'Tablet Blister', true, false, 4.8, 412, 'blister', 'ivory', 'Rx Required', 'HP-2605G', '2027-12', 5, false, 78,
+ 'Delayed-release gastro-protective formulation in foil blister packaging.', 'Dispensed per prescription. Swallow intact with water.',
+ '[{"label":"10 Tabs","multiplier":1.0},{"label":"30 Tabs","multiplier":2.9}]'::jsonb,
+ '[{"pharmacyId":"p1","price":80,"eta":"25 min","stockNote":"Low stock (5 left)","inStock":true},{"pharmacyId":"p2","price":78,"eta":"32 min","stockNote":"In stock","inStock":true}]'::jsonb),
+('m8', 'Fexo 120mg Relief', '120mg · Film Coated', 'Fexofenadine HCl', 'Square Pharma', 'Daily Relief', 'Tablet Blister', false, false, 4.8, 298, 'blister', 'emerald', 'Trending', 'SQ-2604F', '2028-06', 14, false, 92,
+ 'Non-drowsy second-generation antihistamine tablets in tamper-evident blister.', 'Review manufacturer leaflet prior to use.',
+ '[{"label":"10 Tabs","multiplier":1.0},{"label":"20 Tabs","multiplier":1.95}]'::jsonb,
+ '[{"pharmacyId":"p2","price":95,"eta":"32 min","stockNote":"Dhanmondi stock","inStock":true},{"pharmacyId":"p4","price":92,"eta":"40 min","stockNote":"Uttara stock","inStock":true}]'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.rider_applicants (id, name, phone, vehicle, plate_no, zone, status, rating, completed_trips)
+values
+('RIDER-713', 'Jhuma (Tanvir Unit)', '+880 1712-345678', 'Motorbike', 'Dhaka Metro-Ha-45-7890', 'Mirpur & Dhanmondi', 'Verified', 4.9, 142),
+('RIDER-740', 'Rafiqul Islam', '+880 1815-229901', 'Motorbike', 'Dhaka Metro-La-22-4102', 'Gulshan & Banani', 'Pending KYC', 4.8, 0)
+on conflict (id) do nothing;

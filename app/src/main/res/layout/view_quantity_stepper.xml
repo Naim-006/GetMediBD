@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ImageButton
+        android:id="@+id/btnStepperMinus"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="center_vertical"
+        android:layout_margin="3dp"
+        android:background="@drawable/bg_pill_glass"
+        android:contentDescription="@string/cd_decrease_qty"
+        android:padding="8dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_gm_minus"
+        app:tint="@color/gm_text_primary" />
+
+    <TextView
+        android:id="@+id/tvStepperQty"
+        android:layout_width="34dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center"
+        android:text="01"
+        android:textAppearance="@style/TextAppearance.GetMediBD.Price"
+        android:textSize="13sp" />
+
+    <ImageButton
+        android:id="@+id/btnStepperPlus"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="center_vertical"
+        android:layout_margin="3dp"
+        android:background="@drawable/bg_pill_primary"
+        android:contentDescription="@string/cd_increase_qty"
+        android:padding="8dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_gm_plus"
+        app:tint="@color/gm_pill_primary_text" />
+</merge>
