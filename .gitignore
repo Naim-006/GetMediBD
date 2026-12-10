@@ -5,3 +5,5 @@ app/build/
 *.class
 .gradle/
 local.properties
+.env
+.env.*

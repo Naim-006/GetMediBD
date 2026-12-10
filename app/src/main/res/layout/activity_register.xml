@@ -24,31 +24,46 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="24dp">
 
-            <ImageButton
-                android:id="@+id/btnRegisterBack"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_pill_glass"
-                android:contentDescription="@string/cd_back"
-                android:padding="11dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_gm_chevron_left"
-                app:tint="@color/gm_text_primary" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnRegisterBack"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_pill_glass"
+                    android:contentDescription="@string/cd_back"
+                    android:padding="11dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_gm_chevron_left"
+                    app:tint="@color/gm_text_primary" />
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="12dp"
+                    android:contentDescription="@string/brand_title"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_gm_logo" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:fontFamily="@font/cormorant_garamond_bold"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:text="Create Account"
                 android:textColor="@color/gm_text_primary"
-                android:textSize="34sp" />
+                android:textSize="24sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Demo registration with +880 mobile validation"
+                android:text="Sign up with your +880 mobile number"
                 android:textColor="@color/gm_text_secondary"
                 android:textSize="13sp" />
 
@@ -137,11 +152,11 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:background="@android:color/transparent"
-                            android:hint="Password (6+ characters)"
+                            android:hint="Create password (8+ chars, letters &amp; numbers)"
                             android:inputType="textPassword"
                             android:textColor="@color/gm_text_primary"
                             android:textColorHint="@color/gm_text_muted"
-                            android:textSize="14sp" />
+                            android:textSize="13.5sp" />
 
                         <TextView
                             android:id="@+id/btnToggleRegPassword"
@@ -153,6 +168,27 @@
                             android:textColor="@color/gm_soft_sage"
                             android:textSize="11sp" />
                     </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/etRegConfirmPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_glass_subtle"
+                        android:hint="Confirm password"
+                        android:inputType="textPassword"
+                        android:paddingHorizontal="14dp"
+                        android:textColor="@color/gm_text_primary"
+                        android:textColorHint="@color/gm_text_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Email verification is required to activate your account. Verify your mobile separately in Settings to enable mobile sign-in."
+                        android:textColor="@color/gm_text_muted"
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/tvRegError"
@@ -167,11 +203,11 @@
                         android:id="@+id/btnRegContinue"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
-                        android:layout_marginTop="18dp"
+                        android:layout_marginTop="16dp"
                         android:background="@drawable/bg_pill_primary"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
                         android:gravity="center"
-                        android:text="Continue to OTP →"
+                        android:text="Create Account"
                         android:textColor="@color/gm_pill_primary_text"
                         android:textSize="14sp" />
                 </LinearLayout>

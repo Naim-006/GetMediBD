@@ -52,7 +52,12 @@ public class ProductBentoCard extends FrameLayout {
     }
 
     public void bind(@NonNull Medicine med, @NonNull OnClickListener onOpen, @NonNull OnClickListener onQuickAdd) {
-        tvBadge.setText(med.getBadge() != null ? med.getBadge() : "OTC");
+        if (med.isRxRequired()) {
+            tvBadge.setVisibility(View.VISIBLE);
+            tvBadge.setText("Rx");
+        } else {
+            tvBadge.setVisibility(View.GONE);
+        }
         ivColdChain.setVisibility(med.isColdChain() ? View.VISIBLE : View.GONE);
         ivRender.setImageBitmap(Product3DSnapshotCache.getRender(
                 getContext(),
@@ -63,10 +68,12 @@ public class ProductBentoCard extends FrameLayout {
                 med.getLabelTheme()
         ));
         tvTitle.setText(med.getName());
-        tvMeta.setText(med.getStrength());
+        tvMeta.setText(med.getGenericName() != null && !med.getGenericName().isEmpty()
+                ? med.getGenericName() + " · " + med.getStrength()
+                : med.getStrength());
         tvPrice.setText(String.format(Locale.US, "৳%.0f", med.getBestPrice()));
         int stores = med.getOffers() != null ? med.getOffers().size() : 1;
-        tvVendors.setText(String.format(Locale.US, "%d verified stores", stores));
+        tvVendors.setText(String.format(Locale.US, "%d %s", stores, stores == 1 ? "pharmacy" : "pharmacies"));
         setOnClickListener(onOpen);
         btnAdd.setOnClickListener(v -> {
             GlassMotionHelper.popScale(btnAdd);

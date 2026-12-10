@@ -1,229 +1,137 @@
 package com.getmedbd.portals.admin.orders;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-
-import com.getmedbd.R;
-import com.getmedbd.databinding.FragmentAdminOrdersBinding;
-import com.getmedbd.portals.admin.base.AdminDataCallback;
-import com.getmedbd.portals.admin.base.AdminFilterStrategy;
-import com.getmedbd.portals.admin.base.AdminSection;
-import com.getmedbd.portals.admin.base.BaseAdminFragment;
-import com.getmedbd.portals.admin.data.AdminOrderRepository;
-import com.getmedbd.portals.admin.data.AdminRepositoryProvider;
-import com.getmedbd.portals.admin.model.AdminOrderRecord;
-import com.getmedbd.portals.admin.model.OrderStatus;
-
+import androidx.fragment.app.Fragment;
+import com.getmedbd.core.utils.CurrencyUtils;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
+import com.getmedbd.db.demo.DemoModels;
+import com.getmedbd.db.models.Order;
+import com.getmedbd.ui.components.PortalUiHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Admin module fragment for monitoring platform orders using polymorphic search
- * and {@link AdminFilterStrategy} status filtering.
+ * Admin Order Monitoring, Manual Rider Assignment, Cancel & Refund Override Console.
  */
-public class AdminOrdersFragment extends BaseAdminFragment<FragmentAdminOrdersBinding>
-        implements OrderDetailDialog.OnOrderActionListener {
+public class AdminOrdersFragment extends Fragment implements DemoEcosystemRepository.EcosystemListener {
 
-    private final AdminOrderRepository repository;
-    private final List<AdminOrderRecord> allOrders = new ArrayList<>();
+    private LinearLayout root;
+    private String filter = "All";
 
-    private AdminOrderAdapter adapter;
-    @NonNull
-    private AdminFilterStrategy<AdminOrderRecord> activeFilterStrategy = record -> true;
-    @NonNull
-    private String currentSearchQuery = "";
-
-    public AdminOrdersFragment() {
-        this(AdminRepositoryProvider.getInstance().getOrderRepository());
-    }
-
-    public AdminOrdersFragment(@NonNull AdminOrderRepository repository) {
-        this.repository = repository;
-    }
-
-    @NonNull
+    @Nullable
     @Override
-    protected FragmentAdminOrdersBinding inflateBinding(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container
-    ) {
-        return FragmentAdminOrdersBinding.inflate(inflater, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        LinearLayout content = new LinearLayout(requireContext());
+        root = content;
+        return PortalUiHelper.createScrollRoot(requireContext(), content);
     }
 
     @Override
-    protected void onBindingReady(
-            @NonNull FragmentAdminOrdersBinding binding,
-            @Nullable Bundle savedInstanceState
-    ) {
-        adapter = new AdminOrderAdapter(order ->
-                OrderDetailDialog.newInstance(order, this)
-                        .show(getChildFragmentManager(), "OrderDetailDialog")
-        );
-        binding.rvOrders.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvOrders.setAdapter(adapter);
-        applyBottomListInsets(binding.rvOrders);
-        attachGlassPress(binding.btnRefreshOrders);
-
-        setupSearch(binding);
-        setupFilterChips(binding);
-        binding.btnRefreshOrders.setOnClickListener(v -> loadOrders());
-
-        loadOrders();
-    }
-
-    @NonNull
-    @Override
-    protected String getSectionTitle() {
-        return getString(AdminSection.ORDERS.getTitleRes());
+    public void onStart() {
+        super.onStart();
+        DemoEcosystemRepository.getInstance().addListener(this);
+        render();
     }
 
     @Override
-    protected void setLoadingState(boolean isLoading) {
-        FragmentAdminOrdersBinding binding = getBinding();
-        if (binding == null) {
+    public void onStop() {
+        DemoEcosystemRepository.getInstance().removeListener(this);
+        super.onStop();
+    }
+
+    @Override
+    public void onEcosystemUpdated() {
+        if (root != null && isAdded()) render();
+    }
+
+    private void render() {
+        root.removeAllViews();
+        DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
+
+        root.addView(PortalUiHelper.eyebrow(requireContext(), "ALL DHAKA ORDERS"));
+        TextView title = PortalUiHelper.serifTitle(requireContext(), "Live Order Monitor", 24f);
+        title.setPadding(0, PortalUiHelper.dp(requireContext(), 4), 0, PortalUiHelper.dp(requireContext(), 8));
+        root.addView(title);
+
+        root.addView(PortalUiHelper.filterRow(requireContext(),
+                Arrays.asList("All", "New Order", "Pending Rx", "Ready for Rider", "Picked Up", "Delivered", "Cancelled"),
+                filter, f -> {
+                    filter = f;
+                    render();
+                }));
+
+        for (Order o : repo.getOrders()) {
+            String st = o.getStatus() != null ? o.getStatus() : "";
+            if (!"All".equals(filter) && !filter.equalsIgnoreCase(st)) continue;
+
+            LinearLayout card = PortalUiHelper.glassCard(requireContext(), false);
+            String tone = ("Cancelled".equalsIgnoreCase(st) || "Rejected".equalsIgnoreCase(st)) ? "error"
+                    : ("New Order".equalsIgnoreCase(st) || "Pending Rx".equalsIgnoreCase(st) ? "warn" : "accent");
+
+            card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                    PortalUiHelper.cardTitle(requireContext(), "#" + o.getId() + " · " + CurrencyUtils.formatBdt(o.getTotal())),
+                    PortalUiHelper.statusBadge(requireContext(), st.toUpperCase(Locale.US), tone)));
+
+            card.addView(PortalUiHelper.body(requireContext(),
+                    o.getCustomerName() + " (" + o.getCustomerArea() + ") -> " + o.getPharmacyName()
+                            + "\nRider: " + o.getRiderName() + " · Pay: " + o.getPaymentMethod(),
+                    true));
+
+            card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                    PortalUiHelper.pillButton(requireContext(), "Assign Rider", true, v -> showAssignRiderDialog(repo, o)),
+                    PortalUiHelper.pillButton(requireContext(), "Cancel / Refund", false, v -> confirmCancel(repo, o))));
+            root.addView(card);
+        }
+    }
+
+    private void showAssignRiderDialog(@NonNull DemoEcosystemRepository repo, @NonNull Order o) {
+        if (!com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext())
+                .hasPermission(com.getmedbd.core.permissions.PermissionManager.PERM_REASSIGN_ORDERS)) {
+            Toast.makeText(requireContext(), "Permission denied: order reassignment required.", Toast.LENGTH_LONG).show();
             return;
         }
-        binding.progressOrders.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-        if (isLoading) {
-            binding.rvOrders.setVisibility(View.GONE);
-            binding.emptyStateOrders.setVisibility(View.GONE);
+        List<String> names = new ArrayList<>();
+        for (DemoModels.RiderApplicant r : repo.getRiders()) {
+            names.add(r.name + " (" + r.zone + ")");
         }
+        String[] arr = names.toArray(new String[0]);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Assign Rider to #" + o.getId())
+                .setItems(arr, (dialog, which) -> {
+                    String chosen = repo.getRiders().get(which).name;
+                    o.setRiderName(chosen);
+                    repo.updateOrderStatus(o.getId(), "Ready for Rider", "Rezuan (Admin Assigned " + chosen + ")");
+                    Toast.makeText(requireContext(), "Assigned " + chosen, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
-    @Override
-    public void onUpdateOrderStatus(
-            @NonNull AdminOrderRecord order,
-            @NonNull OrderStatus newStatus
-    ) {
-        repository.updateOrderStatus(
-                order.getId(),
-                newStatus,
-                new AdminDataCallback<AdminOrderRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminOrderRecord updated) {
-                        replaceOrderInCache(updated);
-                        showMessage(getString(R.string.admin_order_status_updated));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
-                }
-        );
-    }
-
-    @Override
-    public void onCancelOrder(@NonNull AdminOrderRecord order, @NonNull String reason) {
-        repository.cancelOrderWithReason(
-                order.getId(),
-                reason,
-                new AdminDataCallback<AdminOrderRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminOrderRecord updated) {
-                        replaceOrderInCache(updated);
-                        showMessage(getString(R.string.admin_order_cancelled_msg));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
-                }
-        );
-    }
-
-    private void setupSearch(@NonNull FragmentAdminOrdersBinding binding) {
-        binding.etOrderSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentSearchQuery = s != null ? s.toString() : "";
-                applyFilters();
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-    }
-
-    private void setupFilterChips(@NonNull FragmentAdminOrdersBinding binding) {
-        binding.chipGroupOrderFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                activeFilterStrategy = record -> true;
-            } else {
-                int id = checkedIds.get(0);
-                if (id == R.id.chipOrderPending) {
-                    activeFilterStrategy = r -> r.getOrderStatus() == OrderStatus.PENDING;
-                } else if (id == R.id.chipOrderInTransit) {
-                    activeFilterStrategy = r -> r.getOrderStatus() == OrderStatus.IN_TRANSIT;
-                } else if (id == R.id.chipOrderDelivered) {
-                    activeFilterStrategy = r -> r.getOrderStatus() == OrderStatus.DELIVERED;
-                } else if (id == R.id.chipOrderCancelled) {
-                    activeFilterStrategy = r -> r.getOrderStatus() == OrderStatus.CANCELLED;
-                } else {
-                    activeFilterStrategy = record -> true;
-                }
-            }
-            applyFilters();
-        });
-    }
-
-    private void loadOrders() {
-        setLoadingState(true);
-        repository.getAllOrders(new AdminDataCallback<List<AdminOrderRecord>>() {
-            @Override
-            public void onSuccess(@NonNull List<AdminOrderRecord> data) {
-                setLoadingState(false);
-                allOrders.clear();
-                allOrders.addAll(data);
-                applyFilters();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                setLoadingState(false);
-                allOrders.clear();
-                applyFilters();
-                showMessage(errorMessage);
-            }
-        });
-    }
-
-    private void replaceOrderInCache(@NonNull AdminOrderRecord updated) {
-        for (int i = 0; i < allOrders.size(); i++) {
-            if (allOrders.get(i).getId().equals(updated.getId())) {
-                allOrders.set(i, updated);
-                break;
-            }
-        }
-        applyFilters();
-    }
-
-    private void applyFilters() {
-        FragmentAdminOrdersBinding binding = getBinding();
-        if (binding == null) {
+    private void confirmCancel(@NonNull DemoEcosystemRepository repo, @NonNull Order o) {
+        if (!com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext())
+                .hasPermission(com.getmedbd.core.permissions.PermissionManager.PERM_RESOLVE_DISPUTES)) {
+            Toast.makeText(requireContext(), "Permission denied: refund authority required.", Toast.LENGTH_LONG).show();
             return;
         }
-        List<AdminOrderRecord> filtered = new ArrayList<>();
-        for (AdminOrderRecord record : allOrders) {
-            if (activeFilterStrategy.matches(record) && record.matchesQuery(currentSearchQuery)) {
-                filtered.add(record);
-            }
-        }
-        adapter.submitList(filtered);
-        boolean isEmpty = filtered.isEmpty();
-        binding.rvOrders.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        binding.emptyStateOrders.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Cancel & Refund #" + o.getId() + "?")
+                .setMessage("Refund " + CurrencyUtils.formatBdt(o.getTotal()) + " via " + o.getPaymentMethod() + " (Demo)?")
+                .setPositiveButton("Confirm Refund", (d, w) -> {
+                    repo.updateOrderStatus(o.getId(), "Cancelled", "Admin Refund Override");
+                    Toast.makeText(requireContext(), "Order #" + o.getId() + " cancelled & refunded", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Keep Order", null)
+                .show();
     }
 }

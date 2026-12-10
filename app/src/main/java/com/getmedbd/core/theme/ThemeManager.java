@@ -18,7 +18,7 @@ public final class ThemeManager {
 
     public static boolean isDarkBotanical(@NonNull Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        return prefs.getBoolean(KEY_DARK_MODE, true);
+        return prefs.getBoolean(KEY_DARK_MODE, false);
     }
 
     public static void applySavedTheme(@NonNull Context context) {

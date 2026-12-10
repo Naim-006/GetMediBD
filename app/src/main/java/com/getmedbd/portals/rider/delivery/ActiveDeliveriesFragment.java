@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.getmedbd.R;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
 import com.getmedbd.db.models.Delivery;
 import com.getmedbd.portals.rider.dashboard.RiderDashboardActivity;
 import com.getmedbd.portals.rider.data.RiderRepository;
@@ -42,6 +43,7 @@ public class ActiveDeliveriesFragment extends Fragment {
     private Button btnNavCustomer, btnCallCustomer;
 
     private Button btnPrimaryAction;
+    private Button btnReportIssue;
 
     @Nullable
     @Override
@@ -85,6 +87,15 @@ public class ActiveDeliveriesFragment extends Fragment {
         btnCallCustomer = view.findViewById(R.id.btn_call_customer);
 
         btnPrimaryAction = view.findViewById(R.id.btn_primary_delivery_action);
+        btnReportIssue = view.findViewById(R.id.btn_report_delivery_issue);
+        Button btnBrowseRequests = view.findViewById(R.id.btn_browse_requests);
+        if (btnBrowseRequests != null) {
+            btnBrowseRequests.setOnClickListener(v -> {
+                if (getActivity() instanceof RiderDashboardActivity) {
+                    ((RiderDashboardActivity) getActivity()).openRequestsTab();
+                }
+            });
+        }
     }
 
     public void loadActiveDeliveryData() {
@@ -137,6 +148,9 @@ public class ActiveDeliveriesFragment extends Fragment {
 
         // Update Stepper & Action Button based on delivery lifecycle
         updateStepperAndAction(delivery);
+        if (btnReportIssue != null) {
+            btnReportIssue.setOnClickListener(v -> showReturnDeliveryDialog(delivery));
+        }
     }
 
     private void updateStepperAndAction(Delivery delivery) {
@@ -178,7 +192,9 @@ public class ActiveDeliveriesFragment extends Fragment {
     private void showPickupOtpDialog(Delivery delivery) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Verify Pharmacy Pickup");
-        builder.setMessage("Ask the pharmacist for the 4-digit Pickup verification OTP (Hint: " + delivery.getPickupOtp() + "):");
+        builder.setMessage(AppRuntimeConfig.isProductionMode()
+                ? "Ask the pharmacist for the 4-digit Pickup verification OTP:"
+                : ("Ask the pharmacist for the 4-digit Pickup verification OTP (Demo: " + delivery.getPickupOtp() + "):"));
 
         final EditText input = new EditText(requireContext());
         input.setHint("Enter 4-Digit OTP");
@@ -201,5 +217,27 @@ public class ActiveDeliveriesFragment extends Fragment {
 
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
         builder.show();
+    }
+
+    private void showReturnDeliveryDialog(Delivery delivery) {
+        final String[] reasons = {
+                "Customer Phone Unreachable (3 attempts)",
+                "Incorrect Dhaka Delivery Address",
+                "Customer Refused COD Parcel"
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Delivery Issue / Return #" + delivery.getOrderId())
+                .setItems(reasons, (dialog, which) -> {
+                    delivery.setStatus(Delivery.STATUS_CANCELLED);
+                    delivery.setDeliveredTime("Returned: " + reasons[which]);
+                    com.getmedbd.db.demo.DemoEcosystemRepository.getInstance()
+                            .syncFromRiderStatus(delivery.getOrderId(), "Cancelled");
+                    com.getmedbd.db.demo.DemoEcosystemRepository.getInstance()
+                            .logAudit("Rider", "RIDER-713", "Returned #" + delivery.getOrderId() + " (" + reasons[which] + ")");
+                    tvStatusBadge.setText("RETURNED TO PHARMACY");
+                    Toast.makeText(requireContext(), "Marked for Return to " + delivery.getPharmacyName(), Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("Dismiss", null)
+                .show();
     }
 }

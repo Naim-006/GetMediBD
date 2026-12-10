@@ -23,13 +23,13 @@
     <dimen name="button_height_small">38dp</dimen>
     <dimen name="icon_button_size">42dp</dimen>
 
-    <!-- Sculpted Geometry Radii -->
-    <dimen name="radius_sm">12dp</dimen>
-    <dimen name="radius_md">18dp</dimen>
-    <dimen name="radius_lg">24dp</dimen>
-    <dimen name="radius_card">26dp</dimen>
-    <dimen name="radius_card_lg">30dp</dimen>
-    <dimen name="radius_sheet">36dp</dimen>
+    <!-- Consistent Clean Geometry Radii -->
+    <dimen name="radius_sm">10dp</dimen>
+    <dimen name="radius_md">12dp</dimen>
+    <dimen name="radius_lg">16dp</dimen>
+    <dimen name="radius_card">14dp</dimen>
+    <dimen name="radius_card_lg">16dp</dimen>
+    <dimen name="radius_sheet">24dp</dimen>
     <dimen name="radius_pill">999dp</dimen>
 
     <!-- Blur & Specular Stroke -->
@@ -48,6 +48,6 @@
     <dimen name="elevation_lg">12dp</dimen>
 
     <!-- Floating Nav Clearance -->
-    <dimen name="floating_nav_bottom_margin">18dp</dimen>
-    <dimen name="scroll_bottom_clearance">156dp</dimen>
+    <dimen name="floating_nav_bottom_margin">0dp</dimen>
+    <dimen name="scroll_bottom_clearance">124dp</dimen>
 </resources>

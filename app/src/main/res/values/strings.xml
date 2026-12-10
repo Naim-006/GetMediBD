@@ -89,8 +89,8 @@
 
     <!-- GetMediBD Luxury Customer Portal -->
     <string name="brand_title">GetMediBD</string>
-    <string name="nav_explore">Explore</string>
-    <string name="nav_rx_scan">Rx Scan</string>
+    <string name="nav_explore">Categories</string>
+    <string name="nav_rx_scan">Prescription</string>
     <string name="get_started">Get Started</string>
     <string name="home_greeting">Your Daily Health Partner</string>
     <string name="home_rx_banner_title">Upload Prescription</string>
@@ -112,4 +112,6 @@
     <string name="cd_search">Search</string>
     <string name="cd_notifications">Notifications</string>
     <string name="cd_close">Close</string>
+    <string name="cd_theme_toggle">Toggle theme</string>
+    <string name="customer_profile_title">Profile &amp; Care</string>
 </resources>

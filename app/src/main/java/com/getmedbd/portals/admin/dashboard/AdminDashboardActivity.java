@@ -2,115 +2,118 @@ package com.getmedbd.portals.admin.dashboard;
 
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import androidx.core.content.ContextCompat;
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import com.getmedbd.BuildConfig;
 import com.getmedbd.R;
 import com.getmedbd.core.common.BaseActivity;
-import com.getmedbd.core.navigation.PortalRouter;
 import com.getmedbd.databinding.ActivityAdminDashboardBinding;
-import com.getmedbd.portals.admin.complaints.ComplaintsFragment;
-import com.getmedbd.portals.admin.medicines.AdminMedicinesFragment;
-import com.getmedbd.portals.admin.orders.AdminOrdersFragment;
-import com.getmedbd.portals.admin.payments.PaymentsFragment;
-import com.getmedbd.portals.admin.pharmacies.AdminPharmaciesFragment;
-import com.getmedbd.portals.admin.prescriptions.AdminPrescriptionsFragment;
-import com.getmedbd.portals.admin.reports.ReportsFragment;
-import com.getmedbd.portals.admin.users.UsersFragment;
 import com.getmedbd.ui.components.GlassMotionHelper;
-import java.util.Arrays;
-import java.util.List;
+import com.getmedbd.ui.components.PortalUiHelper;
 
 /**
- * Operations Admin Dashboard Foundation (Owner: Rezuan).
+ * Operations Admin Console (5 Primary Tabs): Overview · Orders · Directory · Market · Support.
+ * Secondary screens live neatly inside grouped host containers with preserved tab state.
  */
 public class AdminDashboardActivity extends BaseActivity {
 
-    private interface FragmentFactory {
-        Fragment create();
-    }
-
-    private static class TabItem {
-        final String label;
-        final FragmentFactory factory;
-
-        TabItem(String label, FragmentFactory factory) {
-            this.label = label;
-            this.factory = factory;
-        }
-    }
+    private static final String[] TAB_LABELS = {"Overview", "Orders", "Directory", "Market", "Support"};
+    private static final int[] TAB_ICONS = {
+            R.drawable.ic_gm_home,
+            R.drawable.ic_gm_orders,
+            R.drawable.ic_gm_shield_check,
+            R.drawable.ic_gm_wallet,
+            R.drawable.ic_gm_bell
+    };
 
     private ActivityAdminDashboardBinding binding;
     private int selectedIdx = 0;
 
-    private final List<TabItem> tabs = Arrays.asList(
-            new TabItem("Orders", AdminOrdersFragment::new),
-            new TabItem("Pharmacies KYC", AdminPharmaciesFragment::new),
-            new TabItem("Rx Monitor", AdminPrescriptionsFragment::new),
-            new TabItem("Users", UsersFragment::new),
-            new TabItem("Medicines", AdminMedicinesFragment::new),
-            new TabItem("Payments", PaymentsFragment::new),
-            new TabItem("Complaints", ComplaintsFragment::new),
-            new TabItem("Reports", ReportsFragment::new)
-    );
+    @Override
+    protected com.getmedbd.core.session.PortalRole requiredPortalRole() {
+        return com.getmedbd.core.session.PortalRole.ADMIN;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!isPortalAccessGranted()) return;
         binding = ActivityAdminDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         GlassMotionHelper.applyTopStatusInsets(binding.adminHeaderContainer, 4);
-        if (BuildConfig.DEBUG) {
-            binding.btnAdminDevSwitch.setVisibility(View.VISIBLE);
-            GlassMotionHelper.attachSpringPress(binding.btnAdminDevSwitch);
-            binding.btnAdminDevSwitch.setOnClickListener(v ->
-                    PortalRouter.openDevPortalSelectorIfDebug(this)
-            );
-        }
+        GlassMotionHelper.applyBottomDockInsets(binding.adminBottomDock, 8);
+        GlassMotionHelper.setupBlur(binding.adminDockBlur, binding.adminBlurTarget, this, 18f);
+        GlassMotionHelper.attachSpringPress(binding.btnAdminThemeToggle);
+        boolean dark = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(this);
+        binding.btnAdminThemeToggle.setImageResource(dark ? R.drawable.ic_gm_sun : R.drawable.ic_gm_moon);
+        binding.btnAdminThemeToggle.setOnClickListener(v -> {
+            com.getmedbd.core.theme.ThemeManager.toggleTheme(this);
+            recreate();
+        });
 
-        renderTabPills();
-        if (savedInstanceState == null) {
-            switchToTab(0);
+        if (savedInstanceState != null) {
+            selectedIdx = savedInstanceState.getInt("admin_tab", 0);
         }
+        renderDock();
+        switchToTab(selectedIdx, false);
     }
 
-    private void renderTabPills() {
-        binding.adminTabsRow.removeAllViews();
-        float d = getResources().getDisplayMetrics().density;
-        int activeText = ContextCompat.getColor(this, R.color.gm_pill_primary_text);
-        int inactiveText = ContextCompat.getColor(this, R.color.gm_text_secondary);
-
-        for (int i = 0; i < tabs.size(); i++) {
-            final int idx = i;
-            boolean active = i == selectedIdx;
-            TextView pill = new TextView(this);
-            pill.setText(tabs.get(i).label);
-            pill.setTextSize(12f);
-            pill.setTextColor(active ? activeText : inactiveText);
-            pill.setBackgroundResource(active ? R.drawable.bg_pill_primary : R.drawable.bg_pill_glass);
-            pill.setPadding(Math.round(15 * d), Math.round(8 * d), Math.round(15 * d), Math.round(8 * d));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-            lp.setMarginEnd(Math.round(8 * d));
-            pill.setLayoutParams(lp);
-            GlassMotionHelper.attachSpringPress(pill);
-            pill.setOnClickListener(v -> switchToTab(idx));
-            binding.adminTabsRow.addView(pill);
-        }
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("admin_tab", selectedIdx);
     }
 
-    private void switchToTab(int idx) {
+    public void openTab(int index) {
+        switchToTab(index, true);
+    }
+
+    private void renderDock() {
+        PortalUiHelper.renderBottomDock(this, binding.adminBottomDock, TAB_LABELS, TAB_ICONS, selectedIdx,
+                idx -> switchToTab(idx, true));
+    }
+
+    private void switchToTab(int idx, boolean animate) {
         selectedIdx = idx;
-        renderTabPills();
-        getSupportFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                .replace(binding.adminFragmentContainer.getId(), tabs.get(idx).factory.create())
-                .commit();
+        renderDock();
+        FragmentManager fm = getSupportFragmentManager();
+        FragmentTransaction tx = fm.beginTransaction();
+        if (animate) tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out);
+
+        String tag = "ADMIN_TAB_" + idx;
+        Fragment target = fm.findFragmentByTag(tag);
+        for (int i = 0; i < TAB_LABELS.length; i++) {
+            Fragment existing = fm.findFragmentByTag("ADMIN_TAB_" + i);
+            if (existing != null && existing != target) {
+                tx.hide(existing);
+            }
+        }
+        if (target == null) {
+            target = createTab(idx);
+            tx.add(binding.adminFragmentContainer.getId(), target, tag);
+        } else {
+            tx.show(target);
+        }
+        tx.commit();
+    }
+
+    @NonNull
+    private Fragment createTab(int idx) {
+        switch (idx) {
+            case 1:
+                return new AdminSectionHosts.OrdersHostFragment();
+            case 2:
+                return new AdminSectionHosts.DirectoryHostFragment();
+            case 3:
+                return new AdminSectionHosts.MarketHostFragment();
+            case 4:
+                return new AdminSectionHosts.SupportHostFragment();
+            case 0:
+            default:
+                return new AdminOverviewFragment();
+        }
     }
 }

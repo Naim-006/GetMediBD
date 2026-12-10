@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="254dp"
+    android:layout_width="218dp"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="12dp"
-    android:background="@drawable/bg_glass_elevated"
+    android:layout_marginEnd="10dp"
+    android:background="@drawable/bg_glass_card"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="13dp">
 
     <TextView
         android:id="@+id/tvCampaignTag"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_badge_accent"
-        android:fontFamily="@font/plus_jakarta_sans_semibold"
-        android:paddingHorizontal="10dp"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:paddingHorizontal="8dp"
         android:paddingVertical="3dp"
         android:textColor="@color/gm_accent_badge_text"
-        android:textSize="9sp" />
+        android:textSize="9.5sp" />
 
     <TextView
         android:id="@+id/tvCampaignTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:fontFamily="@font/cormorant_garamond_bold"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:maxLines="1"
         android:textColor="@color/gm_text_primary"
-        android:textSize="20sp" />
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/tvCampaignSub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
         android:maxLines="2"
         android:textColor="@color/gm_text_secondary"
         android:textSize="11sp" />

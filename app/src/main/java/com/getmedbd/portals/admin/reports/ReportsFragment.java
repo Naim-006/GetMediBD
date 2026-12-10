@@ -4,197 +4,88 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-
-import com.getmedbd.R;
-import com.getmedbd.databinding.FragmentAdminReportsBinding;
-import com.getmedbd.portals.admin.base.AdminDataCallback;
-import com.getmedbd.portals.admin.base.AdminSection;
-import com.getmedbd.portals.admin.base.BaseAdminFragment;
-import com.getmedbd.portals.admin.data.AdminRepositoryProvider;
-import com.getmedbd.portals.admin.model.AdminAnalyticsSnapshot;
-import com.getmedbd.portals.admin.model.AdminReportDefinition;
-import com.getmedbd.portals.admin.model.ReportPeriod;
-import com.google.android.material.tabs.TabLayout;
-
+import androidx.fragment.app.Fragment;
+import com.getmedbd.core.utils.CurrencyUtils;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
+import com.getmedbd.ui.components.PortalUiHelper;
 import java.util.Arrays;
-import java.util.List;
 
 /**
- * Admin module fragment providing live Marketplace Analytics and exportable Operations Reports.
+ * Admin Marketplace Reports & Operational Analytics: Revenue, Order, Pharmacy, Rider & Customer Metrics.
  */
-public class ReportsFragment extends BaseAdminFragment<FragmentAdminReportsBinding> {
+public class ReportsFragment extends Fragment {
 
-    private final AdminAnalyticsAggregator aggregator;
-    private AdminReportAdapter reportAdapter;
+    private LinearLayout root;
+    private String reportType = "Revenue";
+
     @Nullable
-    private AdminAnalyticsSnapshot latestSnapshot;
-    @NonNull
-    private ReportPeriod selectedPeriod = ReportPeriod.ALL_TIME;
-    private boolean isReportsTab = false;
-
-    public ReportsFragment() {
-        this(new AdminAnalyticsAggregator(AdminRepositoryProvider.getInstance()));
-    }
-
-    public ReportsFragment(@NonNull AdminAnalyticsAggregator aggregator) {
-        this.aggregator = aggregator;
-    }
-
-    @NonNull
     @Override
-    protected FragmentAdminReportsBinding inflateBinding(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container
-    ) {
-        return FragmentAdminReportsBinding.inflate(inflater, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        LinearLayout content = new LinearLayout(requireContext());
+        root = content;
+        return PortalUiHelper.createScrollRoot(requireContext(), content);
     }
 
     @Override
-    protected void onBindingReady(
-            @NonNull FragmentAdminReportsBinding binding,
-            @Nullable Bundle savedInstanceState
-    ) {
-        setupReportsList(binding);
-        setupTabs(binding);
-        setupPeriodChips(binding);
-
-        applyBottomListInsets(binding.scrollAnalytics);
-        applyBottomListInsets(binding.rvReports);
-        attachGlassPress(binding.btnRefreshReports);
-        binding.btnRefreshReports.setOnClickListener(v -> refreshAnalytics());
-
-        refreshAnalytics();
+    public void onStart() {
+        super.onStart();
+        render();
     }
 
-    @NonNull
-    @Override
-    protected String getSectionTitle() {
-        return getString(AdminSection.REPORTS.getTitleRes());
-    }
+    private void render() {
+        root.removeAllViews();
+        DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
 
-    private void setupReportsList(@NonNull FragmentAdminReportsBinding binding) {
-        List<AdminReportDefinition> definitions = Arrays.asList(
-                new AdminReportDefinition(
-                        "overview",
-                        "Marketplace Overview",
-                        R.string.admin_report_overview_title,
-                        R.string.admin_report_overview_desc
-                ),
-                new AdminReportDefinition(
-                        "revenue",
-                        "Revenue & Commission",
-                        R.string.admin_report_revenue_title,
-                        R.string.admin_report_revenue_desc
-                ),
-                new AdminReportDefinition(
-                        "kyc",
-                        "Pharmacy Verification Audit",
-                        R.string.admin_report_kyc_title,
-                        R.string.admin_report_kyc_desc
-                ),
-                new AdminReportDefinition(
-                        "orders",
-                        "Orders & Prescription OCR",
-                        R.string.admin_report_orders_title,
-                        R.string.admin_report_orders_desc
-                ),
-                new AdminReportDefinition(
-                        "tickets",
-                        "Complaints & Disputes Summary",
-                        R.string.admin_report_tickets_title,
-                        R.string.admin_report_tickets_desc
-                )
-        );
+        root.addView(PortalUiHelper.eyebrow(requireContext(), "OPERATIONAL INTELLIGENCE"));
+        TextView title = PortalUiHelper.serifTitle(requireContext(), "Analytics & Reports", 24f);
+        title.setPadding(0, PortalUiHelper.dp(requireContext(), 4), 0, PortalUiHelper.dp(requireContext(), 8));
+        root.addView(title);
 
-        reportAdapter = new AdminReportAdapter(definition -> {
-            if (latestSnapshot != null) {
-                ReportPreviewDialog.newInstance(definition, latestSnapshot, selectedPeriod)
-                        .show(getChildFragmentManager(), "ReportPreviewDialog");
-            }
-        });
-        binding.rvReports.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvReports.setAdapter(reportAdapter);
-        reportAdapter.submitList(definitions);
-    }
+        root.addView(PortalUiHelper.filterRow(requireContext(),
+                Arrays.asList("Revenue", "Orders", "Pharmacies", "Riders", "Customers"),
+                reportType, r -> {
+                    reportType = r;
+                    render();
+                }));
 
-    private void setupTabs(@NonNull FragmentAdminReportsBinding binding) {
-        binding.tabLayoutReports.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                isReportsTab = tab.getPosition() == 1;
-                binding.scrollAnalytics.setVisibility(isReportsTab ? View.GONE : View.VISIBLE);
-                binding.rvReports.setVisibility(isReportsTab ? View.VISIBLE : View.GONE);
-            }
-
-            @Override public void onTabUnselected(TabLayout.Tab tab) {}
-            @Override public void onTabReselected(TabLayout.Tab tab) {}
-        });
-    }
-
-    private void setupPeriodChips(@NonNull FragmentAdminReportsBinding binding) {
-        binding.chipGroupReportPeriod.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                selectedPeriod = ReportPeriod.ALL_TIME;
-            } else {
-                int id = checkedIds.get(0);
-                if (id == R.id.chipPeriodToday) {
-                    selectedPeriod = ReportPeriod.TODAY;
-                } else if (id == R.id.chipPeriod7Days) {
-                    selectedPeriod = ReportPeriod.LAST_7_DAYS;
-                } else if (id == R.id.chipPeriod30Days) {
-                    selectedPeriod = ReportPeriod.LAST_30_DAYS;
-                } else {
-                    selectedPeriod = ReportPeriod.ALL_TIME;
-                }
-            }
-            refreshAnalytics();
-        });
-    }
-
-    private void refreshAnalytics() {
-        aggregator.computeSnapshot(new AdminDataCallback<AdminAnalyticsSnapshot>() {
-            @Override
-            public void onSuccess(@NonNull AdminAnalyticsSnapshot snapshot) {
-                latestSnapshot = snapshot;
-                bindSnapshot(snapshot);
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                showMessage(errorMessage);
-            }
-        });
-    }
-
-    private void bindSnapshot(@NonNull AdminAnalyticsSnapshot s) {
-        FragmentAdminReportsBinding binding = getBinding();
-        if (binding == null) {
-            return;
+        LinearLayout card = PortalUiHelper.glassCard(requireContext(), true);
+        card.addView(PortalUiHelper.cardTitle(requireContext(), reportType + " Report Summary (Dhaka Metro)"));
+        if ("Revenue".equals(reportType)) {
+            card.addView(PortalUiHelper.body(requireContext(),
+                    "Monthly GMV Run-Rate: " + CurrencyUtils.formatBdt(1845000)
+                            + "\nNet Commission Earned: " + CurrencyUtils.formatBdt(184500)
+                            + "\nCold-Chain Share: 34% (+12% MoM)",
+                    true));
+        } else if ("Orders".equals(reportType)) {
+            card.addView(PortalUiHelper.body(requireContext(),
+                    "Live Synced Orders: " + repo.getOrders().size()
+                            + "\nAvg Express Dispatch: 29 mins\nPrescription Match Accuracy: 95.4%",
+                    true));
+        } else if ("Pharmacies".equals(reportType)) {
+            card.addView(PortalUiHelper.body(requireContext(),
+                    "Verified Partners: " + repo.getPharmacies().size()
+                            + "\nPending KYC Queue: " + repo.getPendingPharmacies().size()
+                            + "\nTop SLA Branch: Lazz Pharma · Mirpur 10 (99.1% on-time)",
+                    true));
+        } else if ("Riders".equals(reportType)) {
+            card.addView(PortalUiHelper.body(requireContext(),
+                    "Registered Riders: " + repo.getRiders().size()
+                            + "\nAverage Rider Rating: ★ 4.88\nCold-Chain Thermal Compliance: 99.6%",
+                    true));
+        } else {
+            card.addView(PortalUiHelper.body(requireContext(),
+                    "Active Dhaka Customers: " + repo.getCustomers().size() + " demo cohorts"
+                            + "\nRepeat Rx Refill Rate: 61%\nTop Zones: Mirpur 10, Dhanmondi 27, Gulshan 2",
+                    true));
         }
-        binding.tvAnalyticsGrossRevenue.setText(formatCurrency(s.getGrossRevenue()));
-        binding.tvAnalyticsCommission.setText(formatCurrency(s.getTotalCommission()));
-        binding.tvAnalyticsDelivered.setText(String.valueOf(s.getDeliveredOrders()));
-        binding.tvAnalyticsPendingKyc.setText(String.valueOf(s.getPendingKycPharmacies()));
-        binding.tvAnalyticsActiveCatalog.setText(String.valueOf(s.getActiveMedicines()));
-        binding.tvAnalyticsOpenTickets.setText(
-                String.valueOf(s.getOpenComplaints() + s.getOpenDisputes())
-        );
-
-        int fulfillmentPct = s.getOrderFulfillmentPercent();
-        int kycPct = s.getKycApprovalPercent();
-        int ticketPct = s.getTicketResolutionPercent();
-
-        binding.tvRateFulfillmentPct.setText(getString(R.string.admin_percent_format, fulfillmentPct));
-        binding.progressRateFulfillment.setProgress(fulfillmentPct);
-
-        binding.tvRateKycPct.setText(getString(R.string.admin_percent_format, kycPct));
-        binding.progressRateKyc.setProgress(kycPct);
-
-        binding.tvRateTicketPct.setText(getString(R.string.admin_percent_format, ticketPct));
-        binding.progressRateTicket.setProgress(ticketPct);
+        card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                PortalUiHelper.pillButton(requireContext(), "Export CSV Snapshot (Demo)", true, v ->
+                        Toast.makeText(requireContext(), "Exported " + reportType + " CSV report (Demo)", Toast.LENGTH_SHORT).show())));
+        root.addView(card);
     }
 }

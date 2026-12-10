@@ -39,6 +39,7 @@ com.getmedbd
 │   ├── QuantityStepperPill          # Tactile - 01 + stepper
 │   ├── OrderTimelineView            # Vertical animated delivery lifecycle timeline
 │   ├── FrostedEmptyState            # Reusable empty/error state with CTA
+│   ├── PortalUiHelper               # Shared frosted UI builder for Pharmacy, Admin & SuperAdmin consoles
 │   └── GlassSkeletonLoader          # Shimmering glass skeleton loader
 └── portals
     ├── customer.*                   # Customer Portal (Ajmine)

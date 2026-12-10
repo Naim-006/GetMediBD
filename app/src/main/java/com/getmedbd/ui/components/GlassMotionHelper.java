@@ -93,8 +93,53 @@ public final class GlassMotionHelper {
     }
 
     /**
-     * Configures real-time frosted glass blur using RenderEffectBlur (API 31+)
-     * with RenderScriptBlur fallback for API 24-30, clipped cleanly to rounded background.
+     * Smooth upward fade-and-glide reveal animation for cards, banners, and sections.
+     */
+    public static void animateEntrance(@NonNull View view, int index) {
+        float offsetPx = 14f * view.getResources().getDisplayMetrics().density;
+        view.setAlpha(0f);
+        view.setTranslationY(offsetPx);
+        view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(Math.min(index * 45L, 260L))
+                .setDuration(320L)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .start();
+    }
+
+    /**
+     * Staggers entrance animations across all visible children in a container.
+     */
+    public static void staggerChildren(@NonNull ViewGroup container) {
+        int count = container.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View child = container.getChildAt(i);
+            if (child.getVisibility() == View.VISIBLE) {
+                animateEntrance(child, i);
+            }
+        }
+    }
+
+    /**
+     * Smooth Rx OCR vertical scan beam animation mirroring TSX `animate-scan`.
+     */
+    @NonNull
+    public static ObjectAnimator startScanSweep(@NonNull View beamView, float travelDp) {
+        float px = travelDp * beamView.getResources().getDisplayMetrics().density;
+        beamView.setTranslationY(0f);
+        ObjectAnimator animator = ObjectAnimator.ofFloat(beamView, View.TRANSLATION_Y, 0f, px);
+        animator.setDuration(1400L);
+        animator.setInterpolator(new AccelerateDecelerateInterpolator());
+        animator.setRepeatCount(ValueAnimator.INFINITE);
+        animator.setRepeatMode(ValueAnimator.REVERSE);
+        animator.start();
+        return animator;
+    }
+
+    /**
+     * Configures real-time frosted glass blur in both Light Clinical Glass and Dark Botanical Glass
+     * using RenderEffectBlur (API 31+) with RenderScriptBlur fallback for API 24-30.
      */
     public static void setupBlur(
             @NonNull BlurView blurView,
@@ -104,6 +149,10 @@ public final class GlassMotionHelper {
     ) {
         blurView.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         blurView.setClipToOutline(true);
+
+        boolean darkMode = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(blurView.getContext());
+        float effectiveRadius = darkMode ? Math.min(25f, Math.max(8f, radiusDp)) : Math.min(18f, Math.max(8f, radiusDp * 0.7f));
+        blurView.setBlurEnabled(true);
 
         BlurAlgorithm algorithm;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -116,10 +165,10 @@ public final class GlassMotionHelper {
         if (windowBg != null) {
             blurView.setupWith(rootContainer, algorithm)
                     .setFrameClearDrawable(windowBg)
-                    .setBlurRadius(Math.min(25f, Math.max(1f, radiusDp)));
+                    .setBlurRadius(effectiveRadius);
         } else {
             blurView.setupWith(rootContainer, algorithm)
-                    .setBlurRadius(Math.min(25f, Math.max(1f, radiusDp)));
+                    .setBlurRadius(effectiveRadius);
         }
     }
 
@@ -129,6 +178,17 @@ public final class GlassMotionHelper {
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.statusBars());
             v.setPadding(v.getPaddingLeft(), baseTop + sys.top + extraPx, v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(view);
+    }
+
+    public static void applyBottomDockInsets(@NonNull View view, int extraBottomDp) {
+        final int baseBottom = view.getPaddingBottom();
+        final int extraPx = Math.round(extraBottomDp * view.getResources().getDisplayMetrics().density);
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), baseBottom + sys.bottom + extraPx);
             return insets;
         });
         ViewCompat.requestApplyInsets(view);

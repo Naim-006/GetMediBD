@@ -12,20 +12,18 @@
         <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
-    <!-- Luxury Typography Hierarchy -->
+    <!-- Clean Modern Sans Typography Hierarchy -->
     <style name="TextAppearance.GetMediBD.Display" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="fontFamily">@font/cormorant_garamond</item>
-        <item name="android:fontFamily">@font/cormorant_garamond</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textColor">@color/gm_text_primary</item>
-        <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.02</item>
     </style>
 
     <style name="TextAppearance.GetMediBD.Headline" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/cormorant_garamond</item>
-        <item name="android:fontFamily">@font/cormorant_garamond</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textColor">@color/gm_text_primary</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.GetMediBD.Label" parent="TextAppearance.Material3.LabelMedium">

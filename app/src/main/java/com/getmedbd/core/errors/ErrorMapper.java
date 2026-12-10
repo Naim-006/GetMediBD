@@ -1,0 +1,64 @@
+package com.getmedbd.core.errors;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import com.getmedbd.core.session.AccountStatus;
+import com.getmedbd.core.session.PortalRole;
+
+/**
+ * Centralized error mapping across Authentication, Authorization, Validation, and Network failures.
+ */
+public final class ErrorMapper {
+
+    private ErrorMapper() {}
+
+    @NonNull
+    public static String forAccountStatus(@NonNull AccountStatus status) {
+        switch (status) {
+            case UNVERIFIED:
+                return "Please verify your email address before accessing your account.";
+            case BLOCKED:
+                return "Your account access has been blocked for security reasons. Contact Support.";
+            case SUSPENDED:
+                return "Your account is currently suspended. Contact GetMediBD Care Desk.";
+            case DEACTIVATED:
+                return "This staff account has been deactivated by Super Admin.";
+            case REJECTED:
+                return "Your partner application was declined. Review notes before reapplying.";
+            case ACTION_REQUIRED:
+                return "Action required: please review and resubmit your verification documents.";
+            case PENDING_KYC:
+                return "Your partner verification is currently under review.";
+            case RESTRICTED:
+                return "Your account access is temporarily restricted.";
+            case ACTIVE:
+            default:
+                return "";
+        }
+    }
+
+    @NonNull
+    public static String forRoleMismatch(@NonNull PortalRole actual, @NonNull PortalRole expected) {
+        return "Access denied: this account belongs to " + actual.getDisplayName()
+                + " Portal, not " + expected.getDisplayName() + " Portal.";
+    }
+
+    @NonNull
+    public static String forUnauthorizedRoute(@Nullable PortalRole targetPortal) {
+        if (targetPortal == null) return "Session invalid. Please sign in to continue.";
+        return "Unauthorized: you do not have permission to open " + targetPortal.getDisplayName() + " Portal.";
+    }
+
+    @NonNull
+    public static String forExpiredSession() {
+        return "Your session expired. Please sign in again to continue.";
+    }
+
+    @NonNull
+    public static String forNetworkFailure(@Nullable Throwable error) {
+        if (error == null || error.getMessage() == null || error.getMessage().trim().isEmpty()) {
+            return "Unable to reach GetMediBD servers. Check your internet connection and retry.";
+        }
+        return "Network error: " + error.getMessage().trim();
+    }
+}

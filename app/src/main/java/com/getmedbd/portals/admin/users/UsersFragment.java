@@ -1,228 +1,126 @@
 package com.getmedbd.portals.admin.users;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-
-import com.getmedbd.R;
-import com.getmedbd.databinding.FragmentAdminUsersBinding;
-import com.getmedbd.portals.admin.base.AdminDataCallback;
-import com.getmedbd.portals.admin.base.AdminSection;
-import com.getmedbd.portals.admin.base.BaseAdminFragment;
-import com.getmedbd.portals.admin.data.AdminRepositoryProvider;
-import com.getmedbd.portals.admin.data.AdminUserRepository;
-import com.getmedbd.portals.admin.model.AccountStatus;
-import com.getmedbd.portals.admin.model.AdminUserRecord;
-import com.getmedbd.portals.admin.model.UserRole;
-
-import java.util.ArrayList;
-import java.util.List;
+import androidx.fragment.app.Fragment;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
+import com.getmedbd.db.demo.DemoModels;
+import com.getmedbd.db.models.User;
+import com.getmedbd.ui.components.PortalUiHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.util.Arrays;
+import java.util.Locale;
 
 /**
- * Admin module fragment for searching, filtering, and managing platform user accounts.
+ * Admin Customer & Rider Fleet Governance Console:
+ * Customer directory, account restriction, Rider KYC review (Approve / Reject / Suspend).
  */
-public class UsersFragment extends BaseAdminFragment<FragmentAdminUsersBinding>
-        implements UserActionDialog.OnUserStatusActionListener {
+public class UsersFragment extends Fragment implements DemoEcosystemRepository.EcosystemListener {
 
-    private enum UserFilter {
-        ALL, CUSTOMERS, PHARMACIES, RIDERS, SUSPENDED
-    }
+    private LinearLayout root;
+    private String mode = "Customers";
 
-    private final AdminUserRepository repository;
-    private final List<AdminUserRecord> allUsers = new ArrayList<>();
-
-    private AdminUserAdapter adapter;
-    @NonNull
-    private UserFilter selectedFilter = UserFilter.ALL;
-    @NonNull
-    private String currentSearchQuery = "";
-
-    public UsersFragment() {
-        this(AdminRepositoryProvider.getInstance().getUserRepository());
-    }
-
-    public UsersFragment(@NonNull AdminUserRepository repository) {
-        this.repository = repository;
-    }
-
-    @NonNull
+    @Nullable
     @Override
-    protected FragmentAdminUsersBinding inflateBinding(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container
-    ) {
-        return FragmentAdminUsersBinding.inflate(inflater, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        LinearLayout content = new LinearLayout(requireContext());
+        root = content;
+        return PortalUiHelper.createScrollRoot(requireContext(), content);
     }
 
     @Override
-    protected void onBindingReady(
-            @NonNull FragmentAdminUsersBinding binding,
-            @Nullable Bundle savedInstanceState
-    ) {
-        adapter = new AdminUserAdapter(user ->
-                UserActionDialog.newInstance(user, this)
-                        .show(getChildFragmentManager(), "UserActionDialog")
-        );
-        binding.rvUsers.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvUsers.setAdapter(adapter);
-        applyBottomListInsets(binding.rvUsers);
-        attachGlassPress(binding.btnRefreshUsers);
-
-        setupSearch(binding);
-        setupFilterChips(binding);
-        binding.btnRefreshUsers.setOnClickListener(v -> loadUsers());
-
-        loadUsers();
-    }
-
-    @NonNull
-    @Override
-    protected String getSectionTitle() {
-        return getString(AdminSection.USERS.getTitleRes());
+    public void onStart() {
+        super.onStart();
+        DemoEcosystemRepository.getInstance().addListener(this);
+        render();
     }
 
     @Override
-    protected void setLoadingState(boolean isLoading) {
-        FragmentAdminUsersBinding binding = getBinding();
-        if (binding == null) {
-            return;
-        }
-        binding.progressUsers.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-        if (isLoading) {
-            binding.rvUsers.setVisibility(View.GONE);
-            binding.emptyStateUsers.setVisibility(View.GONE);
-        }
+    public void onStop() {
+        DemoEcosystemRepository.getInstance().removeListener(this);
+        super.onStop();
     }
 
     @Override
-    public void onStatusChangeConfirmed(
-            @NonNull AdminUserRecord user,
-            @NonNull AccountStatus targetStatus
-    ) {
-        repository.updateUserStatus(
-                user.getId(),
-                targetStatus,
-                new AdminDataCallback<AdminUserRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminUserRecord updated) {
-                        replaceRecordInCache(updated);
-                        showMessage(getString(R.string.admin_user_status_updated));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
-                }
-        );
+    public void onEcosystemUpdated() {
+        if (root != null && isAdded()) render();
     }
 
-    private void setupSearch(@NonNull FragmentAdminUsersBinding binding) {
-        binding.etUserSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+    private void render() {
+        root.removeAllViews();
+        DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentSearchQuery = s != null ? s.toString() : "";
-                applyFilters();
+        root.addView(PortalUiHelper.eyebrow(requireContext(), "USER & FLEET VERIFICATION"));
+        TextView title = PortalUiHelper.serifTitle(requireContext(), "Customers & Riders", 24f);
+        title.setPadding(0, PortalUiHelper.dp(requireContext(), 4), 0, PortalUiHelper.dp(requireContext(), 8));
+        root.addView(title);
+
+        root.addView(PortalUiHelper.filterRow(requireContext(),
+                Arrays.asList("Customers", "Riders Fleet"),
+                mode, m -> {
+                    mode = m;
+                    render();
+                }));
+
+        if ("Customers".equals(mode)) {
+            for (User u : repo.getCustomers()) {
+                LinearLayout card = PortalUiHelper.glassCard(requireContext(), false);
+                boolean restricted = "Restricted".equalsIgnoreCase(u.getRole());
+                card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                        PortalUiHelper.cardTitle(requireContext(), u.getName()),
+                        PortalUiHelper.statusBadge(requireContext(), restricted ? "RESTRICTED" : "ACTIVE", restricted ? "error" : "accent")));
+                card.addView(PortalUiHelper.body(requireContext(),
+                        u.getPhone() + " · " + u.getEmail() + "\nZone: " + u.getDefaultArea(), true));
+                card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                        PortalUiHelper.pillButton(requireContext(),
+                                restricted ? "Restore Account" : "Restrict Account",
+                                restricted, v -> confirmCustomerAction(repo, u, !restricted))));
+                root.addView(card);
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-    }
-
-    private void setupFilterChips(@NonNull FragmentAdminUsersBinding binding) {
-        binding.chipGroupUserFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                selectedFilter = UserFilter.ALL;
-            } else {
-                int id = checkedIds.get(0);
-                if (id == R.id.chipUserCustomers) {
-                    selectedFilter = UserFilter.CUSTOMERS;
-                } else if (id == R.id.chipUserPharmacies) {
-                    selectedFilter = UserFilter.PHARMACIES;
-                } else if (id == R.id.chipUserRiders) {
-                    selectedFilter = UserFilter.RIDERS;
-                } else if (id == R.id.chipUserSuspended) {
-                    selectedFilter = UserFilter.SUSPENDED;
+        } else {
+            for (DemoModels.RiderApplicant r : repo.getRiders()) {
+                LinearLayout card = PortalUiHelper.glassCard(requireContext(), "Pending KYC".equalsIgnoreCase(r.status));
+                String tone = "Verified".equalsIgnoreCase(r.status) ? "accent"
+                        : ("Suspended".equalsIgnoreCase(r.status) ? "error" : "warn");
+                card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                        PortalUiHelper.cardTitle(requireContext(), r.name + " (" + r.id + ")"),
+                        PortalUiHelper.statusBadge(requireContext(), r.status.toUpperCase(Locale.US), tone)));
+                card.addView(PortalUiHelper.body(requireContext(),
+                        r.vehicle + " (" + r.plateNo + ") · Zone: " + r.zone
+                                + "\n" + r.phone + " · ★ " + r.rating + " · " + r.trips + " trips",
+                        true));
+                if ("Pending KYC".equalsIgnoreCase(r.status)) {
+                    card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                            PortalUiHelper.pillButton(requireContext(), "Approve Rider", true, v -> repo.updateRiderStatus(r, "Verified")),
+                            PortalUiHelper.pillButton(requireContext(), "Reject", false, v -> repo.updateRiderStatus(r, "Suspended"))));
                 } else {
-                    selectedFilter = UserFilter.ALL;
+                    boolean susp = "Suspended".equalsIgnoreCase(r.status);
+                    card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                            PortalUiHelper.pillButton(requireContext(), susp ? "Reinstate" : "Suspend", susp,
+                                    v -> repo.updateRiderStatus(r, susp ? "Verified" : "Suspended"))));
                 }
-            }
-            applyFilters();
-        });
-    }
-
-    private void loadUsers() {
-        setLoadingState(true);
-        repository.fetchUsers(new AdminDataCallback<List<AdminUserRecord>>() {
-            @Override
-            public void onSuccess(@NonNull List<AdminUserRecord> data) {
-                setLoadingState(false);
-                allUsers.clear();
-                allUsers.addAll(data);
-                applyFilters();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                setLoadingState(false);
-                allUsers.clear();
-                applyFilters();
-                showMessage(errorMessage);
-            }
-        });
-    }
-
-    private void replaceRecordInCache(@NonNull AdminUserRecord updated) {
-        for (int i = 0; i < allUsers.size(); i++) {
-            if (allUsers.get(i).getId().equals(updated.getId())) {
-                allUsers.set(i, updated);
-                break;
+                root.addView(card);
             }
         }
-        applyFilters();
     }
 
-    private void applyFilters() {
-        FragmentAdminUsersBinding binding = getBinding();
-        if (binding == null) {
-            return;
-        }
-        List<AdminUserRecord> filtered = new ArrayList<>();
-        for (AdminUserRecord record : allUsers) {
-            if (matchesSelectedFilter(record) && record.matchesQuery(currentSearchQuery)) {
-                filtered.add(record);
-            }
-        }
-        adapter.submitList(filtered);
-        boolean isEmpty = filtered.isEmpty();
-        binding.rvUsers.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        binding.emptyStateUsers.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-    }
-
-    private boolean matchesSelectedFilter(@NonNull AdminUserRecord record) {
-        switch (selectedFilter) {
-            case CUSTOMERS:
-                return record.getRole() == UserRole.CUSTOMER;
-            case PHARMACIES:
-                return record.getRole() == UserRole.PHARMACY;
-            case RIDERS:
-                return record.getRole() == UserRole.RIDER;
-            case SUSPENDED:
-                return record.getStatus() == AccountStatus.SUSPENDED;
-            case ALL:
-            default:
-                return true;
-        }
+    private void confirmCustomerAction(@NonNull DemoEcosystemRepository repo, @NonNull User u, boolean restrict) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle((restrict ? "Restrict " : "Restore ") + u.getName() + "?")
+                .setPositiveButton("Confirm", (d, w) -> {
+                    u.setRole(restrict ? "Restricted" : "Customer");
+                    repo.logAudit("Admin", "Rezuan (Admin)", (restrict ? "Restricted " : "Restored ") + u.getName());
+                    repo.notifyExternalChange();
+                    Toast.makeText(requireContext(), "Account updated", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }

@@ -20,19 +20,18 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans_semibold"
-            android:text="PHARMACIST RX DESK (SIMULATED OCR)"
-            android:textColor="@color/gm_soft_sage"
-            android:textSize="10sp" />
+            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:text="Upload Prescription"
+            android:textColor="@color/gm_text_primary"
+            android:textSize="22sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="Prescription Assistant"
-            android:textColor="@color/gm_text_primary"
-            android:textSize="30sp" />
+            android:layout_marginTop="2dp"
+            android:text="Pharmacist-verified quotes from licensed pharmacies"
+            android:textColor="@color/gm_text_secondary"
+            android:textSize="12sp" />
 
         <!-- Step 1: Landing / Upload / Camera Capture -->
         <LinearLayout
@@ -115,7 +114,7 @@
                 android:background="@drawable/bg_pill_primary"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:gravity="center"
-                android:text="Preview &amp; Simulate Rx Extraction →"
+                android:text="Scan &amp; Extract Medicines →"
                 android:textColor="@color/gm_pill_primary_text"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -135,9 +134,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
-                android:text="Rx Image Preview (Simulated Sample)"
+                android:text="Prescription Preview"
                 android:textColor="@color/gm_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14.5sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -150,10 +149,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/cormorant_garamond_bold"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="Dhaka Medical College · Dr. Ashraf Hossain"
-                    android:textColor="@color/gm_soft_sage"
-                    android:textSize="16sp" />
+                    android:textColor="@color/gm_accent_primary"
+                    android:textSize="13sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -197,7 +196,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Step 3: Processing Animation -->
+        <!-- Step 3: Processing Animation (TSX animate-scan Glass Rx Scanner) -->
         <LinearLayout
             android:id="@+id/rxStepScanning"
             android:layout_width="match_parent"
@@ -206,25 +205,86 @@
             android:background="@drawable/bg_glass_elevated"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="20dp"
+            android:padding="18dp"
             android:visibility="gone">
 
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/lottieRxScan"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="140dp"
-                app:lottie_autoPlay="false"
-                app:lottie_loop="true"
-                app:lottie_rawRes="@raw/rx_scan_beam" />
+                android:layout_height="176dp"
+                android:background="@drawable/bg_glass_card_dark"
+                android:clipToPadding="true"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:text="Rx · Dhaka Medical College"
+                        android:textColor="#E7F2E8"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFeatureSettings="tnum"
+                        android:text="1. Seclo 20mg MUPS (1+0+1)"
+                        android:textColor="#C7E7CA"
+                        android:textSize="11.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFeatureSettings="tnum"
+                        android:text="2. Brodil 100mcg Inhaler (SOS)"
+                        android:textColor="#C7E7CA"
+                        android:textSize="11.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFeatureSettings="tnum"
+                        android:text="AI OCR EXTRACTING (97% CONFIDENCE)..."
+                        android:textColor="#6EE7B7"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/lottieRxScan"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:alpha="0.35"
+                    app:lottie_autoPlay="false"
+                    app:lottie_loop="true"
+                    app:lottie_rawRes="@raw/rx_scan_beam" />
+
+                <View
+                    android:id="@+id/rxScanBeamView"
+                    android:layout_width="match_parent"
+                    android:layout_height="3dp"
+                    android:layout_gravity="top"
+                    android:background="@drawable/bg_scan_laser" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:fontFamily="@font/plus_jakarta_sans_semibold"
-                android:text="Simulating OCR Line Extraction &amp; Matching..."
-                android:textColor="@color/gm_soft_sage"
-                android:textSize="12sp" />
+                android:text="Matching medicines against verified Dhaka pharmacies..."
+                android:textColor="@color/gm_text_secondary"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <!-- Step 4: Extracted Medicine Review & Pharmacy Select -->
@@ -241,10 +301,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/cormorant_garamond_bold"
-                android:text="Review Matched Medicines (Demo)"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:text="Matched Medicines"
                 android:textColor="@color/gm_text_primary"
-                android:textSize="22sp" />
+                android:textSize="16sp" />
 
             <LinearLayout
                 android:id="@+id/rxExtractedLinesContainer"
@@ -287,7 +347,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:fontFamily="@font/cormorant_garamond_bold"
+            android:fontFamily="@font/plus_jakarta_sans_bold"
             android:text="Prescription History"
             android:textColor="@color/gm_text_primary"
             android:textSize="22sp" />

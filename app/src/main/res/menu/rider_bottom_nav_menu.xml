@@ -3,11 +3,11 @@
     <item
         android:id="@+id/nav_active_delivery"
         android:icon="@drawable/ic_delivery"
-        android:title="Active" />
+        android:title="Home" />
     <item
         android:id="@+id/nav_requests"
         android:icon="@drawable/ic_navigation"
-        android:title="Requests" />
+        android:title="Deliveries" />
     <item
         android:id="@+id/nav_earnings"
         android:icon="@drawable/ic_earnings"
@@ -16,4 +16,8 @@
         android:id="@+id/nav_history"
         android:icon="@drawable/ic_history"
         android:title="History" />
+    <item
+        android:id="@+id/nav_rider_profile"
+        android:icon="@drawable/ic_profile"
+        android:title="Profile" />
 </menu>

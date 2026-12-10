@@ -6,240 +6,206 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 import com.getmedbd.R;
-import com.getmedbd.databinding.FragmentAdminPharmaciesBinding;
-import com.getmedbd.portals.admin.base.AdminDataCallback;
-import com.getmedbd.portals.admin.base.AdminSection;
-import com.getmedbd.portals.admin.base.BaseAdminFragment;
-import com.getmedbd.portals.admin.data.AdminPharmacyRepository;
-import com.getmedbd.portals.admin.data.AdminRepositoryProvider;
-import com.getmedbd.portals.admin.model.AdminPharmacyRecord;
-import com.getmedbd.portals.admin.model.VerificationStatus;
-
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.core.contracts.ServiceResult;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
+import com.getmedbd.db.models.Pharmacy;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
+import com.getmedbd.ui.components.PortalUiHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Admin module fragment for reviewing, filtering, approving, rejecting, and suspending pharmacies.
+ * Admin Pharmacy KYC Approval, License Inspection, Suspension & Reinstatement Console.
  */
-public class AdminPharmaciesFragment extends BaseAdminFragment<FragmentAdminPharmaciesBinding>
-        implements AdminPharmacyAdapter.OnPharmacyActionListener,
-        PharmacyVerificationDialog.OnVerificationDecisionListener {
+public class AdminPharmaciesFragment extends Fragment implements DemoEcosystemRepository.EcosystemListener {
 
-    private final AdminPharmacyRepository repository;
-    private final List<AdminPharmacyRecord> allPharmacies = new ArrayList<>();
+    private LinearLayout root;
+    private String filter = "All";
+    private String query = "";
 
-    private AdminPharmacyAdapter adapter;
     @Nullable
-    private VerificationStatus selectedStatusFilter = null;
-    @NonNull
-    private String currentSearchQuery = "";
-
-    public AdminPharmaciesFragment() {
-        this(AdminRepositoryProvider.getInstance().getPharmacyRepository());
-    }
-
-    public AdminPharmaciesFragment(@NonNull AdminPharmacyRepository repository) {
-        this.repository = repository;
-    }
-
-    @NonNull
     @Override
-    protected FragmentAdminPharmaciesBinding inflateBinding(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container
-    ) {
-        return FragmentAdminPharmaciesBinding.inflate(inflater, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        LinearLayout content = new LinearLayout(requireContext());
+        root = content;
+        return PortalUiHelper.createScrollRoot(requireContext(), content);
     }
 
     @Override
-    protected void onBindingReady(
-            @NonNull FragmentAdminPharmaciesBinding binding,
-            @Nullable Bundle savedInstanceState
-    ) {
-        adapter = new AdminPharmacyAdapter(this);
-        binding.rvPharmacies.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvPharmacies.setAdapter(adapter);
-        applyBottomListInsets(binding.rvPharmacies);
-        attachGlassPress(binding.btnRefreshPharmacies);
-
-        setupSearch(binding);
-        setupFilterChips(binding);
-        binding.btnRefreshPharmacies.setOnClickListener(v -> loadPharmacies());
-
-        loadPharmacies();
-    }
-
-    @NonNull
-    @Override
-    protected String getSectionTitle() {
-        return getString(AdminSection.PHARMACIES.getTitleRes());
+    public void onStart() {
+        super.onStart();
+        DemoEcosystemRepository.getInstance().addListener(this);
+        render();
     }
 
     @Override
-    protected void setLoadingState(boolean isLoading) {
-        FragmentAdminPharmaciesBinding binding = getBinding();
-        if (binding == null) {
-            return;
-        }
-        binding.progressPharmacies.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-        if (isLoading) {
-            binding.rvPharmacies.setVisibility(View.GONE);
-            binding.emptyStatePharmacies.setVisibility(View.GONE);
-        }
+    public void onStop() {
+        DemoEcosystemRepository.getInstance().removeListener(this);
+        super.onStop();
     }
 
     @Override
-    public void onItemClick(@NonNull AdminPharmacyRecord item) {
-        PharmacyVerificationDialog.newInstance(item, this)
-                .show(getChildFragmentManager(), "PharmacyVerificationDialog");
+    public void onEcosystemUpdated() {
+        if (root != null && isAdded()) render();
     }
 
-    @Override
-    public void onQuickApproveClick(@NonNull AdminPharmacyRecord pharmacy) {
-        onApprove(pharmacy);
-    }
+    private void render() {
+        root.removeAllViews();
+        DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
 
-    @Override
-    public void onApprove(@NonNull AdminPharmacyRecord pharmacy) {
-        repository.approvePharmacy(pharmacy.getId(), new AdminDataCallback<AdminPharmacyRecord>() {
-            @Override
-            public void onSuccess(@NonNull AdminPharmacyRecord updated) {
-                replaceRecordInCache(updated);
-                showMessage(getString(R.string.admin_pharmacy_approved_msg));
-            }
+        root.addView(PortalUiHelper.eyebrow(requireContext(), "DGDA & PCB PARTNER COMPLIANCE"));
+        TextView title = PortalUiHelper.serifTitle(requireContext(), "Pharmacy KYC & Governance", 24f);
+        title.setPadding(0, PortalUiHelper.dp(requireContext(), 4), 0, PortalUiHelper.dp(requireContext(), 8));
+        root.addView(title);
 
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                showMessage(errorMessage);
-            }
-        });
-    }
-
-    @Override
-    public void onReject(@NonNull AdminPharmacyRecord pharmacy, @NonNull String reason) {
-        repository.rejectPharmacy(
-                pharmacy.getId(),
-                reason,
-                new AdminDataCallback<AdminPharmacyRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminPharmacyRecord updated) {
-                        replaceRecordInCache(updated);
-                        showMessage(getString(R.string.admin_pharmacy_rejected_msg));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
+        LinearLayout search = PortalUiHelper.glassCard(requireContext(), false);
+        EditText et = new EditText(requireContext());
+        PortalUiHelper.styleSearchInput(requireContext(), et, "Search pharmacy name, branch or DGDA license...");
+        et.setText(query);
+        et.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                String n = s.toString().trim();
+                if (!n.equals(query)) {
+                    query = n;
+                    renderList(repo);
                 }
-        );
-    }
-
-    @Override
-    public void onSuspend(@NonNull AdminPharmacyRecord pharmacy) {
-        repository.suspendPharmacy(pharmacy.getId(), new AdminDataCallback<AdminPharmacyRecord>() {
-            @Override
-            public void onSuccess(@NonNull AdminPharmacyRecord updated) {
-                replaceRecordInCache(updated);
-                showMessage(getString(R.string.admin_pharmacy_suspended_msg));
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                showMessage(errorMessage);
             }
         });
+        search.addView(et);
+        root.addView(search);
+
+        root.addView(PortalUiHelper.filterRow(requireContext(),
+                Arrays.asList("All", "Pending KYC", "Active", "Suspended"),
+                filter, f -> {
+                    filter = f;
+                    render();
+                }));
+
+        LinearLayout wrap = new LinearLayout(requireContext());
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setTag("adminPhWrap");
+        root.addView(wrap);
+        renderList(repo);
     }
 
-    private void setupSearch(@NonNull FragmentAdminPharmaciesBinding binding) {
-        binding.etPharmacySearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+    private void renderList(@NonNull DemoEcosystemRepository repo) {
+        LinearLayout wrap = root.findViewWithTag("adminPhWrap");
+        if (wrap == null) return;
+        wrap.removeAllViews();
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentSearchQuery = s != null ? s.toString() : "";
-                applyFilters();
+        List<Pharmacy> all = new ArrayList<>();
+        all.addAll(repo.getPendingPharmacies());
+        all.addAll(repo.getPharmacies());
+
+        for (Pharmacy p : all) {
+            boolean isPending = repo.getPendingPharmacies().contains(p);
+            boolean isSuspended = !isPending && !p.isOpen();
+            if ("Pending KYC".equals(filter) && !isPending) continue;
+            if ("Active".equals(filter) && (isPending || isSuspended)) continue;
+            if ("Suspended".equals(filter) && !isSuspended) continue;
+            if (!query.isEmpty()) {
+                String hay = (p.getName() + " " + p.getBranch() + " " + p.getDgdaLicense()).toLowerCase(Locale.US);
+                if (!hay.contains(query.toLowerCase(Locale.US))) continue;
             }
 
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-    }
+            LinearLayout card = PortalUiHelper.glassCard(requireContext(), isPending);
+            String tone = isPending ? "warn" : (isSuspended ? "error" : "accent");
+            String state = isPending ? "PENDING KYC" : (isSuspended ? "SUSPENDED" : "VERIFIED ACTIVE");
 
-    private void setupFilterChips(@NonNull FragmentAdminPharmaciesBinding binding) {
-        binding.chipGroupPharmacyFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                selectedStatusFilter = null;
+            card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                    PortalUiHelper.cardTitle(requireContext(), p.getName() + " · " + p.getBranch()),
+                    PortalUiHelper.statusBadge(requireContext(), state, tone)));
+
+            card.addView(PortalUiHelper.body(requireContext(),
+                    "DGDA: " + p.getDgdaLicense() + "  ·  PCB: " + p.getPharmacistReg()
+                            + "\n" + p.getAddress() + " · Hours: " + p.getOperatingHours(),
+                    true));
+
+            if (isPending) {
+                card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                        PortalUiHelper.pillButton(requireContext(), "Review Docs", false, v -> showDocsDialog(p)),
+                        PortalUiHelper.pillButton(requireContext(), "Approve KYC", true, v -> confirmApproval(repo, p, true)),
+                        PortalUiHelper.pillButton(requireContext(), "Reject", false, v -> confirmApproval(repo, p, false))));
             } else {
-                int id = checkedIds.get(0);
-                if (id == R.id.chipPharmacyPending) {
-                    selectedStatusFilter = VerificationStatus.PENDING;
-                } else if (id == R.id.chipPharmacyVerified) {
-                    selectedStatusFilter = VerificationStatus.VERIFIED;
-                } else if (id == R.id.chipPharmacyRejected) {
-                    selectedStatusFilter = VerificationStatus.REJECTED;
-                } else {
-                    selectedStatusFilter = null;
-                }
+                card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                        PortalUiHelper.pillButton(requireContext(), "Inspect KYC", false, v -> showDocsDialog(p)),
+                        PortalUiHelper.pillButton(requireContext(),
+                                isSuspended ? "Reinstate" : "Suspend",
+                                isSuspended, v -> confirmSuspend(repo, p, !isSuspended))));
             }
-            applyFilters();
-        });
-    }
-
-    private void loadPharmacies() {
-        setLoadingState(true);
-        repository.fetchPharmacies(new AdminDataCallback<List<AdminPharmacyRecord>>() {
-            @Override
-            public void onSuccess(@NonNull List<AdminPharmacyRecord> data) {
-                setLoadingState(false);
-                allPharmacies.clear();
-                allPharmacies.addAll(data);
-                applyFilters();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                setLoadingState(false);
-                allPharmacies.clear();
-                applyFilters();
-                showMessage(errorMessage);
-            }
-        });
-    }
-
-    private void replaceRecordInCache(@NonNull AdminPharmacyRecord updated) {
-        for (int i = 0; i < allPharmacies.size(); i++) {
-            if (allPharmacies.get(i).getId().equals(updated.getId())) {
-                allPharmacies.set(i, updated);
-                break;
-            }
+            wrap.addView(card);
         }
-        applyFilters();
     }
 
-    private void applyFilters() {
-        FragmentAdminPharmaciesBinding binding = getBinding();
-        if (binding == null) {
+    private void showDocsDialog(@NonNull Pharmacy p) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("KYC Documents · " + p.getName())
+                .setMessage("1. DGDA Retail Drug License: " + p.getDgdaLicense() + " [VERIFIED SCAN]\n"
+                        + "2. Responsible Pharmacist PCB: " + p.getPharmacistReg() + " [GRADE-A MATCH]\n"
+                        + "3. Cold-Chain Unit (2°C–8°C): " + (p.isColdChainCapable() ? "Equipped & Audited" : "Not Equipped") + "\n"
+                        + "4. Branch Address: " + p.getAddress())
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
+    private void confirmApproval(@NonNull DemoEcosystemRepository repo, @NonNull Pharmacy p, boolean approve) {
+        if (!com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext())
+                .hasPermission(com.getmedbd.core.permissions.PermissionManager.PERM_MANAGE_KYC)) {
+            Toast.makeText(requireContext(), "Permission denied: KYC management required.", Toast.LENGTH_LONG).show();
             return;
         }
-        List<AdminPharmacyRecord> filtered = new ArrayList<>();
-        for (AdminPharmacyRecord record : allPharmacies) {
-            boolean matchesStatus = selectedStatusFilter == null
-                    || record.getStatus() == selectedStatusFilter;
-            if (matchesStatus && record.matchesQuery(currentSearchQuery)) {
-                filtered.add(record);
-            }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle((approve ? "Approve " : "Reject ") + p.getName() + "?")
+                .setMessage(approve ? "This pharmacy will immediately appear in Customer Explore & Checkout."
+                        : "Application will be marked rejected and removed from live queue.")
+                .setPositiveButton(approve ? "Approve" : "Reject", (d, w) -> {
+                    if (AppRuntimeConfig.isProductionMode()) {
+                        RepositoryProvider.governance(requireContext()).reviewPartnerKycAtomic(
+                                "pharmacy", p.getId(), approve,
+                                approve ? "DGDA & PCB verified" : "Rejected during Admin KYC review",
+                                res -> {
+                                    if (res.status == ServiceResult.Status.LOADING) return;
+                                    if (res.isSuccess()) {
+                                        Toast.makeText(requireContext(), (approve ? "Approved " : "Rejected ") + p.getName(), Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(requireContext(), res.errorMessage != null ? res.errorMessage : "KYC update failed", Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                    } else {
+                        repo.approveOrRejectPharmacy(p, approve);
+                        Toast.makeText(requireContext(), (approve ? "Approved " : "Rejected ") + p.getName(), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void confirmSuspend(@NonNull DemoEcosystemRepository repo, @NonNull Pharmacy p, boolean suspend) {
+        if (!com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext())
+                .hasPermission(com.getmedbd.core.permissions.PermissionManager.PERM_MANAGE_KYC)) {
+            Toast.makeText(requireContext(), "Permission denied: KYC management required.", Toast.LENGTH_LONG).show();
+            return;
         }
-        adapter.submitList(filtered);
-        boolean isEmpty = filtered.isEmpty();
-        binding.rvPharmacies.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        binding.emptyStatePharmacies.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle((suspend ? "Suspend " : "Reinstate ") + p.getName() + "?")
+                .setMessage(suspend ? "Customers will see this branch as temporarily closed." : "Restore active verified status.")
+                .setPositiveButton("Confirm", (d, w) -> repo.setPharmacySuspended(p, suspend))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }

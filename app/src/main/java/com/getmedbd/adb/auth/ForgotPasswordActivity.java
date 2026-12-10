@@ -17,8 +17,10 @@ import com.getmedbd.ui.components.GlassMotionHelper;
 public class ForgotPasswordActivity extends BaseActivity {
 
     public static final String EXTRA_SHOW_RESET_FORM = "extra_show_reset_form";
+    public static final String EXTRA_RECOVERY_TOKEN = "extra_recovery_token";
 
     private ActivityForgotPasswordBinding binding;
+    private String recoveryAccessToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,40 +36,79 @@ public class ForgotPasswordActivity extends BaseActivity {
 
         binding.btnForgotBack.setOnClickListener(v -> finish());
 
+        recoveryAccessToken = getIntent().getStringExtra(EXTRA_RECOVERY_TOKEN);
         boolean resetMode = getIntent().getBooleanExtra(EXTRA_SHOW_RESET_FORM, false);
         if (resetMode) {
             binding.tvForgotTitle.setText("Set New Password");
-            binding.tvForgotSub.setText("Choose a new password for your GetMediBD account");
+            binding.tvForgotSub.setText("Choose a strong password for your GetMediBD account");
             binding.layoutForgotStep1.setVisibility(View.GONE);
             binding.layoutForgotReset.setVisibility(View.VISIBLE);
         }
 
         binding.btnForgotSend.setOnClickListener(v -> {
             String contact = binding.etForgotContact.getText() != null ? binding.etForgotContact.getText().toString().trim() : "";
-            if (!Validator.isValidPhoneOrEmail(contact)) {
-                binding.tvForgotFeedback.setText("Enter a valid +880 mobile number or email.");
+            if (!Validator.isValidEmail(contact)) {
+                binding.tvForgotFeedback.setText("Enter your registered email address for password recovery.");
                 binding.tvForgotFeedback.setTextColor(ContextCompat.getColor(this, R.color.gm_error));
                 binding.tvForgotFeedback.setVisibility(View.VISIBLE);
                 return;
             }
-            Intent otp = new Intent(this, OtpVerificationActivity.class);
-            otp.putExtra(OtpVerificationActivity.EXTRA_CONTACT, contact);
-            otp.putExtra(OtpVerificationActivity.EXTRA_MODE, OtpVerificationActivity.MODE_RESET);
-            startActivity(otp);
-            finish();
+            binding.btnForgotSend.setEnabled(false);
+            com.getmedbd.core.auth.AuthSessionManager.getInstance(this).sendPasswordRecoveryEmail(
+                    contact,
+                    new com.getmedbd.core.auth.AuthSessionManager.SimpleCallback() {
+                        @Override
+                        public void onSuccess(String message) {
+                            binding.btnForgotSend.setEnabled(true);
+                            binding.tvForgotFeedback.setText(message);
+                            binding.tvForgotFeedback.setTextColor(ContextCompat.getColor(ForgotPasswordActivity.this, R.color.gm_success));
+                            binding.tvForgotFeedback.setVisibility(View.VISIBLE);
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            binding.btnForgotSend.setEnabled(true);
+                            binding.tvForgotFeedback.setText(message);
+                            binding.tvForgotFeedback.setTextColor(ContextCompat.getColor(ForgotPasswordActivity.this, R.color.gm_error));
+                            binding.tvForgotFeedback.setVisibility(View.VISIBLE);
+                        }
+                    }
+            );
         });
 
         binding.btnResetSave.setOnClickListener(v -> {
             String p1 = binding.etResetNewPass.getText() != null ? binding.etResetNewPass.getText().toString().trim() : "";
             String p2 = binding.etResetConfirmPass.getText() != null ? binding.etResetConfirmPass.getText().toString().trim() : "";
-            if (!Validator.isValidPassword(p1) || !p1.equals(p2)) {
-                binding.tvForgotFeedback.setText("Passwords must match and be at least 6 characters.");
+            if (!Validator.isStrongPassword(p1) || !p1.equals(p2)) {
+                binding.tvForgotFeedback.setText("Passwords must match and contain 8+ characters with letters and numbers.");
                 binding.tvForgotFeedback.setTextColor(ContextCompat.getColor(this, R.color.gm_error));
                 binding.tvForgotFeedback.setVisibility(View.VISIBLE);
                 return;
             }
-            Toast.makeText(this, "Demo password updated — please sign in.", Toast.LENGTH_SHORT).show();
-            finish();
+            if (recoveryAccessToken != null && !recoveryAccessToken.isEmpty()) {
+                binding.btnResetSave.setEnabled(false);
+                com.getmedbd.core.auth.AuthSessionManager.getInstance(this).updateRecoveryPassword(
+                        recoveryAccessToken, p1,
+                        new com.getmedbd.core.auth.AuthSessionManager.SimpleCallback() {
+                            @Override
+                            public void onSuccess(String message) {
+                                Toast.makeText(ForgotPasswordActivity.this, "Password updated. Sign in with your new password.", Toast.LENGTH_LONG).show();
+                                com.getmedbd.core.navigation.NavigationCoordinator.routeToWelcome(ForgotPasswordActivity.this);
+                                finish();
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                binding.btnResetSave.setEnabled(true);
+                                binding.tvForgotFeedback.setText(message);
+                                binding.tvForgotFeedback.setTextColor(ContextCompat.getColor(ForgotPasswordActivity.this, R.color.gm_error));
+                                binding.tvForgotFeedback.setVisibility(View.VISIBLE);
+                            }
+                        }
+                );
+            } else {
+                Toast.makeText(this, "Open the password reset link from your email first.", Toast.LENGTH_LONG).show();
+            }
         });
     }
 }

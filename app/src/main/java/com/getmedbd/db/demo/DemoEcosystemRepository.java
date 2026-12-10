@@ -2,11 +2,13 @@ package com.getmedbd.db.demo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.models.Delivery;
 import com.getmedbd.db.models.Medicine;
 import com.getmedbd.db.models.Order;
 import com.getmedbd.db.models.Pharmacy;
 import com.getmedbd.db.models.User;
+import com.getmedbd.db.remote.supabase.SupabaseLiveSync;
 import com.getmedbd.portals.rider.data.RiderRepository;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -56,6 +58,8 @@ public final class DemoEcosystemRepository {
 
     private final DemoModels.PlatformSettings platformSettings = new DemoModels.PlatformSettings();
     private final DemoModels.RbacPolicy rbacPolicy = new DemoModels.RbacPolicy();
+    @Nullable
+    private android.content.Context appContext;
 
     private User currentCustomer;
     private boolean guestMode = false;
@@ -85,6 +89,97 @@ public final class DemoEcosystemRepository {
             instance = new DemoEcosystemRepository();
         }
         return instance;
+    }
+
+    public void attachContext(@Nullable android.content.Context context) {
+        if (context != null) {
+            this.appContext = context.getApplicationContext();
+        }
+    }
+
+    public void refreshFromRemote(boolean force) {
+        SupabaseLiveSync.syncAllAsync(appContext, force);
+    }
+
+    public void applyRemoteSnapshot(
+            @Nullable List<Pharmacy> remotePharmacies,
+            @Nullable List<Pharmacy> remotePendingPharmacies,
+            @Nullable List<Medicine> remoteMedicines,
+            @Nullable List<DemoModels.ReviewItem> remoteReviews,
+            @Nullable DemoModels.PlatformSettings remoteSettings,
+            @Nullable List<DemoModels.DeliveryAddress> remoteAddresses,
+            @Nullable List<Order> remoteOrders,
+            @Nullable List<DemoModels.DemoPrescription> remotePrescriptions,
+            @Nullable List<DemoModels.DisputeTicket> remoteDisputes,
+            @Nullable List<DemoModels.RiderApplicant> remoteRiders,
+            @Nullable List<DemoModels.AuditEvent> remoteAudits
+    ) {
+        boolean changed = false;
+        if (remotePharmacies != null && !remotePharmacies.isEmpty()) {
+            pharmacies.clear();
+            pharmacies.addAll(remotePharmacies);
+            changed = true;
+        }
+        if (remotePendingPharmacies != null) {
+            pendingPharmacies.clear();
+            pendingPharmacies.addAll(remotePendingPharmacies);
+            changed = true;
+        }
+        if (remoteMedicines != null && !remoteMedicines.isEmpty()) {
+            medicines.clear();
+            medicines.addAll(remoteMedicines);
+            changed = true;
+        }
+        if (remoteReviews != null && !remoteReviews.isEmpty()) {
+            reviews.clear();
+            reviews.addAll(remoteReviews);
+            changed = true;
+        }
+        if (remoteSettings != null) {
+            platformSettings.commissionPct = remoteSettings.commissionPct;
+            platformSettings.expressDeliveryFee = remoteSettings.expressDeliveryFee;
+            platformSettings.coldChainSurcharge = remoteSettings.coldChainSurcharge;
+            platformSettings.coldChainRouting = remoteSettings.coldChainRouting;
+            platformSettings.aiOcrSimulationEnabled = remoteSettings.aiOcrSimulationEnabled;
+            platformSettings.codEnabled = remoteSettings.codEnabled;
+            platformSettings.maintenanceMode = remoteSettings.maintenanceMode;
+            changed = true;
+        }
+        if (remoteAddresses != null) {
+            addresses.clear();
+            addresses.addAll(remoteAddresses);
+            if (!addresses.isEmpty()) {
+                selectedAddressId = addresses.get(0).id;
+                selectedArea = addresses.get(0).area;
+            }
+            changed = true;
+        }
+        if (remoteOrders != null) {
+            orders.clear();
+            orders.addAll(remoteOrders);
+            changed = true;
+        }
+        if (remotePrescriptions != null) {
+            prescriptions.clear();
+            prescriptions.addAll(remotePrescriptions);
+            changed = true;
+        }
+        if (remoteDisputes != null && !remoteDisputes.isEmpty()) {
+            disputes.clear();
+            disputes.addAll(remoteDisputes);
+            changed = true;
+        }
+        if (remoteRiders != null && !remoteRiders.isEmpty()) {
+            riders.clear();
+            riders.addAll(remoteRiders);
+            changed = true;
+        }
+        if (remoteAudits != null && !remoteAudits.isEmpty()) {
+            auditLogs.clear();
+            auditLogs.addAll(remoteAudits);
+            changed = true;
+        }
+        if (changed) notifyUpdated();
     }
 
     private void seedUsers() {
@@ -435,6 +530,7 @@ public final class DemoEcosystemRepository {
     public void logAudit(@NonNull String portal, @NonNull String actor, @NonNull String action) {
         String ts = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
         auditLogs.add(0, new DemoModels.AuditEvent("AUD-" + (105 + auditLogs.size()), ts, portal, actor, action));
+        SupabaseLiveSync.insertAuditEvent(appContext, portal, actor, action);
     }
 
     // --- Getters ---
@@ -567,8 +663,10 @@ public final class DemoEcosystemRepository {
     }
 
     public void addAddress(@NonNull String label, @NonNull String area, @NonNull String full, @NonNull String phone) {
-        String id = "addr" + (addresses.size() + 1);
-        addresses.add(0, new DemoModels.DeliveryAddress(id, label, area, full, phone));
+        String id = "addr_" + (System.currentTimeMillis() % 1000000L);
+        DemoModels.DeliveryAddress addr = new DemoModels.DeliveryAddress(id, label, area, full, phone);
+        addresses.add(0, addr);
+        SupabaseLiveSync.persistAddress(appContext, addr);
         setSelectedAddressId(id);
     }
 
@@ -580,6 +678,7 @@ public final class DemoEcosystemRepository {
                 a.fullAddress = full;
                 a.phone = phone;
                 if (id.equals(selectedAddressId)) selectedArea = area;
+                SupabaseLiveSync.persistAddress(appContext, a);
                 notifyUpdated();
                 return;
             }
@@ -738,7 +837,8 @@ public final class DemoEcosystemRepository {
         orders.add(0, o);
         cartItems.clear();
         appliedCouponCode = "";
-        logAudit("Customer", currentCustomer.getName(), "Placed demo Order #" + id + " (৳" + Math.round(o.getTotal()) + " via " + paymentMethod + ")");
+        SupabaseLiveSync.persistOrder(appContext, o);
+        logAudit("Customer", currentCustomer.getName(), "Placed Order #" + id + " (৳" + Math.round(o.getTotal()) + " via " + paymentMethod + ")");
         notifications.add(0, new DemoModels.NotificationItem("n" + (notifications.size() + 1), "Pharmacy",
                 "New Order #" + id, phName + " received a new order (৳" + Math.round(o.getTotal()) + ")", "Just now", false));
         notifyUpdated();
@@ -755,6 +855,7 @@ public final class DemoEcosystemRepository {
                 } else if ("Delivered".equals(nextStatus)) {
                     o.setRiderName("Tanvir Ahmed (RIDER-713)");
                 }
+                SupabaseLiveSync.patchOrderStatus(appContext, orderId, nextStatus, o.getRiderName());
                 logAudit("Pharmacy", portalActor, "Updated Order #" + orderId + " → " + nextStatus);
                 notifications.add(0, new DemoModels.NotificationItem("n" + (notifications.size() + 1), "Customer",
                         "Order #" + orderId + " " + nextStatus, "Updated by " + portalActor, "Just now", false));
@@ -788,6 +889,7 @@ public final class DemoEcosystemRepository {
         d.setDeliveryOtp(o.getOtp());
         d.setMedicinesSummary(o.getItems().size() + " verified items");
         riderRepo.getAvailableRequests().add(0, d);
+        SupabaseLiveSync.upsertDelivery(appContext, d, o.getPharmacyId());
     }
 
     public void syncFromRiderStatus(@NonNull String orderId, @NonNull String customerOrderStatus) {
@@ -795,6 +897,7 @@ public final class DemoEcosystemRepository {
             if (orderId.equals(o.getId())) {
                 o.setStatus(customerOrderStatus);
                 o.setRiderName("Jhuma (RIDER-713)");
+                SupabaseLiveSync.patchOrderStatus(appContext, orderId, customerOrderStatus, o.getRiderName());
                 logAudit("Rider", "RIDER-713", "Order #" + orderId + " → " + customerOrderStatus);
                 notifyUpdated();
                 return;
@@ -815,7 +918,8 @@ public final class DemoEcosystemRepository {
         );
         rx.lines.addAll(selectedLines);
         prescriptions.add(0, rx);
-        logAudit("Customer", currentCustomer.getName(), "Submitted simulated Rx #" + rxId + " to " + phName);
+        SupabaseLiveSync.persistPrescription(appContext, rx);
+        logAudit("Customer", currentCustomer.getName(), "Submitted Rx #" + rxId + " to " + phName);
         notifications.add(0, new DemoModels.NotificationItem("n" + (notifications.size() + 1), "Pharmacy",
                 "New Rx #" + rxId, "Awaiting pharmacist availability check & quotation.", "Just now", false));
         notifyUpdated();
@@ -827,6 +931,7 @@ public final class DemoEcosystemRepository {
             if (rxId.equals(rx.id)) {
                 rx.status = decision;
                 rx.clinicalNotes = notes;
+                SupabaseLiveSync.patchPrescription(appContext, rxId, decision, notes);
                 logAudit("Pharmacy", rx.pharmacyName, decision + " Prescription #" + rxId);
                 notifications.add(0, new DemoModels.NotificationItem("n" + (notifications.size() + 1), "Customer",
                         "Prescription #" + rxId + " " + decision, "Open Prescription History to review.", "Just now", false));
@@ -840,7 +945,9 @@ public final class DemoEcosystemRepository {
     public void adjustMedicineStock(@NonNull String medId, int delta) {
         Medicine m = getMedicineById(medId);
         if (m != null) {
-            m.setStock(Math.max(0, m.getStock() + delta));
+            int next = Math.max(0, m.getStock() + delta);
+            m.setStock(next);
+            SupabaseLiveSync.patchMedicineStock(appContext, medId, next);
             notifyUpdated();
         }
     }
@@ -851,11 +958,12 @@ public final class DemoEcosystemRepository {
                 "m" + (medicines.size() + 1),
                 name, strength, generic, "GetMediBD Partner", category, "Blister / Vial",
                 false, false, 4.9, 1, "vial", "emerald", "New SKU", batch, "2028-10", stock, false,
-                "Newly added demo SKU from Pharmacy Inventory.", "Standard storage below 25°C.",
+                "Verified partner catalog SKU.", "Standard storage below 25°C.",
                 Arrays.asList(new Medicine.PackOption("Standard Pack", 1.0)),
                 Arrays.asList(new Medicine.VendorOffer(activePharmacyPortalId, price, "25 min", "Direct branch stock", stock > 0))
         );
         medicines.add(0, m);
+        SupabaseLiveSync.persistMedicine(appContext, m);
         logAudit("Pharmacy", getActivePharmacy().getName(), "Added SKU " + name + " (৳" + Math.round(price) + ")");
         notifyUpdated();
     }
@@ -867,6 +975,7 @@ public final class DemoEcosystemRepository {
             p.setOpen(true);
             if (!pharmacies.contains(p)) pharmacies.add(p);
         }
+        SupabaseLiveSync.patchPharmacy(appContext, p.getId(), approve, approve, approve ? "Verified" : "Rejected");
         logAudit("Admin", "Rezuan (Admin)", (approve ? "Approved KYC: " : "Rejected KYC: ") + p.getName());
         notifyUpdated();
     }
@@ -874,28 +983,53 @@ public final class DemoEcosystemRepository {
     public void setPharmacySuspended(@NonNull Pharmacy p, boolean suspend) {
         p.setOpen(!suspend);
         p.setVerified(!suspend);
+        SupabaseLiveSync.patchPharmacy(appContext, p.getId(), !suspend, !suspend, suspend ? "Suspended" : "Verified");
         logAudit("Admin", "Rezuan (Admin)", (suspend ? "Suspended " : "Reinstated ") + p.getName());
         notifyUpdated();
     }
 
     public void updateRiderStatus(@NonNull DemoModels.RiderApplicant r, @NonNull String nextStatus) {
         r.status = nextStatus;
+        SupabaseLiveSync.patchRiderStatus(appContext, r.id, nextStatus);
         logAudit("Admin", "Rezuan (Admin)", "Rider " + r.name + " → " + nextStatus);
         notifyUpdated();
     }
 
     public void resolveDispute(@NonNull DemoModels.DisputeTicket t, @NonNull String resolution) {
         t.status = resolution;
+        SupabaseLiveSync.patchTicketStatus(appContext, t.id, resolution);
         logAudit("Admin", "Rezuan (Admin)", "Dispute #" + t.id + " → " + resolution);
         notifyUpdated();
     }
 
     public void addReview(@NonNull String targetId, double rating, @NonNull String comment) {
-        reviews.add(0, new DemoModels.ReviewItem("rev" + (reviews.size() + 1), targetId, currentCustomer.getName(), rating, comment, "Just now", ""));
+        DemoModels.ReviewItem item = new DemoModels.ReviewItem("rev_" + (System.currentTimeMillis() % 1000000L), targetId, currentCustomer.getName(), rating, comment, "Just now", "");
+        reviews.add(0, item);
+        SupabaseLiveSync.insertReview(appContext, item);
+        notifyUpdated();
+    }
+
+    public void savePlatformSettingsChange() {
+        SupabaseLiveSync.patchPlatformSettings(appContext, platformSettings);
         notifyUpdated();
     }
 
     public void notifyExternalChange() {
+        notifyUpdated();
+    }
+
+    /**
+     * Clears private user/cart/draft session state on logout or account switch
+     * so no account inherits another account's private UI state.
+     */
+    public void clearPrivateSessionState(boolean preserveGuestCart) {
+        appliedCouponCode = "";
+        guestMode = false;
+        if (!preserveGuestCart) {
+            cartItems.clear();
+            savedForLater.clear();
+        }
+        refreshFromRemote(true);
         notifyUpdated();
     }
 }

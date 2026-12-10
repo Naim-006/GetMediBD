@@ -1,252 +1,83 @@
 package com.getmedbd.portals.admin.prescriptions;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
-
-import com.getmedbd.R;
-import com.getmedbd.databinding.FragmentAdminPrescriptionsBinding;
-import com.getmedbd.portals.admin.base.AdminDataCallback;
-import com.getmedbd.portals.admin.base.AdminFilterStrategy;
-import com.getmedbd.portals.admin.base.AdminSection;
-import com.getmedbd.portals.admin.base.BaseAdminFragment;
-import com.getmedbd.portals.admin.data.AdminPrescriptionRepository;
-import com.getmedbd.portals.admin.data.AdminRepositoryProvider;
-import com.getmedbd.portals.admin.model.AdminPrescriptionRecord;
-import com.getmedbd.portals.admin.model.PrescriptionReviewStatus;
-
-import java.util.ArrayList;
-import java.util.List;
+import androidx.fragment.app.Fragment;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
+import com.getmedbd.db.demo.DemoModels;
+import com.getmedbd.ui.components.PortalUiHelper;
 
 /**
- * Admin module fragment for monitoring OCR prescription quality and review states
- * using polymorphic search and {@link AdminFilterStrategy}.
+ * Admin Prescription Compliance Audit & BMDC Verification Monitor.
  */
-public class AdminPrescriptionsFragment
-        extends BaseAdminFragment<FragmentAdminPrescriptionsBinding>
-        implements PrescriptionMonitorDialog.OnPrescriptionDecisionListener {
+public class AdminPrescriptionsFragment extends Fragment implements DemoEcosystemRepository.EcosystemListener {
 
-    private final AdminPrescriptionRepository repository;
-    private final List<AdminPrescriptionRecord> allPrescriptions = new ArrayList<>();
+    private LinearLayout root;
 
-    private AdminPrescriptionAdapter adapter;
-    @NonNull
-    private AdminFilterStrategy<AdminPrescriptionRecord> activeFilterStrategy = record -> true;
-    @NonNull
-    private String currentSearchQuery = "";
-
-    public AdminPrescriptionsFragment() {
-        this(AdminRepositoryProvider.getInstance().getPrescriptionRepository());
-    }
-
-    public AdminPrescriptionsFragment(@NonNull AdminPrescriptionRepository repository) {
-        this.repository = repository;
-    }
-
-    @NonNull
+    @Nullable
     @Override
-    protected FragmentAdminPrescriptionsBinding inflateBinding(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container
-    ) {
-        return FragmentAdminPrescriptionsBinding.inflate(inflater, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        LinearLayout content = new LinearLayout(requireContext());
+        root = content;
+        return PortalUiHelper.createScrollRoot(requireContext(), content);
     }
 
     @Override
-    protected void onBindingReady(
-            @NonNull FragmentAdminPrescriptionsBinding binding,
-            @Nullable Bundle savedInstanceState
-    ) {
-        adapter = new AdminPrescriptionAdapter(prescription ->
-                PrescriptionMonitorDialog.newInstance(prescription, this)
-                        .show(getChildFragmentManager(), "PrescriptionMonitorDialog")
-        );
-        binding.rvPrescriptions.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvPrescriptions.setAdapter(adapter);
-        applyBottomListInsets(binding.rvPrescriptions);
-        attachGlassPress(binding.btnRefreshPrescriptions);
-
-        setupSearch(binding);
-        setupFilterChips(binding);
-        binding.btnRefreshPrescriptions.setOnClickListener(v -> loadPrescriptions());
-
-        loadPrescriptions();
-    }
-
-    @NonNull
-    @Override
-    protected String getSectionTitle() {
-        return getString(AdminSection.PRESCRIPTIONS.getTitleRes());
+    public void onStart() {
+        super.onStart();
+        DemoEcosystemRepository.getInstance().addListener(this);
+        render();
     }
 
     @Override
-    protected void setLoadingState(boolean isLoading) {
-        FragmentAdminPrescriptionsBinding binding = getBinding();
-        if (binding == null) {
-            return;
+    public void onStop() {
+        DemoEcosystemRepository.getInstance().removeListener(this);
+        super.onStop();
+    }
+
+    @Override
+    public void onEcosystemUpdated() {
+        if (root != null && isAdded()) render();
+    }
+
+    private void render() {
+        root.removeAllViews();
+        DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
+
+        root.addView(PortalUiHelper.eyebrow(requireContext(), "DGDA PRESCRIPTION AUDIT"));
+        TextView title = PortalUiHelper.serifTitle(requireContext(), "Prescription Monitoring", 24f);
+        title.setPadding(0, PortalUiHelper.dp(requireContext(), 4), 0, PortalUiHelper.dp(requireContext(), 8));
+        root.addView(title);
+
+        for (DemoModels.DemoPrescription rx : repo.getPrescriptions()) {
+            LinearLayout card = PortalUiHelper.glassCard(requireContext(), false);
+            String tone = "Rejected".equalsIgnoreCase(rx.status) ? "error"
+                    : ("Pending Review".equalsIgnoreCase(rx.status) ? "warn" : "accent");
+
+            card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                    PortalUiHelper.cardTitle(requireContext(), "#" + rx.id + " · " + rx.customerName),
+                    PortalUiHelper.statusBadge(requireContext(), rx.status, tone)));
+
+            card.addView(PortalUiHelper.body(requireContext(),
+                    rx.doctorName + " (" + rx.bmdcReg + ") · " + rx.hospital
+                            + "\nAssigned Pharmacy: " + rx.pharmacyName + " · OCR Confidence: " + rx.ocrConfidence + "%",
+                    true));
+
+            card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
+                    PortalUiHelper.pillButton(requireContext(), "Audit Approve", true, v -> {
+                        repo.reviewPrescription(rx.id, "Verified", "Verified in Admin Rx Compliance Audit.");
+                        Toast.makeText(requireContext(), "Verified #" + rx.id, Toast.LENGTH_SHORT).show();
+                    }),
+                    PortalUiHelper.pillButton(requireContext(), "Flag / Reject", false, v ->
+                            repo.reviewPrescription(rx.id, "Rejected", "Flagged for manual BMDC review by Admin."))));
+            root.addView(card);
         }
-        binding.progressPrescriptions.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-        if (isLoading) {
-            binding.rvPrescriptions.setVisibility(View.GONE);
-            binding.emptyStatePrescriptions.setVisibility(View.GONE);
-        }
-    }
-
-    @Override
-    public void onVerify(@NonNull AdminPrescriptionRecord prescription) {
-        repository.verifyPrescription(
-                prescription.getId(),
-                new AdminDataCallback<AdminPrescriptionRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminPrescriptionRecord updated) {
-                        replaceRecordInCache(updated);
-                        showMessage(getString(R.string.admin_rx_verified_msg));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
-                }
-        );
-    }
-
-    @Override
-    public void onFlag(@NonNull AdminPrescriptionRecord prescription, @NonNull String note) {
-        repository.flagPrescription(
-                prescription.getId(),
-                note,
-                new AdminDataCallback<AdminPrescriptionRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminPrescriptionRecord updated) {
-                        replaceRecordInCache(updated);
-                        showMessage(getString(R.string.admin_rx_flagged_msg));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
-                }
-        );
-    }
-
-    @Override
-    public void onReject(@NonNull AdminPrescriptionRecord prescription, @NonNull String note) {
-        repository.rejectPrescription(
-                prescription.getId(),
-                note,
-                new AdminDataCallback<AdminPrescriptionRecord>() {
-                    @Override
-                    public void onSuccess(@NonNull AdminPrescriptionRecord updated) {
-                        replaceRecordInCache(updated);
-                        showMessage(getString(R.string.admin_rx_rejected_msg));
-                    }
-
-                    @Override
-                    public void onError(@NonNull String errorMessage) {
-                        showMessage(errorMessage);
-                    }
-                }
-        );
-    }
-
-    private void setupSearch(@NonNull FragmentAdminPrescriptionsBinding binding) {
-        binding.etRxSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentSearchQuery = s != null ? s.toString() : "";
-                applyFilters();
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-    }
-
-    private void setupFilterChips(@NonNull FragmentAdminPrescriptionsBinding binding) {
-        binding.chipGroupRxFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                activeFilterStrategy = record -> true;
-            } else {
-                int id = checkedIds.get(0);
-                if (id == R.id.chipRxPending) {
-                    activeFilterStrategy = r ->
-                            r.getReviewStatus() == PrescriptionReviewStatus.PENDING_REVIEW;
-                } else if (id == R.id.chipRxLowConfidence) {
-                    activeFilterStrategy = AdminPrescriptionRecord::isLowConfidence;
-                } else if (id == R.id.chipRxFlagged) {
-                    activeFilterStrategy = r ->
-                            r.getReviewStatus() == PrescriptionReviewStatus.FLAGGED;
-                } else if (id == R.id.chipRxVerified) {
-                    activeFilterStrategy = r ->
-                            r.getReviewStatus() == PrescriptionReviewStatus.VERIFIED;
-                } else if (id == R.id.chipRxRejected) {
-                    activeFilterStrategy = r ->
-                            r.getReviewStatus() == PrescriptionReviewStatus.REJECTED;
-                } else {
-                    activeFilterStrategy = record -> true;
-                }
-            }
-            applyFilters();
-        });
-    }
-
-    private void loadPrescriptions() {
-        setLoadingState(true);
-        repository.getAllPrescriptions(new AdminDataCallback<List<AdminPrescriptionRecord>>() {
-            @Override
-            public void onSuccess(@NonNull List<AdminPrescriptionRecord> data) {
-                setLoadingState(false);
-                allPrescriptions.clear();
-                allPrescriptions.addAll(data);
-                applyFilters();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                setLoadingState(false);
-                allPrescriptions.clear();
-                applyFilters();
-                showMessage(errorMessage);
-            }
-        });
-    }
-
-    private void replaceRecordInCache(@NonNull AdminPrescriptionRecord updated) {
-        for (int i = 0; i < allPrescriptions.size(); i++) {
-            if (allPrescriptions.get(i).getId().equals(updated.getId())) {
-                allPrescriptions.set(i, updated);
-                break;
-            }
-        }
-        applyFilters();
-    }
-
-    private void applyFilters() {
-        FragmentAdminPrescriptionsBinding binding = getBinding();
-        if (binding == null) {
-            return;
-        }
-        List<AdminPrescriptionRecord> filtered = new ArrayList<>();
-        for (AdminPrescriptionRecord record : allPrescriptions) {
-            if (activeFilterStrategy.matches(record) && record.matchesQuery(currentSearchQuery)) {
-                filtered.add(record);
-            }
-        }
-        adapter.submitList(filtered);
-        boolean isEmpty = filtered.isEmpty();
-        binding.rvPrescriptions.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        binding.emptyStatePrescriptions.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
     }
 }

@@ -7,7 +7,6 @@ import java.util.List;
 
 /**
  * Shared Multi-Vendor Catalog & Pharmacy Discovery Contract.
- * Shared across Customer (Ajmine), Pharmacy (Naim), and Admin (Rezuan) portals.
  */
 public interface CatalogContract {
     interface Callback<T> {
@@ -19,4 +18,7 @@ public interface CatalogContract {
     void searchMedicines(@NonNull String query, @NonNull Callback<List<Medicine>> callback);
     void fetchVerifiedPharmacies(@NonNull String zone, @NonNull Callback<List<Pharmacy>> callback);
     void fetchPharmacyCatalog(@NonNull String pharmacyId, @NonNull Callback<List<Medicine>> callback);
+
+    void adjustStockAtomic(@NonNull String medicineId, int delta, @NonNull String reason, @NonNull ServiceResult.Listener<Integer> listener);
+    void saveMedicineSku(@NonNull Medicine medicine, @NonNull ServiceResult.Listener<Medicine> listener);
 }

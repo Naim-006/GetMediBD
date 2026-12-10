@@ -40,6 +40,17 @@ public class DeliveryHistoryAdapter extends RecyclerView.Adapter<DeliveryHistory
         holder.tvCustomer.setText("Drop: " + delivery.getCustomerName() + ", " + delivery.getCustomerAddress());
         holder.tvTime.setText(delivery.getDeliveredTime() != null ? delivery.getDeliveredTime() : "Delivered");
         holder.tvFee.setText("+ ৳" + String.format("%.2f", delivery.getDeliveryFee()));
+        holder.itemView.setOnClickListener(v -> new android.app.AlertDialog.Builder(v.getContext())
+                .setTitle("Trip Details #" + delivery.getOrderId())
+                .setMessage("Status: " + delivery.getStatus()
+                        + "\nPickup: " + delivery.getPharmacyName()
+                        + "\nDrop-off: " + delivery.getCustomerName() + " (" + delivery.getCustomerAddress() + ")"
+                        + "\nMedicines: " + (delivery.getMedicinesSummary() != null ? delivery.getMedicinesSummary() : "Verified order")
+                        + "\nDelivery Fee: ৳" + String.format("%.2f", delivery.getDeliveryFee())
+                        + "\nCOD Collected: " + (delivery.isCod() ? "৳" + String.format("%.2f", delivery.getCodAmount()) : "Paid Online")
+                        + "\nCompleted: " + (delivery.getDeliveredTime() != null ? delivery.getDeliveredTime() : "Today"))
+                .setPositiveButton("Close", null)
+                .show());
     }
 
     @Override

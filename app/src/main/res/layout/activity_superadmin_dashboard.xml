@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
@@ -28,6 +29,21 @@
                 android:paddingTop="10dp"
                 android:paddingBottom="8dp">
 
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_glass_card">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/brand_title"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_gm_logo" />
+                </FrameLayout>
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -37,55 +53,58 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
-                        android:letterSpacing="0.1"
-                        android:text="SUPERADMIN PORTAL · ASHA"
-                        android:textColor="@color/gm_soft_sage"
-                        android:textSize="10sp" />
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:text="Super Admin"
+                        android:textColor="@color/gm_text_primary"
+                        android:textSize="19sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/cormorant_garamond_bold"
-                        android:text="Governance &amp; Control"
-                        android:textColor="@color/gm_text_primary"
-                        android:textSize="26sp" />
+                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:text="Platform governance &amp; finance"
+                        android:textColor="@color/gm_text_secondary"
+                        android:textSize="11.5sp" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/btnSuperAdminDevSwitch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                <ImageButton
+                    android:id="@+id/btnSuperAdminThemeToggle"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:gravity="center"
-                    android:paddingHorizontal="12dp"
-                    android:text="Portals ▾"
-                    android:textColor="@color/gm_soft_sage"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
+                    android:contentDescription="Toggle Light or Dark Glass Theme"
+                    android:padding="9dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_gm_moon"
+                    app:tint="@color/gm_accent_primary" />
+
             </LinearLayout>
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:overScrollMode="never"
-                android:paddingHorizontal="18dp"
-                android:paddingBottom="8dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/superAdminTabsRow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
 
             <FrameLayout
                 android:id="@+id/superAdminFragmentContainer"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
+
+            <!-- 4-Tab Docked Frosted Navigation: Overview · Access · Finance · System -->
+            <eightbitlab.com.blurview.BlurView
+                android:id="@+id/superAdminDockBlur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_dock_glass"
+                android:elevation="8dp"
+                app:blurOverlayColor="@color/gm_dock_bg">
+
+                <LinearLayout
+                    android:id="@+id/superAdminBottomDock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp" />
+            </eightbitlab.com.blurview.BlurView>
         </LinearLayout>
     </FrameLayout>
+
 </FrameLayout>

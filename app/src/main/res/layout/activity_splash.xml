@@ -23,38 +23,31 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <FrameLayout
-            android:layout_width="88dp"
-            android:layout_height="88dp"
-            android:background="@drawable/bg_glass_elevated">
-
-            <ImageView
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/brand_title"
-                android:src="@drawable/ic_gm_logo" />
-        </FrameLayout>
+        <ImageView
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:contentDescription="@string/brand_title"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_gm_logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:fontFamily="@font/cormorant_garamond_bold"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/plus_jakarta_sans_bold"
             android:letterSpacing="-0.02"
             android:text="@string/brand_title"
             android:textColor="@color/gm_text_primary"
-            android:textSize="38sp" />
+            android:textSize="30sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:fontFamily="@font/plus_jakarta_sans_medium"
-            android:letterSpacing="0.14"
-            android:text="DHAKA BOTANICAL PHARMACY"
-            android:textColor="@color/gm_soft_sage"
-            android:textSize="11sp" />
+            android:text="Verified Online Pharmacy · Bangladesh"
+            android:textColor="@color/gm_text_secondary"
+            android:textSize="12.5sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

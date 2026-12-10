@@ -10,90 +10,100 @@
     android:scrollbars="none">
 
     <LinearLayout
+        android:id="@+id/homeContentRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="18dp">
+        android:paddingHorizontal="16dp">
 
-        <!-- Header -->
+        <!-- Clean App Bar: Brand + Delivery Location + Quick Actions -->
         <LinearLayout
             android:id="@+id/homeTopHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingTop="10dp">
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp">
 
-            <TextView
-                android:id="@+id/tvHeaderAvatar"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_pill_primary"
-                android:fontFamily="@font/cormorant_garamond_bold"
-                android:gravity="center"
-                android:text="NH"
-                android:textColor="@color/gm_pill_primary_text"
-                android:textSize="15sp" />
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="@string/brand_title"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_gm_logo" />
 
             <LinearLayout
                 android:id="@+id/btnLocationPill"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_marginHorizontal="8dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_pill_glass"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="12dp">
-
-                <ImageView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:src="@drawable/ic_gm_pin"
-                    app:tint="@color/gm_soft_sage" />
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/tvSelectedLocation"
-                    android:layout_width="0dp"
+                    android:id="@+id/tvHomeGuestTag"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:maxLines="1"
-                    android:text="Mirpur 10, Dhaka"
-                    android:textColor="@color/gm_text_primary"
-                    android:textSize="12sp" />
+                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:text="Deliver to"
+                    android:textColor="@color/gm_text_muted"
+                    android:textSize="10.5sp" />
 
-                <ImageView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:src="@drawable/ic_gm_chevron_down"
-                    app:tint="@color/gm_text_secondary" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvSelectedLocation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:maxLines="1"
+                        android:text="Mirpur 10, Dhaka"
+                        android:textColor="@color/gm_text_primary"
+                        android:textSize="13.5sp" />
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:layout_marginStart="4dp"
+                        android:src="@drawable/ic_gm_chevron_down"
+                        app:tint="@color/gm_text_secondary" />
+                </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/btnCustomerDevSwitch"
-                android:layout_width="wrap_content"
+            <FrameLayout
+                android:id="@+id/btnHomeThemeToggle"
+                android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_pill_glass"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
-                android:gravity="center"
-                android:paddingHorizontal="10dp"
-                android:text="5 Portals"
-                android:textColor="@color/gm_soft_sage"
-                android:textSize="10sp" />
-
-            <FrameLayout
-                android:id="@+id/btnHeaderNotifications"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
                 android:background="@drawable/bg_pill_glass">
 
                 <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
+                    android:id="@+id/ivHomeThemeIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/cd_theme_toggle"
+                    android:src="@drawable/ic_gm_moon"
+                    app:tint="@color/gm_accent_primary" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btnHeaderNotifications"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_glass">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/cd_notifications"
                     android:src="@drawable/ic_gm_bell"
@@ -101,51 +111,40 @@
 
                 <View
                     android:id="@+id/viewNotificationDot"
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
                     android:layout_gravity="top|end"
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_pill_primary" />
             </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvHeaderAvatar"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_badge_accent"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:gravity="center"
+                android:text="NH"
+                android:textColor="@color/gm_accent_badge_text"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
-        <!-- Greeting -->
-        <TextView
-            android:id="@+id/tvHomeGuestTag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/plus_jakarta_sans_semibold"
-            android:letterSpacing="0.14"
-            android:text="DHAKA VERIFIED PHARMACY"
-            android:textColor="@color/gm_soft_sage"
-            android:textSize="10sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/cormorant_garamond_bold"
-            android:lineSpacingMultiplier="0.94"
-            android:text="@string/home_greeting"
-            android:textColor="@color/gm_text_primary"
-            android:textSize="32sp" />
-
-        <!-- Frosted Search Trigger -->
+        <!-- Search Field -->
         <LinearLayout
             android:id="@+id/homeSearchBarTrigger"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_pill_glass"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp">
+            android:paddingHorizontal="14dp">
 
             <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:src="@drawable/ic_gm_search"
                 app:tint="@color/gm_text_secondary" />
 
@@ -154,43 +153,29 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:text="Search Napa, Seclo, Omega-3, pharmacies..."
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="Search medicines, generics, brands..."
                 android:textColor="@color/gm_text_muted"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Promotional Campaigns & Offers -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvHomeCampaigns"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:clipToPadding="false"
-            android:overScrollMode="never" />
-
-        <!-- Quick Prescription Banner -->
+        <!-- Primary Action: Upload Prescription Banner -->
         <LinearLayout
             android:id="@+id/homeRxBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_glass_elevated"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_welcome_primary_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="14dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="14dp">
 
-            <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_badge_accent">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_gm_camera"
-                    app:tint="@color/gm_accent_badge_text" />
-            </FrameLayout>
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:src="@drawable/ic_gm_camera"
+                app:tint="@color/gm_pill_primary_text" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -203,38 +188,37 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/plus_jakarta_sans_bold"
-                    android:text="@string/home_rx_banner_title"
-                    android:textColor="@color/gm_text_primary"
-                    android:textSize="14sp" />
+                    android:text="Order with Prescription"
+                    android:textColor="@color/gm_pill_primary_text"
+                    android:textSize="15sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="@string/home_rx_banner_sub"
-                    android:textColor="@color/gm_text_secondary"
-                    android:textSize="11sp" />
+                    android:alpha="0.88"
+                    android:text="Upload your Rx for verified quotes"
+                    android:textColor="@color/gm_pill_primary_text"
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
-            <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:background="@drawable/bg_pill_primary">
-
-                <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_gm_arrow_up_right"
-                    app:tint="@color/gm_pill_primary_text" />
-            </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_pill_glass"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="Upload"
+                android:textColor="@color/gm_accent_primary"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
-        <!-- Category Filter Pills -->
+        <!-- Category Filter Chips -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:overScrollMode="never"
             android:scrollbars="none">
 
@@ -245,61 +229,11 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
-        <com.getmedbd.ui.components.GlassSkeletonLoader
-            android:id="@+id/homeSkeletonLoader"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <!-- Asymmetric Bento Grid (Featured / Popular / Trending / Recommended) -->
-        <LinearLayout
-            android:id="@+id/bentoContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.getmedbd.ui.components.ProductBentoCard
-                    android:id="@+id/bentoCardLeft"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1" />
-
-                <com.getmedbd.ui.components.ProductBentoCard
-                    android:id="@+id/bentoCardRight"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1" />
-            </LinearLayout>
-
-            <include
-                android:id="@+id/bentoFeaturedWide"
-                layout="@layout/item_product_bento_wide"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" />
-
-            <LinearLayout
-                android:id="@+id/bentoExtraRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal" />
-        </LinearLayout>
-
-        <!-- Verified Pharmacies Carousel -->
+        <!-- Section Header: Popular Medicines -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -307,10 +241,54 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/cormorant_garamond_bold"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:text="Popular Medicines"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="16.5sp" />
+
+            <TextView
+                android:id="@+id/btnHomeSeeAllMedicines"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:padding="4dp"
+                android:text="@string/view_all"
+                android:textColor="@color/gm_accent_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.getmedbd.ui.components.GlassSkeletonLoader
+            android:id="@+id/homeSkeletonLoader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
+
+        <!-- Uniform 2-Column Medicine Grid -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHomeMedicines"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+
+        <!-- Verified Pharmacies Nearby -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:text="@string/verified_pharmacies"
                 android:textColor="@color/gm_text_primary"
-                android:textSize="22sp" />
+                android:textSize="16.5sp" />
 
             <TextView
                 android:id="@+id/btnViewAllPharmacies"
@@ -319,7 +297,7 @@
                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                 android:padding="4dp"
                 android:text="@string/view_all"
-                android:textColor="@color/gm_soft_sage"
+                android:textColor="@color/gm_accent_primary"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -327,7 +305,25 @@
             android:id="@+id/rvVerifiedPharmacies"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never" />
+
+        <!-- Health Offers Strip -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:text="Offers &amp; Care"
+            android:textColor="@color/gm_text_primary"
+            android:textSize="16.5sp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHomeCampaigns"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:clipToPadding="false"
             android:overScrollMode="never" />
 

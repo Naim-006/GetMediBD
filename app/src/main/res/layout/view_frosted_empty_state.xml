@@ -8,15 +8,23 @@
     android:orientation="vertical"
     android:padding="28dp">
 
+    <ProgressBar
+        android:id="@+id/pbEmptyLoading"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:indeterminateTint="@color/gm_accent_primary"
+        android:visibility="gone" />
+
     <FrameLayout
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:id="@+id/emptyIconFrame"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
         android:background="@drawable/bg_badge_accent">
 
         <ImageView
             android:id="@+id/ivEmptyIcon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_gm_bag"
             app:tint="@color/gm_accent_badge_text" />
@@ -27,7 +35,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:fontFamily="@font/cormorant_garamond_bold"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
         android:gravity="center"
         android:text="@string/empty_default_title"
         android:textColor="@color/gm_text_primary"

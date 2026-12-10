@@ -13,7 +13,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.getmedbd.R;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.core.contracts.ServiceResult;
 import com.getmedbd.db.models.Delivery;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
 import com.getmedbd.portals.rider.dashboard.RiderDashboardActivity;
 import com.getmedbd.portals.rider.data.RiderRepository;
 import com.getmedbd.portals.rider.delivery.ActiveDeliveriesFragment;
@@ -57,6 +60,27 @@ public class RiderOrdersFragment extends Fragment implements DeliveryRequestAdap
 
     @Override
     public void onAccept(Delivery delivery) {
+        if (AppRuntimeConfig.isProductionMode()) {
+            RepositoryProvider.deliveries(requireContext()).claimDeliveryAtomic(delivery.getId(), res -> {
+                if (res.status == ServiceResult.Status.LOADING) return;
+                if (!res.isSuccess() || res.data == null) {
+                    Toast.makeText(requireContext(),
+                            res.errorMessage != null ? res.errorMessage : "Delivery already claimed.",
+                            Toast.LENGTH_LONG).show();
+                    loadRequests();
+                    return;
+                }
+                RiderRepository.getInstance().setActiveDelivery(res.data);
+                RiderRepository.getInstance().getAvailableRequests().remove(delivery);
+                Toast.makeText(requireContext(), "Claimed Order #" + res.data.getOrderId() + "! Navigate to pharmacy.", Toast.LENGTH_SHORT).show();
+                if (getActivity() instanceof RiderDashboardActivity) {
+                    RiderDashboardActivity activity = (RiderDashboardActivity) getActivity();
+                    activity.loadDashboardStats();
+                    activity.loadFragment(new ActiveDeliveriesFragment());
+                }
+            });
+            return;
+        }
         RiderRepository.getInstance().acceptRequest(delivery);
         Toast.makeText(requireContext(), "Order #" + delivery.getOrderId() + " accepted! Navigate to pharmacy for pickup.", Toast.LENGTH_SHORT).show();
 

@@ -56,6 +56,11 @@ public class AmbientBokehView extends View {
     }
 
     private void startDrift() {
+        if (!com.getmedbd.core.theme.ThemeManager.isDarkBotanical(getContext())) {
+            setVisibility(View.GONE);
+            return;
+        }
+        setVisibility(View.VISIBLE);
         if (driftAnimator != null) return;
         driftAnimator = ValueAnimator.ofFloat(0f, (float) (Math.PI * 2.0));
         driftAnimator.setDuration(18000L);

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_canvas_botanical">
+
+    <LinearLayout
+        android:id="@+id/verifyEmailRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnVerifyEmailBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_pill_glass"
+                android:contentDescription="@string/cd_back"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_gm_chevron_left"
+                app:tint="@color/gm_text_primary" />
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="12dp"
+                android:contentDescription="@string/brand_title"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_gm_logo" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_glass_elevated"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <FrameLayout
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_badge_accent">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_gm_shield_check"
+                    app:tint="@color/gm_accent_badge_text" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:text="Verify Your Email"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvVerifyEmailMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/gm_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvVerifyMaskedEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_glass_subtle"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:padding="12dp"
+                android:textColor="@color/gm_text_primary"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:id="@+id/tvVerifyEmailNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Your phone number will stay unverified for login until you verify it once inside Login &amp; Security."
+                android:textColor="@color/gm_text_muted"
+                android:textSize="11.5sp" />
+
+            <TextView
+                android:id="@+id/tvVerifyEmailFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/btnIHaveVerified"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_pill_primary"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:gravity="center"
+                android:text="I Have Verified Email"
+                android:textColor="@color/gm_pill_primary_text"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnResendVerification"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:gravity="center"
+                android:text="Resend Verification Email"
+                android:textColor="@color/gm_accent_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnVerifyUseDifferentAccount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:padding="8dp"
+            android:text="Sign in with a different account"
+            android:textColor="@color/gm_text_secondary"
+            android:textSize="12.5sp" />
+
+    </LinearLayout>
+</FrameLayout>

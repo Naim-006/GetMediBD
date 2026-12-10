@@ -72,7 +72,7 @@ public final class Product3DSnapshotCache {
         c.drawCircle(size * 0.5f, size * 0.87f, size * 0.28f, shadowPaint);
         c.restore();
 
-        Typeface serif = ResourcesCompat.getFont(context, R.font.cormorant_garamond_bold);
+        Typeface serif = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_bold);
         Typeface sans = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_semibold);
 
         switch (type) {

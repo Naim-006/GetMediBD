@@ -32,7 +32,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/cormorant_garamond_bold"
+                android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:maxLines="1"
                 android:textColor="@color/gm_text_primary"
                 android:textSize="17sp" />

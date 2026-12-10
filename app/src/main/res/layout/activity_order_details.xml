@@ -47,9 +47,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/cormorant_garamond_bold"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
                     android:textColor="@color/gm_text_primary"
-                    android:textSize="26sp" />
+                    android:textSize="20sp" />
 
                 <TextView
                     android:id="@+id/btnOrderInvoice"
@@ -120,7 +120,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:text="SIMULATED LIVE TRACKING &amp; ROUTE PREVIEW (DEMO)"
+                    android:text="Live Delivery Tracking"
                     android:textColor="@color/gm_soft_sage"
                     android:textSize="10sp" />
 

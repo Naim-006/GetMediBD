@@ -3,6 +3,14 @@ plugins {
     id 'kotlin-android'
 }
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def supabaseUrl = localProps.getProperty("SUPABASE_URL", "")
+def supabaseAnonKey = localProps.getProperty("SUPABASE_ANON_KEY", "")
+
 android {
     namespace 'com.getmedbd'
     compileSdk 34
@@ -15,6 +23,9 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "String", "SUPABASE_URL", "\"${supabaseUrl}\""
+        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${supabaseAnonKey}\""
+        buildConfigField "String", "AUTH_REDIRECT_URL", "\"getmedibd://auth/callback\""
     }
 
     buildTypes {

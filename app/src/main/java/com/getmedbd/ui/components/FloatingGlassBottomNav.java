@@ -102,20 +102,21 @@ public class FloatingGlassBottomNav extends FrameLayout {
     }
 
     private void renderActiveState() {
-        int activeIconTint = ContextCompat.getColor(getContext(), R.color.gm_dock_active_text);
-        int inactiveIconTint = ContextCompat.getColor(getContext(), R.color.gm_text_secondary);
+        int activeInk = ContextCompat.getColor(getContext(), R.color.gm_dock_active_text);
+        int inactiveInk = ContextCompat.getColor(getContext(), R.color.gm_text_secondary);
         Tab[] allTabs = Tab.values();
         for (int i = 0; i < tabs.length; i++) {
             boolean isActive = allTabs[i] == activeTab;
+            tabs[i].setBackground(null);
             if (isActive) {
-                tabs[i].setBackgroundResource(R.drawable.bg_pill_primary);
-                icons[i].setColorFilter(activeIconTint);
-                labels[i].setVisibility(View.VISIBLE);
-                GlassMotionHelper.popScale(tabs[i]);
+                icons[i].setBackgroundResource(R.drawable.bg_dock_active_pill);
+                icons[i].setColorFilter(activeInk);
+                labels[i].setTextColor(activeInk);
+                GlassMotionHelper.popScale(icons[i]);
             } else {
-                tabs[i].setBackground(null);
-                icons[i].setColorFilter(inactiveIconTint);
-                labels[i].setVisibility(View.GONE);
+                icons[i].setBackground(null);
+                icons[i].setColorFilter(inactiveInk);
+                labels[i].setTextColor(inactiveInk);
             }
         }
     }
