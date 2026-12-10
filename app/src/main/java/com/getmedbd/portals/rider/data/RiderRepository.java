@@ -1,7 +1,13 @@
 package com.getmedbd.portals.rider.data;
 
+import android.content.Context;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.models.Delivery;
 import com.getmedbd.db.models.Rider;
+import com.getmedbd.db.remote.supabase.SupabaseLiveSync;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +23,35 @@ public class RiderRepository {
     private Delivery activeDelivery;
     private final List<Delivery> availableRequests = new ArrayList<>();
     private final List<Delivery> completedTrips = new ArrayList<>();
+    @Nullable
+    private Context appContext;
+
+    public void attachContext(@Nullable Context context) {
+        if (context != null) {
+            this.appContext = context.getApplicationContext();
+        }
+    }
+
+    public void applyRemoteDeliveries(@NonNull List<Delivery> remoteDeliveries, @Nullable String riderId) {
+        if (remoteDeliveries.isEmpty()) return;
+        availableRequests.clear();
+        completedTrips.clear();
+        activeDelivery = null;
+        for (Delivery d : remoteDeliveries) {
+            String st = d.getStatus();
+            if ("AVAILABLE".equalsIgnoreCase(st)) {
+                availableRequests.add(d);
+            } else if (Delivery.STATUS_DELIVERED.equalsIgnoreCase(st)) {
+                completedTrips.add(d);
+            } else if (Delivery.STATUS_ASSIGNED.equalsIgnoreCase(st)
+                    || Delivery.STATUS_PICKED_UP.equalsIgnoreCase(st)
+                    || Delivery.STATUS_IN_TRANSIT.equalsIgnoreCase(st)) {
+                if (activeDelivery == null || (riderId != null && riderId.equals(d.getRiderId()))) {
+                    activeDelivery = d;
+                }
+            }
+        }
+    }
 
     public static synchronized RiderRepository getInstance() {
         if (instance == null) {
@@ -146,9 +181,14 @@ public class RiderRepository {
 
     public boolean acceptRequest(Delivery delivery) {
         availableRequests.remove(delivery);
+        if (currentRider != null && (delivery.getRiderId() == null || delivery.getRiderId().isEmpty())) {
+            delivery.setRiderId(currentRider.getId());
+        }
         delivery.setStatus(Delivery.STATUS_ASSIGNED);
         delivery.setAssignedTime("Just now");
         this.activeDelivery = delivery;
+        SupabaseLiveSync.patchDeliveryState(appContext, delivery);
+        DemoEcosystemRepository.getInstance().syncFromRiderStatus(delivery.getOrderId(), "Rider Assigned");
         return true;
     }
 
@@ -158,9 +198,13 @@ public class RiderRepository {
 
     public boolean verifyPickup(String inputOtp) {
         if (activeDelivery == null) return false;
-        if (inputOtp != null && (inputOtp.equals(activeDelivery.getPickupOtp()) || inputOtp.equals("1234"))) {
+        boolean matches = inputOtp != null && (inputOtp.equals(activeDelivery.getPickupOtp())
+                || (AppRuntimeConfig.isDemoMode() && inputOtp.equals("1234")));
+        if (matches) {
             activeDelivery.setStatus(Delivery.STATUS_PICKED_UP);
             activeDelivery.setPickedUpTime("Just now");
+            SupabaseLiveSync.patchDeliveryState(appContext, activeDelivery);
+            DemoEcosystemRepository.getInstance().syncFromRiderStatus(activeDelivery.getOrderId(), "Picked Up");
             return true;
         }
         return false;
@@ -169,13 +213,16 @@ public class RiderRepository {
     public void startTransit() {
         if (activeDelivery != null) {
             activeDelivery.setStatus(Delivery.STATUS_IN_TRANSIT);
+            SupabaseLiveSync.patchDeliveryState(appContext, activeDelivery);
+            DemoEcosystemRepository.getInstance().syncFromRiderStatus(activeDelivery.getOrderId(), "Picked Up");
         }
     }
 
     public boolean completeDelivery(String inputDeliveryOtp, String photoUri) {
         if (activeDelivery == null) return false;
-        // Verify delivery OTP (or backdoor 1234 for testing)
-        if (inputDeliveryOtp != null && (inputDeliveryOtp.equals(activeDelivery.getDeliveryOtp()) || inputDeliveryOtp.equals("1234"))) {
+        boolean matches = inputDeliveryOtp != null && (inputDeliveryOtp.equals(activeDelivery.getDeliveryOtp())
+                || (AppRuntimeConfig.isDemoMode() && inputDeliveryOtp.equals("1234")));
+        if (matches) {
             activeDelivery.setStatus(Delivery.STATUS_DELIVERED);
             activeDelivery.setDeliveredTime("Just now");
             activeDelivery.setProofPhotoUri(photoUri);
@@ -188,9 +235,13 @@ public class RiderRepository {
                 currentRider.setCodCashInHand(currentRider.getCodCashInHand() + activeDelivery.getCodAmount());
             }
 
+            SupabaseLiveSync.patchDeliveryState(appContext, activeDelivery);
+
             // Move to completed trips
+            String orderId = activeDelivery.getOrderId();
             completedTrips.add(0, activeDelivery);
             activeDelivery = null;
+            DemoEcosystemRepository.getInstance().syncFromRiderStatus(orderId, "Delivered");
             return true;
         }
         return false;

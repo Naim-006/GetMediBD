@@ -1,23 +1,33 @@
 package com.getmedbd.portals.rider.tracking;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
+import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.db.models.Delivery;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
 import com.getmedbd.portals.rider.data.RiderRepository;
 
 /**
- * Service to manage real-time rider GPS tracking and Google Maps turn-by-turn navigation
- * Responsible: Jhuma (252-15-713)
+ * Foreground service managing live Android GPS location updates and Supabase rider_locations telemetry.
  */
-public class RiderLocationService extends Service {
+public class RiderLocationService extends Service implements LocationListener {
     private static final String CHANNEL_ID = "rider_location_channel";
     private static final int NOTIFICATION_ID = 1001;
 
@@ -26,6 +36,7 @@ public class RiderLocationService extends Service {
     }
 
     private static LocationCallback locationCallback;
+    private LocationManager locationManager;
 
     public static void setLocationCallback(LocationCallback callback) {
         locationCallback = callback;
@@ -42,15 +53,55 @@ public class RiderLocationService extends Service {
                 .build();
 
         startForeground(NOTIFICATION_ID, notification);
+        startLocationUpdates();
+        return START_STICKY;
+    }
 
-        // Broadcast current rider GPS coordinates
-        if (locationCallback != null && RiderRepository.getInstance().getCurrentRider() != null) {
-            double lat = RiderRepository.getInstance().getCurrentRider().getCurrentLatitude();
-            double lng = RiderRepository.getInstance().getCurrentRider().getCurrentLongitude();
+    private void startLocationUpdates() {
+        boolean fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!fine && !coarse) return;
+
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (locationManager == null) return;
+        try {
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 8000L, 15f, this);
+            } else if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 10000L, 25f, this);
+            }
+        } catch (SecurityException ignored) {}
+    }
+
+    @Override
+    public void onLocationChanged(@NonNull Location location) {
+        double lat = location.getLatitude();
+        double lng = location.getLongitude();
+        if (RiderRepository.getInstance().getCurrentRider() != null) {
+            RiderRepository.getInstance().getCurrentRider().setCurrentLatitude(lat);
+            RiderRepository.getInstance().getCurrentRider().setCurrentLongitude(lng);
+        }
+        if (locationCallback != null) {
             locationCallback.onLocationChanged(lat, lng);
         }
+        Delivery active = RiderRepository.getInstance().getActiveDelivery();
+        if (AppRuntimeConfig.isProductionMode() && active != null && RiderRepository.getInstance().getCurrentRider() != null) {
+            RepositoryProvider.deliveries(this).pushRiderLocation(
+                    RiderRepository.getInstance().getCurrentRider().getId(),
+                    active.getId(), lat, lng, res -> {});
+        }
+    }
 
-        return START_STICKY;
+    @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+    @Override public void onProviderEnabled(@NonNull String provider) {}
+    @Override public void onProviderDisabled(@NonNull String provider) {}
+
+    @Override
+    public void onDestroy() {
+        if (locationManager != null) {
+            try { locationManager.removeUpdates(this); } catch (SecurityException ignored) {}
+        }
+        super.onDestroy();
     }
 
     @Override

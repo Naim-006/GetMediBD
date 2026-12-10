@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet_glass"
+    android:orientation="vertical"
+    android:padding="22dp">
+
+    <View
+        android:layout_width="42dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_pill_glass" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:text="Filter &amp; Sort Catalog"
+        android:textColor="@color/gm_text_primary"
+        android:textSize="26sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/plus_jakarta_sans_semibold"
+        android:text="SORT BY"
+        android:textColor="@color/gm_text_muted"
+        android:textSize="10sp" />
+
+    <RadioGroup
+        android:id="@+id/rgExploreSort"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp">
+
+        <RadioButton
+            android:id="@+id/rbSortPopular"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Featured &amp; Popular"
+            android:textColor="@color/gm_text_primary" />
+
+        <RadioButton
+            android:id="@+id/rbSortPriceLow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Price: Low to High (৳)"
+            android:textColor="@color/gm_text_primary" />
+
+        <RadioButton
+            android:id="@+id/rbSortPriceHigh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Price: High to Low (৳)"
+            android:textColor="@color/gm_text_primary" />
+    </RadioGroup>
+
+    <CheckBox
+        android:id="@+id/cbFilterInStockOnly"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="In-Stock Medicines Only"
+        android:textColor="@color/gm_text_primary" />
+
+    <CheckBox
+        android:id="@+id/cbFilterOtcOnly"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="OTC (No Prescription Required) Only"
+        android:textColor="@color/gm_text_primary" />
+
+    <CheckBox
+        android:id="@+id/cbFilterColdChainOnly"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cold-Chain Monitored (2°C–8°C) Only"
+        android:textColor="@color/gm_text_primary" />
+
+    <TextView
+        android:id="@+id/btnApplyFilterSort"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_pill_primary"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:gravity="center"
+        android:text="Apply Filters"
+        android:textColor="@color/gm_pill_primary_text"
+        android:textSize="14sp" />
+</LinearLayout>

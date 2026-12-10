@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_glass_card"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <ProgressBar
+        android:id="@+id/pbEmptyLoading"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:indeterminateTint="@color/gm_accent_primary"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/emptyIconFrame"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:background="@drawable/bg_badge_accent">
+
+        <ImageView
+            android:id="@+id/ivEmptyIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_gm_bag"
+            app:tint="@color/gm_accent_badge_text" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvEmptyTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:gravity="center"
+        android:text="@string/empty_default_title"
+        android:textColor="@color/gm_text_primary"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/tvEmptySubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:text="@string/empty_default_subtitle"
+        android:textColor="@color/gm_text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/btnEmptyCta"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_pill_primary"
+        android:fontFamily="@font/plus_jakarta_sans_semibold"
+        android:gravity="center"
+        android:paddingHorizontal="24dp"
+        android:text="@string/nav_explore"
+        android:textColor="@color/gm_pill_primary_text"
+        android:textSize="13sp" />
+</LinearLayout>

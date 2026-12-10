@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.GetMedBD" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gm_accent_primary</item>
+        <item name="colorPrimaryDark">@color/gm_canvas_start</item>
+        <item name="colorAccent">@color/gm_soft_sage</item>
+        <item name="android:windowBackground">@color/gm_canvas_start</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+    </style>
+
+    <style name="Theme.GetMedBD" parent="Base.Theme.GetMedBD" />
+</resources>

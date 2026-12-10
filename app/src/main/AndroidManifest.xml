@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -22,47 +24,149 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GetMedBD"
         tools:targetApi="31">
-        
+
+        <!-- Shared Auth & Launch Flow -->
         <activity
-            android:name=".adb.auth.LoginActivity"
+            android:name=".portals.customer.onboarding.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        
+
+        <activity
+            android:name=".adb.auth.LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.RegisterActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.ForgotPasswordActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.VerifyEmailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.AccountStatusActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.MfaChallengeActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.SecuritySettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".adb.auth.AuthCallbackActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="auth"
+                    android:pathPrefix="/callback"
+                    android:scheme="getmedibd" />
+            </intent-filter>
+        </activity>
+
+        <!-- Customer Portal -->
+        <activity
+            android:name=".portals.customer.onboarding.WelcomeActivity"
+            android:exported="false" />
+
         <activity
             android:name=".portals.customer.home.MainActivity"
             android:exported="false" />
-            
+
+        <activity
+            android:name=".portals.customer.home.NotificationsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.medicines.MedicineDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.pharmacies.VendorStorefrontActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.prescription.PrescriptionDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.orders.OrderDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.checkout.CheckoutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.addresses.AddressActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.customer.profile.CustomerInfoActivity"
+            android:exported="false" />
+
+        <!-- Pharmacy Portal (Naim) -->
         <activity
             android:name=".portals.pharmacy.dashboard.PharmacyDashboardActivity"
             android:exported="false" />
-            
+
+        <activity
+            android:name=".portals.pharmacy.onboarding.PharmacyOnboardingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.pharmacy.orders.PharmacyOrderDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".portals.pharmacy.profile.PharmacyProfileActivity"
+            android:exported="false" />
+
+        <!-- Admin Portal (Rezuan) -->
         <activity
             android:name=".portals.admin.dashboard.AdminDashboardActivity"
             android:exported="false" />
-            
+
+        <!-- SuperAdmin Portal (Asha) -->
         <activity
             android:name=".portals.superintendent.dashboard.SuperAdminDashboardActivity"
             android:exported="false" />
-            
+
+        <!-- Rider Portal (Jhuma - Preserved) -->
         <activity
             android:name=".portals.rider.dashboard.RiderDashboardActivity"
             android:exported="false" />
-            
+
+        <activity
+            android:name=".portals.rider.onboarding.RiderOnboardingActivity"
+            android:exported="false" />
+
         <activity
             android:name=".portals.rider.profile.RiderProfileActivity"
             android:exported="false" />
-            
+
         <activity
             android:name=".portals.rider.verification.ProofOfDeliveryActivity"
             android:exported="false" />
-            
+
         <service
             android:name=".portals.rider.tracking.RiderLocationService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 
 </manifest>
