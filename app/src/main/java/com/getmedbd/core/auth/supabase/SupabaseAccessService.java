@@ -140,8 +140,16 @@ public final class SupabaseAccessService {
         if (lower.contains("mfa") && lower.contains("factor")) {
             return new ParsedSupabaseError(status, "mfa_required", "Additional MFA verification is required.");
         }
-        return new ParsedSupabaseError(status, code.isEmpty() ? "auth_error" : code,
-                msg.isEmpty() ? ("Authentication failed (" + status + ").") : msg);
+        if (msg.isEmpty() && raw != null) {
+            String plain = raw.trim();
+            if (!plain.isEmpty()) msg = plain.length() > 200 ? plain.substring(0, 200) : plain;
+        }
+        if (msg.isEmpty()) {
+            msg = status == 400 ? "The server rejected this request (400)."
+                    : (status == 403 ? "You do not have permission for this action."
+                    : "Request failed (" + status + ").");
+        }
+        return new ParsedSupabaseError(status, code.isEmpty() ? "server_error" : code, msg);
     }
 
     public static class ParsedSupabaseError {

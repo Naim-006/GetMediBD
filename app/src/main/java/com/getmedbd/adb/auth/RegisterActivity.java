@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
+import com.getmedbd.R;
 import com.getmedbd.core.common.BaseActivity;
 import com.getmedbd.core.validation.Validator;
 import com.getmedbd.databinding.ActivityRegisterBinding;
@@ -51,7 +52,10 @@ public class RegisterActivity extends BaseActivity {
                     ? HideReturnsTransformationMethod.getInstance()
                     : PasswordTransformationMethod.getInstance());
             binding.etRegPassword.setSelection(binding.etRegPassword.getText().length());
-            binding.btnToggleRegPassword.setText(passwordVisible ? "Hide" : "Show");
+            binding.btnToggleRegPassword.setImageResource(passwordVisible
+                    ? R.drawable.ic_gm_eye_off
+                    : R.drawable.ic_gm_eye);
+            binding.btnToggleRegPassword.setContentDescription(passwordVisible ? "Hide password" : "Show password");
         });
 
         binding.btnRegContinue.setOnClickListener(v -> attemptRegister());
@@ -89,7 +93,7 @@ public class RegisterActivity extends BaseActivity {
 
         binding.tvRegError.setVisibility(View.GONE);
         binding.btnRegContinue.setEnabled(false);
-        binding.btnRegContinue.setText("Creating account...");
+        binding.btnRegContinue.setText("Creating account…");
 
         com.getmedbd.core.auth.AuthSessionManager.getInstance(this).registerAccount(
                 name, e164Phone, normalizedEmail, pass, signupPortal,
@@ -97,7 +101,7 @@ public class RegisterActivity extends BaseActivity {
                     @Override
                     public void onResolved(com.getmedbd.core.auth.AuthResolution resolution) {
                         binding.btnRegContinue.setEnabled(true);
-                        binding.btnRegContinue.setText("Create Account");
+                        binding.btnRegContinue.setText("Create account");
                         if (resolution.outcome == com.getmedbd.core.auth.AuthResolution.Outcome.EMAIL_UNVERIFIED) {
                             Intent verify = new Intent(RegisterActivity.this, VerifyEmailActivity.class);
                             verify.putExtra(VerifyEmailActivity.EXTRA_EMAIL, normalizedEmail);
@@ -115,7 +119,7 @@ public class RegisterActivity extends BaseActivity {
                     @Override
                     public void onError(String message) {
                         binding.btnRegContinue.setEnabled(true);
-                        binding.btnRegContinue.setText("Create Account");
+                        binding.btnRegContinue.setText("Create account");
                         showError(message);
                     }
                 });

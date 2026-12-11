@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
-import com.getmedbd.BuildConfig;
+import com.getmedbd.R;
 import com.getmedbd.core.auth.AuthSessionManager;
 import com.getmedbd.core.common.BaseActivity;
 import com.getmedbd.core.navigation.NavigationCoordinator;
@@ -25,6 +25,7 @@ public class LoginActivity extends BaseActivity {
 
     private ActivityLoginBinding binding;
     private boolean passwordVisible = false;
+    private boolean authInFlight = false;
     private PortalRole expectedRole = PortalRole.CUSTOMER;
 
     @Override
@@ -50,7 +51,10 @@ public class LoginActivity extends BaseActivity {
                     ? HideReturnsTransformationMethod.getInstance()
                     : PasswordTransformationMethod.getInstance());
             binding.passwordEditText.setSelection(binding.passwordEditText.getText().length());
-            binding.btnToggleLoginPassword.setText(passwordVisible ? "Hide" : "Show");
+            binding.btnToggleLoginPassword.setImageResource(passwordVisible
+                    ? R.drawable.ic_gm_eye_off
+                    : R.drawable.ic_gm_eye);
+            binding.btnToggleLoginPassword.setContentDescription(passwordVisible ? "Hide password" : "Show password");
         });
 
         binding.loginButton.setOnClickListener(v -> attemptLogin());
@@ -75,49 +79,36 @@ public class LoginActivity extends BaseActivity {
         boolean publicSignupAllowed = expectedRole == PortalRole.CUSTOMER
                 || expectedRole == PortalRole.PHARMACY
                 || expectedRole == PortalRole.RIDER;
-        binding.tvLoginRoleBadge.setText((expectedRole.getDisplayName() + " Portal").toUpperCase());
+        binding.tvLoginRoleBadge.setText(expectedRole.getDisplayName() + " login");
         binding.layoutCustomerAuthExtras.setVisibility(publicSignupAllowed ? View.VISIBLE : View.GONE);
         binding.btnGuestBrowse.setVisibility(isCustomer ? View.VISIBLE : View.GONE);
         binding.btnGoToRegister.setText(isCustomer
-                ? "Create Customer Account"
+                ? "Create account"
                 : ("Apply as " + expectedRole.getDisplayName()));
         binding.btnForgotPassword.setVisibility(View.VISIBLE);
 
+        binding.tvLoginAccountHint.setVisibility(View.GONE);
         switch (expectedRole) {
             case PHARMACY:
-                binding.tvLoginTitle.setText("Pharmacy Partner Sign In");
-                binding.tvLoginSubtitle.setText("Sign in with your verified Dhaka pharmacy partner credentials");
-                if (BuildConfig.DEBUG) {
-                    binding.tvLoginAccountHint.setVisibility(View.VISIBLE);
-                    binding.tvLoginAccountHint.setText("Debug partner sample: lazz@getmedibd.com or tamanna@getmedibd.com (6+ chars)");
-                }
+                binding.tvLoginTitle.setText("Pharmacy sign in");
+                binding.tvLoginSubtitle.setText("Use your verified pharmacy partner account");
                 break;
             case RIDER:
-                binding.tvLoginTitle.setText("Rider Partner Sign In");
-                binding.tvLoginSubtitle.setText("Sign in to manage active medicine pickups & deliveries");
-                if (BuildConfig.DEBUG) {
-                    binding.tvLoginAccountHint.setVisibility(View.VISIBLE);
-                    binding.tvLoginAccountHint.setText("Debug rider sample: jhuma@getmedbd.com (6+ chars)");
-                }
+                binding.tvLoginTitle.setText("Rider sign in");
+                binding.tvLoginSubtitle.setText("Sign in to see your pickups and deliveries");
                 break;
             case ADMIN:
-                binding.tvLoginTitle.setText("Operations Admin Sign In");
-                binding.tvLoginSubtitle.setText("Restricted administrative credentials required");
-                binding.tvLoginAccountHint.setVisibility(View.GONE);
+                binding.tvLoginTitle.setText("Admin sign in");
+                binding.tvLoginSubtitle.setText("Staff account required");
                 break;
             case SUPER_ADMIN:
-                binding.tvLoginTitle.setText("Super Admin Sign In");
-                binding.tvLoginSubtitle.setText("Platform governance verification required");
-                binding.tvLoginAccountHint.setVisibility(View.GONE);
+                binding.tvLoginTitle.setText("Super admin sign in");
+                binding.tvLoginSubtitle.setText("Platform owner account required");
                 break;
             case CUSTOMER:
             default:
-                binding.tvLoginTitle.setText("Customer Sign In");
-                binding.tvLoginSubtitle.setText("Sign in to order verified medicines & upload prescriptions");
-                if (BuildConfig.DEBUG) {
-                    binding.tvLoginAccountHint.setVisibility(View.VISIBLE);
-                    binding.tvLoginAccountHint.setText("Debug sample: +880 1712-449820 or naim@getmedibd.com (6+ chars)");
-                }
+                binding.tvLoginTitle.setText("Welcome back");
+                binding.tvLoginSubtitle.setText("Sign in to order medicines and upload prescriptions");
                 break;
         }
     }
@@ -143,35 +134,87 @@ public class LoginActivity extends BaseActivity {
             binding.tvLoginPasswordError.setVisibility(View.GONE);
         }
 
-        if (!ok) return;
+        if (!ok || authInFlight) return;
 
+        authInFlight = true;
         binding.loginButton.setEnabled(false);
-        binding.loginButton.setText("Verifying...");
+        binding.loginButton.setText("Signing in…");
 
-        AuthSessionManager.getInstance(this).authenticateDetailed(contact, pass, expectedRole, new AuthSessionManager.DetailedAuthCallback() {
-            @Override
-            public void onResolved(com.getmedbd.core.auth.AuthResolution resolution) {
-                binding.loginButton.setEnabled(true);
-                binding.loginButton.setText("Sign In");
-                if (resolution.outcome == com.getmedbd.core.auth.AuthResolution.Outcome.EMAIL_UNVERIFIED) {
-                    android.content.Intent verify = new android.content.Intent(LoginActivity.this, VerifyEmailActivity.class);
-                    verify.putExtra(VerifyEmailActivity.EXTRA_EMAIL, resolution.emailForVerification);
-                    verify.putExtra(VerifyEmailActivity.EXTRA_PASSWORD, pass);
-                    verify.putExtra(VerifyEmailActivity.EXTRA_PORTAL_ROLE, expectedRole.name());
-                    startActivity(verify);
-                } else {
-                    NavigationCoordinator.routeForResolution(LoginActivity.this, resolution);
+        try {
+            AuthSessionManager.getInstance(this).authenticateDetailed(contact, pass, expectedRole, new AuthSessionManager.DetailedAuthCallback() {
+                @Override
+                public void onResolved(com.getmedbd.core.auth.AuthResolution resolution) {
+                    authInFlight = false;
+                    if (isFinishing() || isDestroyed() || binding == null) return;
+                    binding.loginButton.setEnabled(true);
+                    binding.loginButton.setText("Sign in");
+                    if (resolution == null || resolution.outcome == null) {
+                        showInlineError("Something went wrong. Please try again.");
+                        return;
+                    }
+
+                    switch (resolution.outcome) {
+                        case EMAIL_UNVERIFIED: {
+                            android.content.Intent verify = new android.content.Intent(LoginActivity.this, VerifyEmailActivity.class);
+                            verify.putExtra(VerifyEmailActivity.EXTRA_EMAIL, resolution.emailForVerification);
+                            verify.putExtra(VerifyEmailActivity.EXTRA_PASSWORD, pass);
+                            verify.putExtra(VerifyEmailActivity.EXTRA_PORTAL_ROLE, expectedRole.name());
+                            startActivity(verify);
+                            break;
+                        }
+                        case ROLE_DENIED: {
+                            // Wrong-portal credentials or no access for this portal: keep user on sign-in screen.
+                            String msg = resolution.message != null && !resolution.message.trim().isEmpty()
+                                    ? resolution.message
+                                    : com.getmedbd.core.errors.ErrorMapper.forPortalCredentialMismatch(expectedRole);
+                            showInlineError(msg);
+                            break;
+                        }
+                        case AUTHORIZED:
+                            if (resolution.session == null) {
+                                showInlineError("Sign-in succeeded but the session could not be loaded. Please try again.");
+                                return;
+                            }
+                            NavigationCoordinator.routeForResolution(LoginActivity.this, resolution);
+                            break;
+                        case MFA_REQUIRED:
+                        case PENDING_APPROVAL:
+                        case ACTION_REQUIRED:
+                        case SUSPENDED_OR_RESTRICTED:
+                        case MULTI_ROLE_SELECT:
+                            NavigationCoordinator.routeForResolution(LoginActivity.this, resolution);
+                            break;
+                        default:
+                            showInlineError("Unable to complete sign-in. Please try again.");
+                            break;
+                    }
                 }
-            }
 
-            @Override
-            public void onError(String message) {
+                @Override
+                public void onError(String message) {
+                    authInFlight = false;
+                    if (isFinishing() || isDestroyed() || binding == null) return;
+                    binding.loginButton.setEnabled(true);
+                    binding.loginButton.setText("Sign in");
+                    showInlineError((message == null || message.trim().isEmpty())
+                            ? "Sign in failed. Please try again."
+                            : message);
+                }
+            });
+        } catch (Exception e) {
+            authInFlight = false;
+            if (!isFinishing() && !isDestroyed() && binding != null) {
                 binding.loginButton.setEnabled(true);
-                binding.loginButton.setText("Sign In");
-                binding.tvLoginPasswordError.setVisibility(View.VISIBLE);
-                binding.tvLoginPasswordError.setText(message);
+                binding.loginButton.setText("Sign in");
+                showInlineError(com.getmedbd.core.errors.ErrorMapper.forUnexpectedFailure(e));
             }
-        });
+        }
+    }
+
+    private void showInlineError(String message) {
+        binding.tvLoginPasswordError.setVisibility(View.VISIBLE);
+        binding.tvLoginPasswordError.setText(message);
+        binding.tvLoginPasswordError.requestFocus();
     }
 
     private PortalRole parseRole(String raw) {

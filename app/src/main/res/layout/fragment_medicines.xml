@@ -4,6 +4,7 @@
     android:id="@+id/exploreRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/gm_canvas_start"
     android:orientation="vertical"
     android:paddingHorizontal="18dp"
     android:paddingTop="10dp">
@@ -18,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="Explore Medicines"
             android:textColor="@color/gm_text_primary"
             android:textSize="22sp" />
@@ -36,25 +37,24 @@
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:src="@drawable/ic_gm_filter"
-                app:tint="@color/gm_soft_sage" />
+                app:tint="@color/gm_accent_primary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
-                android:text="Filter &amp; Sort"
+                android:fontFamily="@font/manrope_semibold"
+                android:text="Filter and Sort"
                 android:textColor="@color/gm_text_primary"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Search Input -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_pill_glass"
+        android:background="@drawable/bg_glass_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp">
@@ -83,15 +83,14 @@
             android:id="@+id/btnExploreClearSearch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:fontFamily="@font/manrope_semibold"
             android:padding="4dp"
             android:text="Clear"
-            android:textColor="@color/gm_soft_sage"
+            android:textColor="@color/gm_accent_primary"
             android:textSize="11sp"
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Recent Searches / Suggestions -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -106,7 +105,6 @@
             android:orientation="horizontal" />
     </HorizontalScrollView>
 
-    <!-- Category Pills -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -126,7 +124,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:fontFamily="@font/plus_jakarta_sans_semibold"
+        android:fontFamily="@font/manrope_semibold"
         android:textColor="@color/gm_text_secondary"
         android:textSize="11sp" />
 

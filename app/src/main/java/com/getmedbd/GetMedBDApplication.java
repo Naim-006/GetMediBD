@@ -1,6 +1,8 @@
 package com.getmedbd;
 
 import android.app.Application;
+import com.getmedbd.core.notifications.NotificationChannels;
+import com.getmedbd.core.notifications.PushTokens;
 import com.getmedbd.core.theme.ThemeManager;
 
 /**
@@ -12,5 +14,7 @@ public class GetMedBDApplication extends Application {
     public void onCreate() {
         super.onCreate();
         ThemeManager.applySavedTheme(this);
+        NotificationChannels.createAll(this);
+        PushTokens.sync(this);
     }
 }

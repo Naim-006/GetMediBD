@@ -83,6 +83,7 @@ public final class AuthSessionManager {
     private final EncryptedSessionStore secureStore;
     private final Gson gson = new Gson();
     private CurrentSession activeSession;
+    private CurrentSession pendingOnboardingSession;
     private AccountResolver customResolver;
     private SupabaseAuthHelper supabaseHelper;
 
@@ -122,6 +123,16 @@ public final class AuthSessionManager {
             return null;
         }
         return activeSession;
+    }
+
+    @Nullable
+    public CurrentSession getOnboardingOrActiveSession() {
+        CurrentSession active = getSession();
+        if (active != null) return active;
+        if (pendingOnboardingSession != null && !pendingOnboardingSession.isExpired(System.currentTimeMillis())) {
+            return pendingOnboardingSession;
+        }
+        return null;
     }
 
     @Nullable
@@ -203,6 +214,11 @@ public final class AuthSessionManager {
             return;
         }
 
+        if (customResolver == null && !SupabaseAccessService.isConfigured()) {
+            callback.onError("Supabase configuration missing. Configure SUPABASE_URL and SUPABASE_ANON_KEY in local.properties.");
+            return;
+        }
+
         if (customResolver == null && SupabaseAccessService.isConfigured()) {
             remote().signInAndResolve(idTrim, passTrim, expectedPortalRole, new SupabaseAuthHelper.DetailedCallback() {
                 @Override
@@ -211,6 +227,10 @@ public final class AuthSessionManager {
                         boolean upgradingGuest = activeSession != null && activeSession.isGuest()
                                 && resolution.session.getRole() == PortalRole.CUSTOMER;
                         activateSession(resolution.session, upgradingGuest);
+                    } else if ((resolution.outcome == AuthResolution.Outcome.PENDING_APPROVAL
+                            || resolution.outcome == AuthResolution.Outcome.ACTION_REQUIRED)
+                            && resolution.session != null) {
+                        activateOnboardingSession(resolution.session);
                     }
                     callback.onResolved(resolution);
                 }
@@ -223,8 +243,7 @@ public final class AuthSessionManager {
             return;
         }
 
-        AccountResolver resolver = customResolver != null ? customResolver : new LocalDirectoryResolver();
-        ResolvedAccount resolved = resolver.resolve(idTrim, passTrim);
+        ResolvedAccount resolved = customResolver.resolve(idTrim, passTrim);
         if (resolved == null) {
             callback.onError("Invalid credentials. Please verify your email/phone and password.");
             return;
@@ -241,7 +260,7 @@ public final class AuthSessionManager {
 
         if (expectedPortalRole != null && resolved.role != expectedPortalRole) {
             callback.onResolved(new AuthResolution(AuthResolution.Outcome.ROLE_DENIED, null, expectedPortalRole,
-                    AccountStatus.RESTRICTED, ErrorMapper.forRoleMismatch(resolved.role, expectedPortalRole),
+                    AccountStatus.RESTRICTED, ErrorMapper.forPortalCredentialMismatch(expectedPortalRole),
                     resolved.email, null, null));
             return;
         }
@@ -284,43 +303,30 @@ public final class AuthSessionManager {
             return;
         }
 
-        if (customResolver == null && SupabaseAccessService.isConfigured()) {
-            remote().signUpPublic(name, e164Phone, email, password, signupPortal, new SupabaseAuthHelper.DetailedCallback() {
-                @Override
-                public void onResolved(@NonNull AuthResolution resolution) {
-                    if (resolution.outcome == AuthResolution.Outcome.AUTHORIZED && resolution.session != null) {
-                        boolean preserveGuest = activeSession != null && activeSession.isGuest();
-                        activateSession(resolution.session, preserveGuest);
-                    }
-                    callback.onResolved(resolution);
-                }
-
-                @Override
-                public void onError(@NonNull String message) {
-                    callback.onError(message);
-                }
-            });
+        if (customResolver == null && !SupabaseAccessService.isConfigured()) {
+            callback.onError("Supabase configuration missing. Configure SUPABASE_URL and SUPABASE_ANON_KEY in local.properties.");
             return;
         }
 
-        boolean preserveGuestCart = activeSession != null && activeSession.isGuest();
-        DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
-        User customer = repo.getCurrentCustomer();
-        customer.setName(name);
-        customer.setPhone(e164Phone);
-        customer.setEmail(email);
-        customer.setRole("Customer");
+        remote().signUpPublic(name, e164Phone, email, password, signupPortal, new SupabaseAuthHelper.DetailedCallback() {
+            @Override
+            public void onResolved(@NonNull AuthResolution resolution) {
+                if (resolution.outcome == AuthResolution.Outcome.AUTHORIZED && resolution.session != null) {
+                    boolean preserveGuest = activeSession != null && activeSession.isGuest();
+                    activateSession(resolution.session, preserveGuest);
+                } else if ((resolution.outcome == AuthResolution.Outcome.PENDING_APPROVAL
+                        || resolution.outcome == AuthResolution.Outcome.ACTION_REQUIRED)
+                        && resolution.session != null) {
+                    activateOnboardingSession(resolution.session);
+                }
+                callback.onResolved(resolution);
+            }
 
-        CurrentSession newSession = new CurrentSession(
-                customer.getId() != null ? customer.getId() : "u_cust_new",
-                name, email, e164Phone,
-                PortalRole.CUSTOMER, AccountStatus.ACTIVE, customer.getId(),
-                PermissionManager.defaultPermissionsForRole(PortalRole.CUSTOMER),
-                "tok_" + UUID.randomUUID().toString(),
-                System.currentTimeMillis() + SESSION_TTL_MS
-        );
-        activateSession(newSession, preserveGuestCart);
-        callback.onResolved(AuthResolution.authorized(newSession));
+            @Override
+            public void onError(@NonNull String message) {
+                callback.onError(message);
+            }
+        });
     }
 
     public void registerCustomer(
@@ -375,16 +381,22 @@ public final class AuthSessionManager {
     }
 
     public void refreshActiveSession(@Nullable PortalRole preferredRole, @NonNull DetailedAuthCallback callback) {
-        if (activeSession == null || activeSession.getRefreshToken() == null || !SupabaseAccessService.isConfigured()) {
+        CurrentSession target = activeSession != null ? activeSession : pendingOnboardingSession;
+        if (target == null || target.getRefreshToken() == null || !SupabaseAccessService.isConfigured()) {
             callback.onError(ErrorMapper.forExpiredSession());
             return;
         }
-        remote().refreshAndResolve(activeSession.getRefreshToken(), preferredRole != null ? preferredRole : activeSession.getRole(),
+        PortalRole roleHint = preferredRole != null ? preferredRole : target.getRole();
+        remote().refreshAndResolve(target.getRefreshToken(), roleHint,
                 new SupabaseAuthHelper.DetailedCallback() {
                     @Override
                     public void onResolved(@NonNull AuthResolution resolution) {
                         if (resolution.outcome == AuthResolution.Outcome.AUTHORIZED && resolution.session != null) {
                             activateSession(resolution.session, false);
+                        } else if ((resolution.outcome == AuthResolution.Outcome.PENDING_APPROVAL
+                                || resolution.outcome == AuthResolution.Outcome.ACTION_REQUIRED)
+                                && resolution.session != null) {
+                            activateOnboardingSession(resolution.session);
                         }
                         callback.onResolved(resolution);
                     }
@@ -529,7 +541,17 @@ public final class AuthSessionManager {
      */
     @Nullable
     public synchronized String getValidAccessTokenSync() {
+        return getValidAccessTokenSync(false);
+    }
+
+    @Nullable
+    public synchronized String getValidAccessTokenSync(boolean allowPendingOnboarding) {
         CurrentSession s = activeSession;
+        boolean usingPending = false;
+        if (s == null && allowPendingOnboarding && pendingOnboardingSession != null) {
+            s = pendingOnboardingSession;
+            usingPending = true;
+        }
         if (s == null || s.isGuest()) return null;
         long now = System.currentTimeMillis();
         if (!s.isExpired(now + 60_000L) && s.getAccessToken() != null) {
@@ -541,11 +563,16 @@ public final class AuthSessionManager {
         }
         CurrentSession refreshed = remote().refreshTokenSync(rt, s.getRole());
         if (refreshed != null) {
-            activateSession(refreshed, false);
+            if (refreshed.getStatus().canAccessPortal()) {
+                activateSession(refreshed, false);
+            } else {
+                activateOnboardingSession(refreshed);
+            }
             return refreshed.getAccessToken();
         }
         if (s.isExpired(now)) {
-            clearSavedTokenOnly();
+            if (usingPending) pendingOnboardingSession = null;
+            else clearSavedTokenOnly();
             return null;
         }
         return s.getAccessToken();
@@ -591,11 +618,19 @@ public final class AuthSessionManager {
 
     private void clearSavedTokenOnly() {
         this.activeSession = null;
+        this.pendingOnboardingSession = null;
         secureStore.clear();
+    }
+
+    private void activateOnboardingSession(@NonNull CurrentSession session) {
+        this.activeSession = null;
+        this.pendingOnboardingSession = session;
+        secureStore.save(gson.toJson(session));
     }
 
     private void activateSession(@NonNull CurrentSession session, boolean preserveGuestCart) {
         this.activeSession = session;
+        this.pendingOnboardingSession = null;
         DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
         if (!preserveGuestCart && session.getRole() != PortalRole.CUSTOMER) {
             repo.clearPrivateSessionState(false);
@@ -603,6 +638,12 @@ public final class AuthSessionManager {
         repo.setGuestMode(false);
         if (session.getRole() == PortalRole.PHARMACY && session.getScopedEntityId() != null) {
             repo.setActivePharmacyPortalId(session.getScopedEntityId());
+        } else if (session.getRole() == PortalRole.RIDER) {
+            com.getmedbd.portals.rider.data.RiderRepository.getInstance().bindAuthenticatedRider(
+                    session.getScopedEntityId() != null ? session.getScopedEntityId() : session.getUserId(),
+                    session.getFullName(),
+                    session.getPhone()
+            );
         } else if (session.getRole() == PortalRole.CUSTOMER) {
             User u = repo.getCurrentCustomer();
             u.setId(session.getUserId());
@@ -618,104 +659,36 @@ public final class AuthSessionManager {
         String raw = secureStore.load();
         if (raw == null || raw.isEmpty()) {
             activeSession = null;
+            pendingOnboardingSession = null;
             return;
         }
         try {
             CurrentSession restored = gson.fromJson(raw, CurrentSession.class);
-            if (restored != null && restored.isValidNow(System.currentTimeMillis())) {
-                activeSession = restored;
-                if (restored.getRole() == PortalRole.PHARMACY && restored.getScopedEntityId() != null) {
-                    DemoEcosystemRepository.getInstance().setActivePharmacyPortalId(restored.getScopedEntityId());
+            if (restored != null && !restored.isExpired(System.currentTimeMillis())) {
+                if (restored.isValidNow(System.currentTimeMillis())) {
+                    activeSession = restored;
+                    if (restored.getRole() == PortalRole.PHARMACY && restored.getScopedEntityId() != null) {
+                        DemoEcosystemRepository.getInstance().setActivePharmacyPortalId(restored.getScopedEntityId());
+                    } else if (restored.getRole() == PortalRole.RIDER) {
+                        com.getmedbd.portals.rider.data.RiderRepository.getInstance().bindAuthenticatedRider(
+                                restored.getScopedEntityId() != null ? restored.getScopedEntityId() : restored.getUserId(),
+                                restored.getFullName(),
+                                restored.getPhone()
+                        );
+                    }
+                } else if (restored.getStatus() == AccountStatus.PENDING_KYC
+                        || restored.getStatus() == AccountStatus.ACTION_REQUIRED
+                        || restored.getStatus() == AccountStatus.REJECTED) {
+                    activeSession = null;
+                    pendingOnboardingSession = restored;
+                } else {
+                    clearSavedTokenOnly();
                 }
             } else {
                 clearSavedTokenOnly();
             }
         } catch (Exception e) {
             clearSavedTokenOnly();
-        }
-    }
-
-    /**
-     * Local account resolution synced with DemoEcosystemRepository status/suspensions
-     * until remote Supabase Auth/PostgREST endpoints are configured.
-     */
-    private static class LocalDirectoryResolver implements AccountResolver {
-        private final Map<String, ResolvedAccount> directory = new HashMap<>();
-
-        LocalDirectoryResolver() {
-            DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
-
-            // Customer accounts (reflects live Admin suspension status)
-            User cust = repo.getCurrentCustomer();
-            AccountStatus custStatus = "Restricted".equalsIgnoreCase(cust.getRole())
-                    ? AccountStatus.RESTRICTED : AccountStatus.ACTIVE;
-            ResolvedAccount c1 = new ResolvedAccount(
-                    "u_naim", cust.getName(), "naim@getmedibd.com", cust.getPhone(),
-                    PortalRole.CUSTOMER, custStatus, "u_naim",
-                    PermissionManager.defaultPermissionsForRole(PortalRole.CUSTOMER));
-            directory.put("naim@getmedibd.com", c1);
-            directory.put("+880 1712-449820", c1);
-            directory.put("01712449820", c1);
-
-            ResolvedAccount cSuspended = new ResolvedAccount(
-                    "u_susp", "Suspended Customer", "suspended@getmedibd.com", "+880 1700-000000",
-                    PortalRole.CUSTOMER, AccountStatus.SUSPENDED, "u_susp",
-                    PermissionManager.defaultPermissionsForRole(PortalRole.CUSTOMER));
-            directory.put("suspended@getmedibd.com", cSuspended);
-
-            // Pharmacy partners (scoped strictly to each partner's pharmacyId & live KYC/suspend state)
-            Pharmacy p1 = repo.getPharmacyById("p1");
-            AccountStatus p1Status = (p1 != null && !p1.isOpen()) ? AccountStatus.SUSPENDED : AccountStatus.ACTIVE;
-            ResolvedAccount ph1 = new ResolvedAccount(
-                    "ph_p1", "Lazz Pharma Mirpur", "lazz@getmedibd.com", "+880 1811-112233",
-                    PortalRole.PHARMACY, p1Status, "p1",
-                    PermissionManager.defaultPermissionsForRole(PortalRole.PHARMACY));
-            directory.put("lazz@getmedibd.com", ph1);
-
-            Pharmacy p2 = repo.getPharmacyById("p2");
-            AccountStatus p2Status = (p2 != null && !p2.isOpen()) ? AccountStatus.SUSPENDED : AccountStatus.ACTIVE;
-            ResolvedAccount ph2 = new ResolvedAccount(
-                    "ph_p2", "Tamanna Pharmacy Dhanmondi", "tamanna@getmedibd.com", "+880 1811-223344",
-                    PortalRole.PHARMACY, p2Status, "p2",
-                    PermissionManager.defaultPermissionsForRole(PortalRole.PHARMACY));
-            directory.put("tamanna@getmedibd.com", ph2);
-
-            // Rider partner (scoped to RIDER-713 & live Admin KYC/suspend state)
-            DemoModels.RiderApplicant r713 = !repo.getRiders().isEmpty() ? repo.getRiders().get(0) : null;
-            AccountStatus rStatus = (r713 != null && "Suspended".equalsIgnoreCase(r713.status))
-                    ? AccountStatus.SUSPENDED
-                    : ((r713 != null && "Pending KYC".equalsIgnoreCase(r713.status)) ? AccountStatus.PENDING_KYC : AccountStatus.ACTIVE);
-            ResolvedAccount rider = new ResolvedAccount(
-                    "RIDER-713", "Jhuma (Tanvir Unit)", "jhuma@getmedbd.com", "+880 1712-345678",
-                    PortalRole.RIDER, rStatus, "RIDER-713",
-                    PermissionManager.defaultPermissionsForRole(PortalRole.RIDER));
-            directory.put("jhuma@getmedbd.com", rider);
-            directory.put("jhuma.rider@getmedbd.com", rider);
-
-            // Admin & SuperAdmin accounts (checked dynamically from AdminAccount list)
-            for (DemoModels.AdminAccount a : repo.getAdmins()) {
-                AccountStatus st = a.active ? AccountStatus.ACTIVE : AccountStatus.DEACTIVATED;
-                directory.put(a.email.toLowerCase(Locale.US), new ResolvedAccount(
-                        a.id, a.name, a.email, "+880 1900-000101",
-                        PortalRole.ADMIN, st, a.id,
-                        PermissionManager.defaultPermissionsForRole(PortalRole.ADMIN)));
-            }
-
-            ResolvedAccount superAdmin = new ResolvedAccount(
-                    "SUP-01", "Asha (Governance)", "asha@getmedibd.com", "+880 1900-000001",
-                    PortalRole.SUPER_ADMIN, AccountStatus.ACTIVE, "SUP-01",
-                    PermissionManager.defaultPermissionsForRole(PortalRole.SUPER_ADMIN));
-            directory.put("asha@getmedibd.com", superAdmin);
-        }
-
-        @Nullable
-        @Override
-        public ResolvedAccount resolve(@NonNull String identifier, @NonNull String password) {
-            String key = identifier.trim().toLowerCase(Locale.US);
-            ResolvedAccount match = directory.get(key);
-            if (match != null) return match;
-            match = directory.get(identifier.trim());
-            return match;
         }
     }
 }

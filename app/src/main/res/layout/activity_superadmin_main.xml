@@ -39,7 +39,7 @@
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp" android:layout_marginTop="14dp" android:elevation="2dp" android:background="@drawable/bg_card">
           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Order Statistics" android:textSize="17sp" android:textColor="#111111" android:textStyle="bold" />
-          <com.getmedbd.portals.superintendent.dashboard.DonutChartView android:id="@+id/chartOrders" android:layout_width="match_parent" android:layout_height="180dp" android:layout_marginTop="10dp" />
+          <View android:id="@+id/chartOrders" android:layout_width="match_parent" android:layout_height="180dp" android:layout_marginTop="10dp" />
           <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Delivered 70%    Pending 18%    Cancelled 12%" android:textSize="13sp" android:textColor="#333333" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp" android:layout_marginTop="14dp" android:elevation="2dp" android:background="@drawable/bg_card">
@@ -48,7 +48,7 @@
             <TextView android:id="@+id/tvRevenueYear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2026 ▾" android:textSize="13sp" android:textColor="#333333" />
           </LinearLayout>
           <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none" android:overScrollMode="never">
-            <com.getmedbd.portals.superintendent.dashboard.BarChartView android:id="@+id/chartRevenue" android:layout_width="640dp" android:layout_height="200dp" />
+            <View android:id="@+id/chartRevenue" android:layout_width="640dp" android:layout_height="200dp" />
           </HorizontalScrollView>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp" android:layout_marginTop="14dp" android:elevation="2dp" android:background="@drawable/bg_card">

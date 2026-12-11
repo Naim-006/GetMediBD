@@ -20,7 +20,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="Upload Prescription"
             android:textColor="@color/gm_text_primary"
             android:textSize="22sp" />
@@ -66,7 +66,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:text="Rx Document Frame Alignment Guide"
                         android:textColor="@color/gm_text_secondary"
                         android:textSize="12sp" />
@@ -86,7 +86,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:text="Capture Rx"
                     android:textColor="@color/gm_text_primary"
@@ -99,7 +99,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:text="Upload Gallery"
                     android:textColor="@color/gm_text_primary"
@@ -112,7 +112,7 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_pill_primary"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFamily="@font/manrope_bold"
                 android:gravity="center"
                 android:text="Scan &amp; Extract Medicines →"
                 android:textColor="@color/gm_pill_primary_text"
@@ -133,7 +133,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFamily="@font/manrope_bold"
                 android:text="Prescription Preview"
                 android:textColor="@color/gm_text_primary"
                 android:textSize="14.5sp" />
@@ -149,7 +149,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:text="Dhaka Medical College · Dr. Ashraf Hossain"
                     android:textColor="@color/gm_accent_primary"
                     android:textSize="13sp" />
@@ -188,7 +188,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_primary"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:text="Confirm &amp; Scan"
                     android:textColor="@color/gm_pill_primary_text"
@@ -224,7 +224,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="Rx · Dhaka Medical College"
                         android:textColor="#E7F2E8"
                         android:textSize="12.5sp" />
@@ -233,7 +233,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFamily="@font/manrope_medium"
                         android:fontFeatureSettings="tnum"
                         android:text="1. Seclo 20mg MUPS (1+0+1)"
                         android:textColor="#C7E7CA"
@@ -243,7 +243,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFamily="@font/manrope_medium"
                         android:fontFeatureSettings="tnum"
                         android:text="2. Brodil 100mcg Inhaler (SOS)"
                         android:textColor="#C7E7CA"
@@ -253,7 +253,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:fontFeatureSettings="tnum"
                         android:text="AI OCR EXTRACTING (97% CONFIDENCE)..."
                         android:textColor="#6EE7B7"
@@ -281,7 +281,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:fontFamily="@font/manrope_semibold"
                 android:text="Matching medicines against verified Dhaka pharmacies..."
                 android:textColor="@color/gm_text_secondary"
                 android:textSize="11.5sp" />
@@ -301,7 +301,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFamily="@font/manrope_bold"
                 android:text="Matched Medicines"
                 android:textColor="@color/gm_text_primary"
                 android:textSize="16sp" />
@@ -317,7 +317,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:fontFamily="@font/manrope_semibold"
                 android:text="SELECT TARGET PHARMACY"
                 android:textColor="@color/gm_text_muted"
                 android:textSize="10sp" />
@@ -335,7 +335,7 @@
                 android:layout_height="50dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_pill_primary"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFamily="@font/manrope_bold"
                 android:gravity="center"
                 android:text="Submit Prescription to Pharmacy →"
                 android:textColor="@color/gm_pill_primary_text"
@@ -347,7 +347,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="Prescription History"
             android:textColor="@color/gm_text_primary"
             android:textSize="22sp" />

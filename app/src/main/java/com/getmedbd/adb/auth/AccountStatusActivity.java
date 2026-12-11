@@ -2,6 +2,7 @@ package com.getmedbd.adb.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import androidx.annotation.NonNull;
 import com.getmedbd.core.auth.AuthResolution;
 import com.getmedbd.core.auth.AuthSessionManager;
 import com.getmedbd.core.common.BaseActivity;
@@ -66,9 +67,36 @@ public class AccountStatusActivity extends BaseActivity {
                         : "Rider KYC Verification Pending");
                 binding.tvAccountStatusBody.setText(msg != null && !msg.isEmpty()
                         ? msg
-                        : "Your account is verified, and our operations team is reviewing your documents. Workspace access unlocks once approved.");
-                binding.btnAccountStatusPrimary.setText("View Onboarding Details");
-                binding.btnAccountStatusPrimary.setOnClickListener(v -> openOnboarding(role));
+                        : "Your account is verified, and our operations team is reviewing your documents. Submit KYC docs or tap below after Admin approval.");
+                binding.btnAccountStatusPrimary.setText("Submit KYC Docs / Check Status");
+                binding.btnAccountStatusPrimary.setOnClickListener(v -> {
+                    AuthSessionManager auth = AuthSessionManager.getInstance(this);
+                    if (auth.getOnboardingOrActiveSession() != null) {
+                        binding.btnAccountStatusPrimary.setEnabled(false);
+                        binding.btnAccountStatusPrimary.setText("Checking Approval...");
+                        auth.refreshActiveSession(role, new AuthSessionManager.DetailedAuthCallback() {
+                            @Override
+                            public void onResolved(@NonNull AuthResolution resolution) {
+                                binding.btnAccountStatusPrimary.setEnabled(true);
+                                binding.btnAccountStatusPrimary.setText("Submit KYC Docs / Check Status");
+                                if (resolution.outcome == AuthResolution.Outcome.AUTHORIZED) {
+                                    NavigationCoordinator.routeForResolution(AccountStatusActivity.this, resolution);
+                                } else {
+                                    openOnboarding(role);
+                                }
+                            }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                binding.btnAccountStatusPrimary.setEnabled(true);
+                                binding.btnAccountStatusPrimary.setText("Submit KYC Docs / Check Status");
+                                openOnboarding(role);
+                            }
+                        });
+                    } else {
+                        openOnboarding(role);
+                    }
+                });
                 break;
 
             case ACTION_REQUIRED:
@@ -94,12 +122,15 @@ public class AccountStatusActivity extends BaseActivity {
             case ROLE_DENIED:
             default:
                 binding.tvAccountStatusBadge.setText("ACCESS DENIED");
-                binding.tvAccountStatusTitle.setText("Workspace Not Assigned");
+                binding.tvAccountStatusTitle.setText("Wrong portal sign-in");
                 binding.tvAccountStatusBody.setText(msg != null && !msg.isEmpty()
                         ? msg
-                        : "Your account does not have active access to the " + role.getDisplayName() + " workspace.");
-                binding.btnAccountStatusPrimary.setText("Switch Workspace / Login");
-                binding.btnAccountStatusPrimary.setOnClickListener(v -> NavigationCoordinator.routeToWelcome(this));
+                        : "This account is not registered for " + role.getDisplayName()
+                                + " sign-in. Please use the correct portal.");
+                binding.btnAccountStatusPrimary.setText("Back to Sign In");
+                binding.btnAccountStatusPrimary.setOnClickListener(v -> {
+                    NavigationCoordinator.routeToRoleLogin(this, role, true);
+                });
                 break;
         }
     }

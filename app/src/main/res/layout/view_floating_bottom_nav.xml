@@ -15,7 +15,8 @@
             android:id="@+id/dockTabsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:baselineAligned="false"
+            android:gravity="center"
             android:orientation="horizontal"
             android:paddingHorizontal="6dp"
             android:paddingTop="8dp"
@@ -25,155 +26,160 @@
             <LinearLayout
                 android:id="@+id/navTabHome"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconHome"
-                    android:layout_width="44dp"
+                    android:layout_width="52dp"
                     android:layout_height="28dp"
-                    android:paddingVertical="4dp"
-                    android:paddingHorizontal="12dp"
+                    android:contentDescription="@string/home"
+                    android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_home"
                     app:tint="@color/gm_text_secondary" />
 
                 <TextView
                     android:id="@+id/navLabelHome"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:singleLine="true"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/home"
                     android:textColor="@color/gm_text_secondary"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <!-- Explore -->
             <LinearLayout
                 android:id="@+id/navTabExplore"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconExplore"
-                    android:layout_width="44dp"
+                    android:layout_width="52dp"
                     android:layout_height="28dp"
-                    android:paddingVertical="4dp"
-                    android:paddingHorizontal="12dp"
+                    android:contentDescription="@string/nav_explore"
+                    android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_explore"
                     app:tint="@color/gm_text_secondary" />
 
                 <TextView
                     android:id="@+id/navLabelExplore"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:singleLine="true"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/nav_explore"
                     android:textColor="@color/gm_text_secondary"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <!-- Rx Scan -->
             <LinearLayout
                 android:id="@+id/navTabRx"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconRx"
-                    android:layout_width="44dp"
+                    android:layout_width="52dp"
                     android:layout_height="28dp"
-                    android:paddingVertical="4dp"
-                    android:paddingHorizontal="12dp"
+                    android:contentDescription="@string/nav_rx_scan"
+                    android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_scan"
                     app:tint="@color/gm_text_secondary" />
 
                 <TextView
                     android:id="@+id/navLabelRx"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:singleLine="true"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/nav_rx_scan"
                     android:textColor="@color/gm_text_secondary"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <!-- Orders -->
             <LinearLayout
                 android:id="@+id/navTabOrders"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconOrders"
-                    android:layout_width="44dp"
+                    android:layout_width="52dp"
                     android:layout_height="28dp"
-                    android:paddingVertical="4dp"
-                    android:paddingHorizontal="12dp"
+                    android:contentDescription="@string/orders"
+                    android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_orders"
                     app:tint="@color/gm_text_secondary" />
 
                 <TextView
                     android:id="@+id/navLabelOrders"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:singleLine="true"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/orders"
                     android:textColor="@color/gm_text_secondary"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <!-- Profile -->
             <LinearLayout
                 android:id="@+id/navTabProfile"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="4dp">
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconProfile"
-                    android:layout_width="44dp"
+                    android:layout_width="52dp"
                     android:layout_height="28dp"
-                    android:paddingVertical="4dp"
-                    android:paddingHorizontal="12dp"
+                    android:contentDescription="@string/profile"
+                    android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_profile"
                     app:tint="@color/gm_text_secondary" />
 
                 <TextView
                     android:id="@+id/navLabelProfile"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:singleLine="true"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/profile"
                     android:textColor="@color/gm_text_secondary"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
         </LinearLayout>
