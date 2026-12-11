@@ -3,11 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_canvas_botanical">
-
-    <com.getmedbd.ui.components.AmbientBokehView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+    android:background="@color/gm_canvas_start">
 
     <LinearLayout
         android:id="@+id/splashEmblemGroup"
@@ -23,18 +19,33 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:layout_width="84dp"
-            android:layout_height="84dp"
-            android:contentDescription="@string/brand_title"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_gm_logo" />
+        <FrameLayout
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:background="@drawable/bg_logo_halo">
+
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_logo_mark"
+                android:elevation="6dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/brand_title"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_gm_logo" />
+            </FrameLayout>
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/manrope_bold"
             android:letterSpacing="-0.02"
             android:text="@string/brand_title"
             android:textColor="@color/gm_text_primary"
@@ -44,10 +55,17 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/plus_jakarta_sans_medium"
+            android:fontFamily="@font/manrope_medium"
             android:text="Verified Online Pharmacy · Bangladesh"
             android:textColor="@color/gm_text_secondary"
             android:textSize="12.5sp" />
+
+        <ProgressBar
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="28dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/gm_accent_primary" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

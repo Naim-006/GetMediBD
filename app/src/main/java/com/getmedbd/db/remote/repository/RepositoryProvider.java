@@ -3,6 +3,7 @@ package com.getmedbd.db.remote.repository;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import com.getmedbd.core.contracts.CatalogContract;
+import com.getmedbd.core.contracts.CartContract;
 import com.getmedbd.core.contracts.DeliveryContract;
 import com.getmedbd.core.contracts.GovernanceContract;
 import com.getmedbd.core.contracts.OrderContract;
@@ -51,5 +52,10 @@ public final class RepositoryProvider {
     @NonNull
     public static PaymentContract payments(@NonNull Context context) {
         return new SupabasePaymentRepository(context);
+    }
+
+    @NonNull
+    public static CartContract cart(@NonNull Context context) {
+        return new SupabaseCartRepository(context);
     }
 }

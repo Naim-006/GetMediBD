@@ -288,6 +288,7 @@ public final class DemoModels {
         public boolean nagadEnabled = true;
         public boolean cardEnabled = true;
         public boolean codEnabled = true;
+        public String ocrModel = "gemini-3.5-flash-lite";
     }
 
     public static class RbacPolicy implements Serializable {

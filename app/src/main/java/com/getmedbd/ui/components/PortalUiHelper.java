@@ -51,11 +51,11 @@ public final class PortalUiHelper {
     @NonNull
     public static TextView eyebrow(@NonNull Context ctx, @NonNull String text) {
         TextView tv = new TextView(ctx);
-        tv.setText(text.toUpperCase());
-        tv.setTextSize(10f);
-        tv.setLetterSpacing(0.11f);
+        tv.setText(text);
+        tv.setTextSize(11f);
+        tv.setLetterSpacing(0.02f);
         tv.setTextColor(ContextCompat.getColor(ctx, R.color.gm_soft_sage));
-        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_semibold));
+        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_semibold));
         return tv;
     }
 
@@ -65,7 +65,7 @@ public final class PortalUiHelper {
         tv.setText(text);
         tv.setTextSize(Math.min(22f, sizeSp));
         tv.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_primary));
-        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_bold));
+        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_bold));
         return tv;
     }
 
@@ -76,7 +76,7 @@ public final class PortalUiHelper {
         tv.setTextSize(12.5f);
         tv.setLineSpacing(dp(ctx, 3), 1.0f);
         tv.setTextColor(ContextCompat.getColor(ctx, secondary ? R.color.gm_text_secondary : R.color.gm_text_primary));
-        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans));
+        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope));
         return tv;
     }
 
@@ -86,7 +86,7 @@ public final class PortalUiHelper {
         tv.setText(text);
         tv.setTextSize(15f);
         tv.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_primary));
-        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_bold));
+        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_bold));
         return tv;
     }
 
@@ -113,7 +113,7 @@ public final class PortalUiHelper {
         et.setBackgroundResource(R.drawable.bg_glass_subtle);
         et.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_primary));
         et.setHintTextColor(ContextCompat.getColor(ctx, R.color.gm_text_muted));
-        et.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans));
+        et.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope));
         int h = dp(ctx, 14);
         int v = dp(ctx, 11);
         et.setPadding(h, v, h, v);
@@ -121,45 +121,84 @@ public final class PortalUiHelper {
 
     @NonNull
     public static LinearLayout kpiRow(@NonNull Context ctx, @NonNull String[] labels, @NonNull String[] values) {
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+        int[] defaultIcons = {
+                R.drawable.ic_gm_orders,
+                R.drawable.ic_gm_wallet,
+                R.drawable.ic_gm_shield_check,
+                R.drawable.ic_gm_layers
+        };
+        LinearLayout container = new LinearLayout(ctx);
+        container.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams clpRoot = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.bottomMargin = dp(ctx, 12);
-        row.setLayoutParams(rlp);
+        clpRoot.bottomMargin = dp(ctx, 10);
+        container.setLayoutParams(clpRoot);
 
-        for (int i = 0; i < labels.length; i++) {
-            LinearLayout cell = new LinearLayout(ctx);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setBackgroundResource(R.drawable.bg_glass_card);
-            int p = dp(ctx, 13);
-            cell.setPadding(p, p, p, p);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i < labels.length - 1) clp.setMarginEnd(dp(ctx, 8));
-            cell.setLayoutParams(clp);
+        int cols = labels.length >= 4 ? 2 : Math.max(1, labels.length);
+        for (int start = 0; start < labels.length; start += cols) {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (start + cols < labels.length) rlp.bottomMargin = dp(ctx, 8);
+            row.setLayoutParams(rlp);
 
-            TextView val = new TextView(ctx);
-            val.setText(values[i]);
-            val.setTextSize(17f);
-            val.setFontFeatureSettings("tnum");
-            val.setMaxLines(1);
-            val.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_primary));
-            val.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_bold));
+            for (int c = 0; c < cols; c++) {
+                int i = start + c;
+                if (i >= labels.length) break;
 
-            TextView lbl = new TextView(ctx);
-            lbl.setText(labels[i].toUpperCase());
-            lbl.setTextSize(9.5f);
-            lbl.setLetterSpacing(0.06f);
-            lbl.setMaxLines(1);
-            lbl.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_secondary));
-            lbl.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_semibold));
-            lbl.setPadding(0, dp(ctx, 4), 0, 0);
+                LinearLayout cell = new LinearLayout(ctx);
+                cell.setOrientation(LinearLayout.HORIZONTAL);
+                cell.setGravity(Gravity.CENTER_VERTICAL);
+                cell.setBackgroundResource(R.drawable.bg_glass_card);
+                int p = dp(ctx, 13);
+                cell.setPadding(p, p, p, p);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (c < cols - 1) clp.setMarginEnd(dp(ctx, 8));
+                cell.setLayoutParams(clp);
 
-            cell.addView(val);
-            cell.addView(lbl);
-            row.addView(cell);
+                android.widget.FrameLayout iconWrap = new android.widget.FrameLayout(ctx);
+                int wsz = dp(ctx, 34);
+                LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(wsz, wsz);
+                wlp.setMarginEnd(dp(ctx, 10));
+                iconWrap.setLayoutParams(wlp);
+                iconWrap.setBackgroundResource(R.drawable.bg_badge_accent);
+
+                android.widget.ImageView iv = new android.widget.ImageView(ctx);
+                int isz = dp(ctx, 16);
+                iv.setLayoutParams(new android.widget.FrameLayout.LayoutParams(isz, isz, Gravity.CENTER));
+                iv.setImageResource(defaultIcons[i % defaultIcons.length]);
+                iv.setColorFilter(ContextCompat.getColor(ctx, R.color.gm_accent_badge_text));
+                iconWrap.addView(iv);
+
+                LinearLayout textCol = new LinearLayout(ctx);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                TextView val = new TextView(ctx);
+                val.setText(values[i]);
+                val.setTextSize(16.5f);
+                val.setFontFeatureSettings("tnum");
+                val.setMaxLines(1);
+                val.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_primary));
+                val.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_bold));
+
+                TextView lbl = new TextView(ctx);
+                lbl.setText(labels[i]);
+                lbl.setTextSize(10.5f);
+                lbl.setMaxLines(1);
+                lbl.setTextColor(ContextCompat.getColor(ctx, R.color.gm_text_secondary));
+                lbl.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_semibold));
+
+                textCol.addView(val);
+                textCol.addView(lbl);
+                cell.addView(iconWrap);
+                cell.addView(textCol);
+                row.addView(cell);
+            }
+            container.addView(row);
         }
-        return row;
+        return container;
     }
 
     @NonNull
@@ -168,7 +207,7 @@ public final class PortalUiHelper {
         tv.setText(text);
         tv.setTextSize(10f);
         tv.setMaxLines(1);
-        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_semibold));
+        tv.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_semibold));
         tv.setPadding(dp(ctx, 10), dp(ctx, 4), dp(ctx, 10), dp(ctx, 4));
         int bg = R.drawable.bg_badge_accent;
         int fg = R.color.gm_accent_badge_text;
@@ -191,13 +230,14 @@ public final class PortalUiHelper {
     public static TextView pillButton(@NonNull Context ctx, @NonNull String text, boolean primary, @Nullable View.OnClickListener onClick) {
         TextView btn = new TextView(ctx);
         btn.setText(text);
-        btn.setTextSize(11.5f);
+        btn.setTextSize(12f);
         btn.setGravity(Gravity.CENTER);
         btn.setMaxLines(1);
-        btn.setTypeface(ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_semibold));
+        btn.setMinHeight(dp(ctx, 36));
+        btn.setTypeface(ResourcesCompat.getFont(ctx, R.font.manrope_semibold));
         btn.setBackgroundResource(primary ? R.drawable.bg_pill_primary : R.drawable.bg_pill_glass);
         btn.setTextColor(ContextCompat.getColor(ctx, primary ? R.color.gm_pill_primary_text : R.color.gm_text_primary));
-        btn.setPadding(dp(ctx, 15), dp(ctx, 9), dp(ctx, 15), dp(ctx, 9));
+        btn.setPadding(dp(ctx, 16), dp(ctx, 8), dp(ctx, 16), dp(ctx, 8));
         GlassMotionHelper.attachSpringPress(btn);
         if (onClick != null) btn.setOnClickListener(onClick);
         return btn;
@@ -287,8 +327,8 @@ public final class PortalUiHelper {
             item.setLayoutParams(ilp);
 
             android.widget.ImageView iv = new android.widget.ImageView(ctx);
-            iv.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 28)));
-            iv.setPadding(dp(ctx, 12), dp(ctx, 4), dp(ctx, 12), dp(ctx, 4));
+            iv.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 30)));
+            iv.setPadding(dp(ctx, 13), dp(ctx, 5), dp(ctx, 13), dp(ctx, 5));
             iv.setImageResource(icons[i]);
             iv.setColorFilter(active ? activeInk : inactiveInk);
             if (active) {
@@ -301,9 +341,9 @@ public final class PortalUiHelper {
             tv.setTextSize(10f);
             tv.setMaxLines(1);
             tv.setGravity(Gravity.CENTER);
-            tv.setTypeface(ResourcesCompat.getFont(ctx, active ? R.font.plus_jakarta_sans_bold : R.font.plus_jakarta_sans_medium));
+            tv.setTypeface(ResourcesCompat.getFont(ctx, active ? R.font.manrope_bold : R.font.manrope_medium));
             tv.setTextColor(active ? activeInk : inactiveInk);
-            tv.setPadding(0, dp(ctx, 2), 0, 0);
+            tv.setPadding(0, dp(ctx, 3), 0, 0);
 
             item.addView(iv);
             item.addView(tv);
@@ -311,5 +351,93 @@ public final class PortalUiHelper {
             item.setOnClickListener(v -> listener.onSelected(idx));
             dockRow.addView(item);
         }
+    }
+
+    public static final class DrawerItem {
+        public final int iconRes;
+        @NonNull public final String label;
+        public final boolean active;
+        @NonNull public final Runnable onClick;
+
+        public DrawerItem(int iconRes, @NonNull String label, boolean active, @NonNull Runnable onClick) {
+            this.iconRes = iconRes;
+            this.label = label;
+            this.active = active;
+            this.onClick = onClick;
+        }
+    }
+
+    public static void renderDrawerContent(
+            @NonNull Context ctx,
+            @NonNull LinearLayout container,
+            @NonNull String portalBadge,
+            @NonNull String actorName,
+            @NonNull String actorMeta,
+            @NonNull List<DrawerItem> items,
+            @NonNull Runnable onToggleTheme,
+            @NonNull Runnable onSignOut
+    ) {
+        container.removeAllViews();
+        container.setPadding(dp(ctx, 18), dp(ctx, 36), dp(ctx, 18), dp(ctx, 24));
+
+        container.addView(eyebrow(ctx, portalBadge));
+        TextView title = serifTitle(ctx, actorName, 20f);
+        title.setPadding(0, dp(ctx, 4), 0, dp(ctx, 2));
+        container.addView(title);
+        container.addView(body(ctx, actorMeta, true));
+
+        View topDiv = new View(ctx);
+        LinearLayout.LayoutParams tdl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(ctx, 1)));
+        tdl.topMargin = dp(ctx, 14);
+        tdl.bottomMargin = dp(ctx, 14);
+        topDiv.setLayoutParams(tdl);
+        topDiv.setBackgroundColor(ContextCompat.getColor(ctx, R.color.gm_divider));
+        container.addView(topDiv);
+
+        int activeInk = ContextCompat.getColor(ctx, R.color.gm_accent_primary);
+        int normalInk = ContextCompat.getColor(ctx, R.color.gm_text_primary);
+        for (DrawerItem di : items) {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackgroundResource(di.active ? R.drawable.bg_glass_elevated : R.drawable.bg_glass_subtle);
+            row.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(ctx, 8);
+            row.setLayoutParams(rlp);
+
+            android.widget.ImageView iv = new android.widget.ImageView(ctx);
+            iv.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 18), dp(ctx, 18)));
+            iv.setImageResource(di.iconRes);
+            iv.setColorFilter(di.active ? activeInk : normalInk);
+
+            TextView tv = new TextView(ctx);
+            tv.setText(di.label);
+            tv.setTextSize(13.5f);
+            tv.setTextColor(di.active ? activeInk : normalInk);
+            tv.setTypeface(ResourcesCompat.getFont(ctx, di.active ? R.font.manrope_bold : R.font.manrope_semibold));
+            LinearLayout.LayoutParams tvp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tvp.setMarginStart(dp(ctx, 12));
+            tv.setLayoutParams(tvp);
+
+            row.addView(iv);
+            row.addView(tv);
+            GlassMotionHelper.attachSpringPress(row);
+            row.setOnClickListener(v -> di.onClick.run());
+            container.addView(row);
+        }
+
+        View botDiv = new View(ctx);
+        LinearLayout.LayoutParams bdl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(ctx, 1)));
+        bdl.topMargin = dp(ctx, 8);
+        bdl.bottomMargin = dp(ctx, 12);
+        botDiv.setLayoutParams(bdl);
+        botDiv.setBackgroundColor(ContextCompat.getColor(ctx, R.color.gm_divider));
+        container.addView(botDiv);
+
+        boolean dark = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(ctx);
+        container.addView(horizontalWrapRow(ctx,
+                pillButton(ctx, dark ? "Light Mode" : "Dark Mode", false, v -> onToggleTheme.run()),
+                pillButton(ctx, ctx.getString(R.string.logout), true, v -> onSignOut.run())));
     }
 }

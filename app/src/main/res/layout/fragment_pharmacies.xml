@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:fontFamily="@font/manrope_bold"
         android:text="Verified Dhaka Pharmacies"
         android:textColor="@color/gm_text_primary"
         android:textSize="30sp" />

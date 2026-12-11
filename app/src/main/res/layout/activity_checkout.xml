@@ -4,12 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
-
-    <com.getmedbd.ui.components.AmbientBokehView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <androidx.core.widget.NestedScrollView
+<androidx.core.widget.NestedScrollView
         android:id="@+id/checkoutScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -48,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:text="Checkout"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="20sp" />
@@ -80,7 +75,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:text="DELIVERY ADDRESS"
                             android:textColor="@color/gm_soft_sage"
                             android:textSize="10sp" />
@@ -89,7 +84,7 @@
                             android:id="@+id/btnCheckoutChangeAddress"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:text="Change / Add →"
                             android:textColor="@color/gm_soft_sage"
                             android:textSize="11sp" />
@@ -100,7 +95,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="14sp" />
 
@@ -125,7 +120,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:text="DELIVERY METHOD &amp; TIME SLOT"
                         android:textColor="@color/gm_text_muted"
                         android:textSize="10sp" />
@@ -159,7 +154,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:text="Payment Method"
                         android:textColor="@color/gm_text_muted"
                         android:textSize="10sp" />
@@ -185,7 +180,7 @@
                             android:id="@+id/tvPaymentFormTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:textColor="@color/gm_soft_sage"
                             android:textSize="11sp" />
 
@@ -235,7 +230,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:text="Total Payable"
                             android:textColor="@color/gm_text_primary"
                             android:textSize="15sp" />
@@ -255,7 +250,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_pill_primary"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:textColor="@color/gm_pill_primary_text"
                     android:textSize="14sp" />
@@ -318,7 +313,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="28sp" />
@@ -339,7 +334,7 @@
                     android:layout_height="50dp"
                     android:layout_marginTop="20dp"
                     android:background="@drawable/bg_pill_primary"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:text="Track Order Live →"
                     android:textColor="@color/gm_pill_primary_text"
@@ -351,7 +346,7 @@
                     android:layout_height="46dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:text="Back to Home"
                     android:textColor="@color/gm_text_primary"
