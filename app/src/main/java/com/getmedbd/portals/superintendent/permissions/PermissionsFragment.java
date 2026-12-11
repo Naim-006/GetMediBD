@@ -58,7 +58,7 @@ public class PermissionsFragment extends Fragment implements DemoEcosystemReposi
         title.setPadding(0, PortalUiHelper.dp(requireContext(), 4), 0, PortalUiHelper.dp(requireContext(), 8));
         root.addView(title);
 
-        addPolicyCard(repo, "Admin · Approve/Reject Pharmacy KYC", "Allow Rezuan's Admin team to onboard or suspend pharmacies.",
+        addPolicyCard(repo, "Admin · Approve/Reject Pharmacy KYC", "Allow verified Operations Admins to onboard or suspend pharmacies.",
                 p.adminApproveKyc, val -> p.adminApproveKyc = val);
         addPolicyCard(repo, "Admin · Issue Dispute Refunds (৳)", "Allow Operations Admins to process customer refunds directly.",
                 p.adminIssueRefund, val -> p.adminIssueRefund = val);
@@ -89,9 +89,14 @@ public class PermissionsFragment extends Fragment implements DemoEcosystemReposi
                                 .setMessage((enabled ? "Restrict: " : "Enable: ") + label)
                                 .setPositiveButton("Confirm", (d, w) -> {
                                     setter.set(!enabled);
-                                    repo.logAudit("SuperAdmin", "Asha (SuperAdmin)", "RBAC " + label + " -> " + (!enabled));
-                                    repo.notifyExternalChange();
-                                    Toast.makeText(requireContext(), "RBAC updated", Toast.LENGTH_SHORT).show();
+                                    com.getmedbd.core.session.CurrentSession sess =
+                                            com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext()).getSession();
+                                    String actor = sess != null ? sess.getFullName() : "SuperAdmin";
+                                    repo.logAudit("SuperAdmin", actor, "RBAC " + label + " -> " + (!enabled));
+                                    com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertAuditEvent(
+                                            requireContext(), "SuperAdmin", actor, "RBAC " + label + " -> " + (!enabled));
+                                    repo.savePlatformSettingsChange();
+                                    Toast.makeText(requireContext(), "RBAC policy saved", Toast.LENGTH_SHORT).show();
                                 })
                                 .setNegativeButton("Cancel", null)
                                 .show())));
