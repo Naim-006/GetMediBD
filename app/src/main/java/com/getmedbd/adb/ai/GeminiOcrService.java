@@ -104,11 +104,20 @@ public final class GeminiOcrService {
             @NonNull Uri imageUri,
             @NonNull Callback callback
     ) {
+        extractPrescription(context, imageUri, "", callback);
+    }
+
+    public static void extractPrescription(
+            @NonNull Context context,
+            @NonNull Uri imageUri,
+            @Nullable String ocrHintText,
+            @NonNull Callback callback
+    ) {
         final Context appCtx = context.getApplicationContext();
         final String apiKey = resolveEffectiveApiKey();
         final String model = resolveEffectiveModel();
         if (apiKey.isEmpty()) {
-            postError(callback, "Gemini API key not configured. Add it in SuperAdmin Settings.");
+            postError(callback, "Gemini API key not configured. Add GEMINI_API_KEY in local.properties.");
             return;
         }
 
@@ -121,10 +130,16 @@ public final class GeminiOcrService {
                 }
                 String base64Img = Base64.encodeToString(jpegBytes, Base64.NO_WRAP);
 
+                String hintBlock = (ocrHintText != null && !ocrHintText.trim().isEmpty())
+                        ? " On-device Tesseract pre-scan extracted this rough text (use as a hint only, verify against the image): ["
+                        + ocrHintText.trim().replace("\"", "'") + "]."
+                        : "";
+
                 String prompt = "You are a pharmaceutical OCR assistant. Read this medical prescription image carefully and return ONLY valid JSON (no markdown) with this exact shape: "
                         + "{\"doctorName\":\"string\",\"hospital\":\"string\",\"confidence\":90,"
                         + "\"medicines\":[{\"name\":\"Medicine Name + Strength\",\"dosage\":\"Dosage instruction\",\"quantity\":1}]}. "
-                        + "Only include medicines actually visible on the prescription. Do not invent items.";
+                        + "Only include medicines actually visible on the prescription. Do not invent items."
+                        + hintBlock;
 
                 JsonObject inlineData = new JsonObject();
                 inlineData.addProperty("mime_type", "image/jpeg");
