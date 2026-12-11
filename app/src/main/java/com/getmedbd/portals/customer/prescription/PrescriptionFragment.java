@@ -272,8 +272,8 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
                     }
 
                     pendingUploadedAttachment = upRes.data;
-                    if (com.getmedbd.adb.ai.GeminiOcrService.isOcrEnabled()) {
-                        com.getmedbd.adb.ai.GeminiOcrService.extractPrescription(
+                    if (com.getmedbd.adb.ai.HybridOcrBridge.isOcrEnabled(requireContext())) {
+                        com.getmedbd.adb.ai.HybridOcrBridge.extractPrescription(
                                 requireContext(), selectedRxUri,
                                 new com.getmedbd.adb.ai.GeminiOcrService.Callback() {
                                     @Override
