@@ -4,18 +4,15 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 import com.getmedbd.R;
-import com.getmedbd.core.auth.AuthSessionManager;
 import com.getmedbd.core.common.BaseActivity;
 import com.getmedbd.core.navigation.NavigationCoordinator;
-import com.getmedbd.core.session.CurrentSession;
 import com.getmedbd.core.session.PortalRole;
-import com.getmedbd.core.theme.ThemeManager;
 import com.getmedbd.databinding.ActivityWelcomeBinding;
 import com.getmedbd.ui.components.GlassMotionHelper;
 
 /**
  * Unified Welcome & Role Selection Entry Screen:
- * - Exactly 4 visible entry cards: Customer, Explore as Guest, Pharmacy, Rider
+ * - Visible entry cards: Customer (sign-in includes guest), Pharmacy, Rider
  * - Hidden 5-consecutive-tap reveal on brand emblem for Admin Login & Super Admin Login.
  */
 public class WelcomeActivity extends BaseActivity {
@@ -34,30 +31,17 @@ public class WelcomeActivity extends BaseActivity {
         setContentView(binding.getRoot());
 
         GlassMotionHelper.applyTopStatusInsets(binding.welcomeRootContainer, 10);
-        GlassMotionHelper.attachSpringPress(binding.btnWelcomeThemeToggle);
         GlassMotionHelper.attachSpringPress(binding.ivWelcomeBrandLogo);
         GlassMotionHelper.attachSpringPress(binding.cardRoleCustomer);
-        GlassMotionHelper.attachSpringPress(binding.cardRoleGuest);
         GlassMotionHelper.attachSpringPress(binding.cardRolePharmacy);
         GlassMotionHelper.attachSpringPress(binding.cardRoleRider);
         GlassMotionHelper.attachSpringPress(binding.btnHiddenAdminLogin);
         GlassMotionHelper.attachSpringPress(binding.btnHiddenSuperAdminLogin);
         GlassMotionHelper.staggerChildren(binding.welcomeRootContainer);
 
-        updateThemeButtonUi();
-        binding.btnWelcomeThemeToggle.setOnClickListener(v -> {
-            ThemeManager.toggleTheme(this);
-            recreate();
-        });
-
         binding.cardRoleCustomer.setOnClickListener(v ->
                 NavigationCoordinator.routeToRoleLogin(this, PortalRole.CUSTOMER, false)
         );
-
-        binding.cardRoleGuest.setOnClickListener(v -> {
-            CurrentSession guest = AuthSessionManager.getInstance(this).startGuestSession();
-            NavigationCoordinator.routeForSession(this, guest);
-        });
 
         binding.cardRolePharmacy.setOnClickListener(v ->
                 NavigationCoordinator.routeToRoleLogin(this, PortalRole.PHARMACY, false)
@@ -77,12 +61,6 @@ public class WelcomeActivity extends BaseActivity {
         binding.btnHiddenSuperAdminLogin.setOnClickListener(v ->
                 NavigationCoordinator.routeToRoleLogin(this, PortalRole.SUPER_ADMIN, false)
         );
-    }
-
-    private void updateThemeButtonUi() {
-        boolean dark = ThemeManager.isDarkBotanical(this);
-        binding.ivWelcomeThemeIcon.setImageResource(dark ? R.drawable.ic_gm_sun : R.drawable.ic_gm_moon);
-        binding.tvWelcomeThemeLabel.setText(dark ? "Light Glass" : "Dark Glass");
     }
 
     private void handleHiddenAdminGesture() {

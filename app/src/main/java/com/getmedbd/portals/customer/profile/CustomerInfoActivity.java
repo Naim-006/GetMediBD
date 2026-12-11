@@ -82,22 +82,22 @@ public class CustomerInfoActivity extends BaseActivity {
                     "Cold-chain parcels travel inside insulated thermal pouches monitored between 2°C and 8°C with a live rider temperature badge.");
             addFaqCard("How does Prescription Review work?",
                     "Upload a prescription photo in the Rx tab. A licensed PCB-registered pharmacist checks availability and sends a transparent ৳ quotation before checkout.");
-            addFaqCard("Which demo payment options are showcased?",
-                    "bKash, Nagad, Visa/Mastercard, and Cash on Delivery (COD) UI flows are pre-configured in demo mode without charging real accounts.");
+            addFaqCard("Which payment options are supported?",
+                    "bKash, Nagad, Visa/Mastercard, and Cash on Delivery (COD) are supported across verified partner pharmacies.");
         } else if ("Support".equals(selectedTab)) {
             addInfoBlock("24/7 Dhaka Pharmacist Care Desk",
-                    "Hotline: +880 9612-880880 (Demo)\nEmail: care@getmedibd.com\nEmergency Cold-Chain Desk: Gulshan 2 & Mirpur 10 Hubs\nResponse SLA: Under 8 minutes.");
+                    "Hotline: +880 9612-880880\nEmail: care@getmedibd.com\nEmergency Cold-Chain Desk: Gulshan 2 & Mirpur 10 Hubs\nResponse SLA: Under 8 minutes.");
             addInfoBlock("Order & Refund Assistance",
-                    "Open any order from My Orders -> Order Details to view invoice, call rider (demo), request a refund, or report damaged packaging.");
+                    "Open any order from My Orders -> Order Details to view your invoice, contact your rider, request a refund, or report damaged packaging.");
         } else if ("Report Issue".equals(selectedTab)) {
             renderReportForm();
         } else {
-            addInfoBlock("Terms of Service (Demo Preview)",
+            addInfoBlock("Terms of Service",
                     "Prescription-only (Rx) medicines require valid Bangladesh Medical & Dental Council (BMDC) prescription verification by a Grade-A PCB pharmacist prior to dispatch.");
             addInfoBlock("Privacy & Clinical Data Notice",
-                    "Uploaded prescription images and health queries stay strictly confidential. This UI build uses local demo fixtures with zero live patient transmission.");
+                    "Uploaded prescription images and health queries stay strictly confidential in private encrypted storage accessible only to you, your reviewing pharmacist, and compliance ops.");
             addInfoBlock("About GetMediBD",
-                    "GetMediBD Multi-Vendor Healthcare Ecosystem\nVersion: Frontend Complete Demo\nFive Integrated Portals: Customer · Pharmacy · Rider · Admin · SuperAdmin.");
+                    "GetMediBD Multi-Vendor Healthcare Ecosystem\nFive Integrated Portals: Customer · Pharmacy · Rider · Admin · SuperAdmin.");
         }
     }
 
@@ -192,7 +192,7 @@ public class CustomerInfoActivity extends BaseActivity {
         etDetails.setLayoutParams(dlp);
 
         TextView submit = new TextView(this);
-        submit.setText("Submit Support Ticket (Demo)");
+        submit.setText("Submit Support Ticket");
         submit.setTextSize(13f);
         submit.setGravity(android.view.Gravity.CENTER);
         submit.setTextColor(ContextCompat.getColor(this, R.color.gm_pill_primary_text));
@@ -208,12 +208,30 @@ public class CustomerInfoActivity extends BaseActivity {
                 Toast.makeText(this, "Please describe the issue first", Toast.LENGTH_SHORT).show();
                 return;
             }
-            DemoEcosystemRepository.getInstance().logAudit("Customer",
-                    DemoEcosystemRepository.getInstance().getCurrentCustomer().getName(),
-                    "Submitted support report (" + etOrder.getText().toString().trim() + ")");
-            etOrder.setText("");
-            etDetails.setText("");
-            Toast.makeText(this, "Support ticket logged for Admin Ops review!", Toast.LENGTH_LONG).show();
+            submit.setEnabled(false);
+            String customerName = DemoEcosystemRepository.getInstance().getCurrentCustomer().getName();
+            if (customerName == null || customerName.trim().isEmpty()) customerName = "Customer";
+            com.getmedbd.db.demo.DemoModels.DisputeTicket ticket = new com.getmedbd.db.demo.DemoModels.DisputeTicket(
+                    "TKT-" + (System.currentTimeMillis() % 1000000L),
+                    etOrder.getText().toString().trim(),
+                    customerName,
+                    "GetMediBD Support",
+                    details,
+                    0.0,
+                    "Normal",
+                    "Open",
+                    "Just now"
+            );
+            com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertTicketLive(this, ticket, res -> {
+                submit.setEnabled(true);
+                if (res.isSuccess()) {
+                    etOrder.setText("");
+                    etDetails.setText("");
+                    Toast.makeText(this, "Support ticket submitted to Admin Ops!", Toast.LENGTH_LONG).show();
+                } else if (res.isError()) {
+                    Toast.makeText(this, res.errorMessage, Toast.LENGTH_LONG).show();
+                }
+            });
         });
 
         card.addView(title);

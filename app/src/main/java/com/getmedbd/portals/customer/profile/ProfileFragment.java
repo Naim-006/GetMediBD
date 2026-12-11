@@ -36,10 +36,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class ProfileFragment extends Fragment implements DemoEcosystemRepository.EcosystemListener {
 
     private FragmentProfileBinding binding;
-    private boolean notifOrders = true;
-    private boolean notifRxQuotes = true;
-    private boolean notifColdChain = true;
-    private boolean notifPromos = false;
 
     @Nullable
     @Override
@@ -113,11 +109,9 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
         binding.tvStatOrderCount.setText(String.valueOf(repo.getOrders().size()));
 
         boolean dark = ThemeManager.isDarkBotanical(requireContext());
-        binding.tvProfileThemeMode.setText(dark
-                ? "Dark Botanical Glass (Active)"
-                : "Editorial Sage Light (Active)");
+        binding.tvProfileThemeMode.setText(getString(dark ? R.string.theme_dark_active : R.string.theme_light_active));
 
-        binding.btnCustomerLogout.setText(guest ? "Exit Guest Mode to Sign In" : "Log Out of Customer Account");
+        binding.btnCustomerLogout.setText(getString(guest ? R.string.prof_exit_guest_btn : R.string.prof_logout_btn));
         renderMenu(repo);
     }
 
@@ -126,32 +120,33 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
     private void renderMenu(@NonNull DemoEcosystemRepository repo) {
         binding.profileMenuContainer.removeAllViews();
 
-        addSectionHeader("CARE & ORDERS");
-        addMenuRow(R.drawable.ic_gm_pin, "Saved Addresses", repo.getAddresses().size() + " saved drop-off points",
+        addSectionHeader(getString(R.string.prof_care_orders));
+        addMenuRow(R.drawable.ic_gm_pin, getString(R.string.prof_saved_addresses), repo.getAddresses().size() + " saved",
                 v -> startActivity(new Intent(requireContext(), AddressActivity.class)));
-        addMenuRow(R.drawable.ic_gm_heart, "Wishlist & Recently Viewed", repo.getWishlistMedicines().size() + " saved · " + repo.getRecentlyViewedMedicines().size() + " recent",
+        addMenuRow(R.drawable.ic_gm_heart, getString(R.string.prof_wishlist_recent), repo.getWishlistMedicines().size() + " / " + repo.getRecentlyViewedMedicines().size(),
                 v -> openInMain(new WishlistFragment()));
-        addMenuRow(R.drawable.ic_gm_scan, "Prescriptions & Quotes", repo.getPrescriptions().size() + " prescriptions uploaded",
+        addMenuRow(R.drawable.ic_gm_scan, getString(R.string.prof_rx_quotes), String.valueOf(repo.getPrescriptions().size()),
                 v -> {
                     if (getActivity() instanceof MainActivity) {
                         ((MainActivity) getActivity()).openTab(FloatingGlassBottomNav.Tab.RX);
                     }
                 });
-        addMenuRow(R.drawable.ic_gm_star, "Reviews & Ratings", repo.getReviews().size() + " reviews",
+        addMenuRow(R.drawable.ic_gm_star, getString(R.string.prof_reviews), String.valueOf(repo.getReviews().size()),
                 v -> openInMain(new ReviewsFragment()));
 
-        addSectionHeader("PREFERENCES");
-        addMenuRow(R.drawable.ic_gm_shield_check, "Login & Security", "Email, phone verification & password",
+        addSectionHeader(getString(R.string.prof_preferences));
+        addMenuRow(R.drawable.ic_gm_shield_check, getString(R.string.prof_login_security), getString(R.string.prof_login_security_sub),
                 v -> startActivity(new Intent(requireContext(), com.getmedbd.adb.auth.SecuritySettingsActivity.class)));
-        addMenuRow(R.drawable.ic_gm_wallet, "Payment Method", repo.getPreferredPayment(),
+        addMenuRow(R.drawable.ic_gm_wallet, getString(R.string.prof_payment_method), repo.getPreferredPayment(),
                 v -> showPaymentPreferenceDialog());
-        addMenuRow(R.drawable.ic_gm_bell, "Notification Alerts", notifSummary(),
-                v -> showNotificationPreferencesDialog());
-        addMenuRow(R.drawable.ic_gm_layers, "Language", repo.getPreferredLanguage(),
+        String langLabel = com.getmedbd.core.theme.LocaleManager.isBangla()
+                ? getString(R.string.language_bangla)
+                : getString(R.string.language_english);
+        addMenuRow(R.drawable.ic_gm_layers, getString(R.string.language), langLabel,
                 v -> showLanguageDialog());
 
-        addSectionHeader("SUPPORT & LEGAL");
-        addMenuRow(R.drawable.ic_gm_shield_check, "Help Center & Terms", "24/7 Care Desk · Terms · Privacy",
+        addSectionHeader(getString(R.string.prof_support_legal));
+        addMenuRow(R.drawable.ic_gm_shield_check, getString(R.string.prof_help_terms), getString(R.string.prof_help_terms_sub),
                 v -> startActivity(new Intent(requireContext(), CustomerInfoActivity.class)));
     }
 
@@ -161,7 +156,7 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
         hdr.setText(title);
         hdr.setTextSize(10.5f);
         hdr.setLetterSpacing(0.06f);
-        hdr.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.plus_jakarta_sans_semibold));
+        hdr.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.manrope_semibold));
         hdr.setTextColor(ContextCompat.getColor(requireContext(), R.color.gm_text_muted));
         hdr.setPadding(Math.round(4 * d), Math.round(14 * d), 0, Math.round(6 * d));
         binding.profileMenuContainer.addView(hdr);
@@ -174,11 +169,6 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
         );
         currentSectionCard.setLayoutParams(clp);
         binding.profileMenuContainer.addView(currentSectionCard);
-    }
-
-    private String notifSummary() {
-        int active = (notifOrders ? 1 : 0) + (notifRxQuotes ? 1 : 0) + (notifColdChain ? 1 : 0) + (notifPromos ? 1 : 0);
-        return active + " of 4 channels enabled";
     }
 
     private void openInMain(@NonNull Fragment fragment) {
@@ -227,7 +217,7 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
         TextView tvT = new TextView(requireContext());
         tvT.setText(title);
         tvT.setTextSize(14f);
-        tvT.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.plus_jakarta_sans_semibold));
+        tvT.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.manrope_semibold));
         tvT.setTextColor(ContextCompat.getColor(requireContext(), R.color.gm_text_primary));
 
         TextView tvS = new TextView(requireContext());
@@ -269,8 +259,9 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
         etPhone.setText(u.getPhone());
 
         EditText etEmail = new EditText(requireContext());
-        etEmail.setHint("Email Address");
-        etEmail.setText(u.getEmail() != null ? u.getEmail() : "naim@getmedibd.com");
+        etEmail.setHint("Email Address (manage in Login & Security)");
+        etEmail.setText(u.getEmail() != null ? u.getEmail() : "");
+        etEmail.setEnabled(false);
 
         box.addView(etName);
         box.addView(etPhone);
@@ -282,16 +273,26 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
                 .setPositiveButton("Save Changes", (dialog, which) -> {
                     String name = etName.getText().toString().trim();
                     String phone = etPhone.getText().toString().trim();
-                    String email = etEmail.getText().toString().trim();
                     if (name.isEmpty()) {
                         Toast.makeText(requireContext(), "Name cannot be empty", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    u.setName(name);
-                    if (!phone.isEmpty()) u.setPhone(phone);
-                    if (!email.isEmpty()) u.setEmail(email);
-                    DemoEcosystemRepository.getInstance().notifyExternalChange();
-                    Toast.makeText(requireContext(), "Profile updated (Demo)", Toast.LENGTH_SHORT).show();
+                    com.getmedbd.db.remote.supabase.SupabaseLiveSync.patchCustomerProfileLive(
+                            requireContext(),
+                            name,
+                            phone,
+                            u.getDefaultArea(),
+                            res -> {
+                                if (!isAdded()) return;
+                                if (res.isSuccess()) {
+                                    u.setName(name);
+                                    if (!phone.isEmpty()) u.setPhone(phone);
+                                    DemoEcosystemRepository.getInstance().notifyExternalChange();
+                                    Toast.makeText(requireContext(), "Profile saved", Toast.LENGTH_SHORT).show();
+                                } else if (res.isError()) {
+                                    Toast.makeText(requireContext(), res.errorMessage, Toast.LENGTH_LONG).show();
+                                }
+                            });
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -315,37 +316,23 @@ public class ProfileFragment extends Fragment implements DemoEcosystemRepository
                 .show();
     }
 
-    private void showNotificationPreferencesDialog() {
-        final String[] labels = {
-                "Order Status & Rider Dispatch",
-                "Pharmacist Rx Quote Alerts",
-                "Cold-Chain Temperature Alerts (2°C–8°C)",
-                "Dhaka Pharmacy Promotions"
-        };
-        final boolean[] checked = {notifOrders, notifRxQuotes, notifColdChain, notifPromos};
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Notification Preferences")
-                .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton("Save", (dialog, which) -> {
-                    notifOrders = checked[0];
-                    notifRxQuotes = checked[1];
-                    notifColdChain = checked[2];
-                    notifPromos = checked[3];
-                    renderProfile();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-    }
-
     private void showLanguageDialog() {
-        final String[] langs = {"English", "বাংলা (Bangla Label Preview)"};
-        int idx = DemoEcosystemRepository.getInstance().getPreferredLanguage().startsWith("বাংলা") ? 1 : 0;
+        final String[] langs = {"English", "বাংলা (Bangla)"};
+        int idx = com.getmedbd.core.theme.LocaleManager.isBangla() ? 1 : 0;
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Language Preference")
+                .setTitle(getString(R.string.language))
                 .setSingleChoiceItems(langs, idx, (dialog, which) -> {
+                    String code = (which == 1)
+                            ? com.getmedbd.core.theme.LocaleManager.LANG_BANGLA
+                            : com.getmedbd.core.theme.LocaleManager.LANG_ENGLISH;
                     DemoEcosystemRepository.getInstance().setPreferredLanguage(langs[which]);
                     dialog.dismiss();
-                    Toast.makeText(requireContext(), "Language set to " + langs[which], Toast.LENGTH_SHORT).show();
+                    if (!code.equals(com.getmedbd.core.theme.LocaleManager.getCurrentLanguageCode())) {
+                        com.getmedbd.core.theme.LocaleManager.applyLanguage(code);
+                        if (getActivity() != null) {
+                            getActivity().recreate();
+                        }
+                    }
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

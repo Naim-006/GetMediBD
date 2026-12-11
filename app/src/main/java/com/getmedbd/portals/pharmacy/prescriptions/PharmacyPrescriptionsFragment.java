@@ -12,9 +12,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.getmedbd.R;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.core.contracts.PrescriptionContract;
 import com.getmedbd.core.utils.CurrencyUtils;
 import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.demo.DemoModels;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
 import com.getmedbd.ui.components.PortalUiHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.Arrays;
@@ -108,10 +111,8 @@ public class PharmacyPrescriptionsFragment extends Fragment implements DemoEcosy
 
             card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
                     PortalUiHelper.pillButton(requireContext(), "Review & Quote", true, v -> showReviewDialog(repo, rx)),
-                    PortalUiHelper.pillButton(requireContext(), "Verify Rx", false, v -> {
-                        repo.reviewPrescription(rx.id, "Verified", "BMDC reg & dosage verified by PCB Pharmacist.");
-                        Toast.makeText(requireContext(), "Verified #" + rx.id, Toast.LENGTH_SHORT).show();
-                    })));
+                    PortalUiHelper.pillButton(requireContext(), "Verify Rx", false, v ->
+                            pushRxDecision(repo, rx.id, "Verified", "BMDC reg & dosage verified by PCB Pharmacist."))));
             root.addView(card);
         }
     }
@@ -123,7 +124,7 @@ public class PharmacyPrescriptionsFragment extends Fragment implements DemoEcosy
         box.setPadding(p, p, p, PortalUiHelper.dp(requireContext(), 8));
 
         TextView preview = new TextView(requireContext());
-        preview.setText("Simulated Rx Sheet Preview:\n" + rx.doctorName + " (" + rx.bmdcReg + ")\n"
+        preview.setText("Prescription Sheet:\n" + rx.doctorName + " (" + rx.bmdcReg + ")\n"
                 + rx.hospital + " · Urgency: " + rx.urgency + "\nCustomer Area: " + rx.area);
         box.addView(preview);
 
@@ -131,22 +132,35 @@ public class PharmacyPrescriptionsFragment extends Fragment implements DemoEcosy
         etNotes.setHint("Pharmacist note or generic alternative suggestion...");
         etNotes.setText(rx.clinicalNotes != null && !rx.clinicalNotes.isEmpty()
                 ? rx.clinicalNotes
-                : "All items in Dhaka branch stock. Ready for express dispatch.");
+                : "All items verified in branch stock. Ready for dispatch.");
         box.addView(etNotes);
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Pharmacist Rx Quotation #" + rx.id)
                 .setView(box)
-                .setPositiveButton("Send Quote to Customer", (dialog, which) -> {
-                    repo.reviewPrescription(rx.id, "Quoted", etNotes.getText().toString().trim());
-                    Toast.makeText(requireContext(), "Quotation sent for #" + rx.id, Toast.LENGTH_SHORT).show();
-                })
-                .setNeutralButton("Approve & Verify", (dialog, which) -> {
-                    repo.reviewPrescription(rx.id, "Verified", etNotes.getText().toString().trim());
-                })
-                .setNegativeButton("Reject Rx", (dialog, which) -> {
-                    repo.reviewPrescription(rx.id, "Rejected", "Unclear prescription / missing BMDC seal. Please re-upload.");
-                })
+                .setPositiveButton("Send Quote to Customer", (dialog, which) ->
+                        pushRxDecision(repo, rx.id, "Quoted", etNotes.getText().toString().trim()))
+                .setNeutralButton("Approve & Verify", (dialog, which) ->
+                        pushRxDecision(repo, rx.id, "Verified", etNotes.getText().toString().trim()))
+                .setNegativeButton("Reject Rx", (dialog, which) ->
+                        pushRxDecision(repo, rx.id, "Rejected", "Unclear prescription / missing BMDC seal. Please re-upload."))
                 .show();
+    }
+
+    private void pushRxDecision(@NonNull DemoEcosystemRepository repo, @NonNull String rxId, @NonNull String decision, @NonNull String notes) {
+        if (AppRuntimeConfig.isProductionMode()) {
+            RepositoryProvider.prescriptions(requireContext()).updatePrescriptionReview(rxId, decision, notes,
+                    new PrescriptionContract.Callback<Boolean>() {
+                        @Override public void onSuccess(@NonNull Boolean data) {
+                            Toast.makeText(requireContext(), decision + " #" + rxId, Toast.LENGTH_SHORT).show();
+                        }
+                        @Override public void onError(@NonNull String message) {
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                        }
+                    });
+            return;
+        }
+        repo.reviewPrescription(rxId, decision, notes);
+        Toast.makeText(requireContext(), decision + " #" + rxId, Toast.LENGTH_SHORT).show();
     }
 }

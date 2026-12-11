@@ -49,23 +49,41 @@ public class PharmacyDashboardActivity extends BaseActivity {
         GlassMotionHelper.applyTopStatusInsets(binding.pharmacyHeaderContainer, 4);
         GlassMotionHelper.applyBottomDockInsets(binding.pharmacyBottomDock, 8);
         GlassMotionHelper.setupBlur(binding.pharmacyDockBlur, binding.pharmacyBlurTarget, this, 18f);
-        GlassMotionHelper.attachSpringPress(binding.btnPharmacyThemeToggle);
+        GlassMotionHelper.attachSpringPress(binding.btnPharmacyMenu);
         GlassMotionHelper.attachSpringPress(binding.btnPharmacyProfile);
-        boolean dark = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(this);
-        binding.btnPharmacyThemeToggle.setImageResource(dark ? R.drawable.ic_gm_sun : R.drawable.ic_gm_moon);
-        binding.btnPharmacyThemeToggle.setOnClickListener(v -> {
-            com.getmedbd.core.theme.ThemeManager.toggleTheme(this);
-            recreate();
-        });
+        binding.btnPharmacyMenu.setOnClickListener(v ->
+                binding.pharmacyDrawer.openDrawer(androidx.core.view.GravityCompat.START));
         binding.btnPharmacyProfile.setOnClickListener(v ->
                 startActivity(new Intent(this, PharmacyProfileActivity.class))
         );
+
+        com.getmedbd.db.models.Pharmacy activePh =
+                com.getmedbd.db.demo.DemoEcosystemRepository.getInstance().getActivePharmacy();
+        if (activePh != null && !activePh.getName().isEmpty()) {
+            binding.tvPharmacySubtitle.setText(activePh.getName()
+                    + (activePh.getBranch() != null && !activePh.getBranch().isEmpty() ? " · " + activePh.getBranch() : ""));
+        }
 
         if (savedInstanceState != null) {
             selectedIdx = savedInstanceState.getInt("pharmacy_tab", 0);
         }
         renderDock();
+        renderDrawer();
         switchToTab(selectedIdx, false);
+
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (binding.pharmacyDrawer.isDrawerOpen(androidx.core.view.GravityCompat.START)) {
+                    binding.pharmacyDrawer.closeDrawer(androidx.core.view.GravityCompat.START);
+                } else if (selectedIdx != 0) {
+                    switchToTab(0, true);
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     @Override
@@ -91,9 +109,53 @@ public class PharmacyDashboardActivity extends BaseActivity {
                 idx -> switchToTab(idx, true));
     }
 
+    private void renderDrawer() {
+        com.getmedbd.core.session.CurrentSession sess =
+                com.getmedbd.core.auth.AuthSessionManager.getInstance(this).getSession();
+        String actor = (sess != null && !sess.getFullName().isEmpty()) ? sess.getFullName() : "Pharmacy Partner";
+        String meta = binding.tvPharmacySubtitle.getText() != null ? binding.tvPharmacySubtitle.getText().toString() : "Verified Branch";
+        java.util.List<PortalUiHelper.DrawerItem> items = java.util.Arrays.asList(
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_home, "Dashboard Overview", selectedIdx == 0, () -> {
+                    binding.pharmacyDrawer.closeDrawers();
+                    switchToTab(0, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_orders, "Incoming & Active Orders", selectedIdx == 1, () -> {
+                    binding.pharmacyDrawer.closeDrawers();
+                    switchToTab(1, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_layers, "Inventory & Stock", selectedIdx == 2, () -> {
+                    binding.pharmacyDrawer.closeDrawers();
+                    switchToTab(2, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_scan, "Prescription Rx Desk", false, () -> {
+                    binding.pharmacyDrawer.closeDrawers();
+                    openRxDesk();
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_explore, "Business & Earnings", selectedIdx == 3, () -> {
+                    binding.pharmacyDrawer.closeDrawers();
+                    switchToTab(3, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_profile, "Branch Profile & Hours", false, () -> {
+                    binding.pharmacyDrawer.closeDrawers();
+                    startActivity(new Intent(this, PharmacyProfileActivity.class));
+                })
+        );
+        PortalUiHelper.renderDrawerContent(this, binding.pharmacyDrawerContainer,
+                "PHARMACY PORTAL", actor, meta, items,
+                () -> {
+                    com.getmedbd.core.theme.ThemeManager.toggleTheme(this);
+                    recreate();
+                },
+                () -> {
+                    com.getmedbd.core.auth.AuthSessionManager.getInstance(this).signOut(false);
+                    com.getmedbd.core.navigation.NavigationCoordinator.routeToWelcome(this);
+                });
+    }
+
     private void switchToTab(int idx, boolean animate) {
         selectedIdx = idx;
         renderDock();
+        renderDrawer();
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction tx = fm.beginTransaction();
         if (animate) tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out);

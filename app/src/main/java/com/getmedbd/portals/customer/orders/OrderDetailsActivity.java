@@ -104,7 +104,7 @@ public class OrderDetailsActivity extends BaseActivity implements DemoEcosystemR
         binding.tvOrderDetailOtp.setText(order.getOtp());
         binding.tvOrderRiderName.setText("Rider: " + order.getRiderName());
         binding.tvOrderColdTemp.setText(order.isColdChain()
-                ? "Cold-Chain Sensor (Demo): " + order.getTempReading() + " · Dhaka Express"
+                ? "Cold-Chain Sensor: " + order.getTempReading() + " · Dhaka Express"
                 : "Standard Express Parcel · " + order.getCustomerArea());
         binding.orderTimelineView.setStatus(order.getStatus());
 
@@ -127,7 +127,7 @@ public class OrderDetailsActivity extends BaseActivity implements DemoEcosystemR
         if (order == null) return;
         new AlertDialog.Builder(this)
                 .setTitle("Invoice · #" + order.getId())
-                .setMessage(binding.tvOrderReceiptText.getText() + "\n\n[Demo Invoice Preview — DGDA Compliant Marketplace]")
+                .setMessage(binding.tvOrderReceiptText.getText() + "\n\n[Verified Digital Invoice — DGDA Compliant Marketplace]")
                 .setPositiveButton("Close", null)
                 .show();
     }
@@ -142,8 +142,19 @@ public class OrderDetailsActivity extends BaseActivity implements DemoEcosystemR
                 .setTitle("Cancel Order #" + order.getId() + "?")
                 .setMessage("This updates the order status across Customer, Pharmacy, and Admin portals.")
                 .setPositiveButton("Confirm Cancel", (d, w) -> {
-                    DemoEcosystemRepository.getInstance().updateOrderStatus(order.getId(), "Cancelled", "Customer");
-                    Toast.makeText(this, "Order cancelled", Toast.LENGTH_SHORT).show();
+                    com.getmedbd.db.remote.repository.RepositoryProvider.orders(this)
+                            .updateOrderStatus(order.getId(), "Cancelled", new com.getmedbd.core.contracts.OrderContract.Callback<Order>() {
+                                @Override
+                                public void onSuccess(Order data) {
+                                    DemoEcosystemRepository.getInstance().updateOrderStatus(order.getId(), "Cancelled", "Customer");
+                                    Toast.makeText(OrderDetailsActivity.this, "Order cancelled", Toast.LENGTH_SHORT).show();
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    Toast.makeText(OrderDetailsActivity.this, message, Toast.LENGTH_LONG).show();
+                                }
+                            });
                 })
                 .setNegativeButton("Keep Order", null)
                 .show();
@@ -159,13 +170,17 @@ public class OrderDetailsActivity extends BaseActivity implements DemoEcosystemR
                 .setPositiveButton("Submit Request", (d, w) -> {
                     String reason = input.getText().toString().trim();
                     if (reason.isEmpty()) reason = "Customer requested return/refund review";
-                    DemoEcosystemRepository.getInstance().getDisputes().add(0,
-                            new com.getmedbd.db.demo.DemoModels.DisputeTicket(
-                                    "DSP-" + (410 + DemoEcosystemRepository.getInstance().getDisputes().size()),
-                                    order.getId(), order.getCustomerName(), order.getPharmacyName(),
-                                    reason, order.getTotal(), "Medium", "Open", "Just now"));
-                    DemoEcosystemRepository.getInstance().notifyExternalChange();
-                    Toast.makeText(this, "Refund ticket sent to Admin Operations!", Toast.LENGTH_SHORT).show();
+                    com.getmedbd.db.demo.DemoModels.DisputeTicket ticket = new com.getmedbd.db.demo.DemoModels.DisputeTicket(
+                            "DSP-" + (System.currentTimeMillis() % 1000000L),
+                            order.getId(), order.getCustomerName(), order.getPharmacyName(),
+                            reason, order.getTotal(), "High", "Open", "Just now");
+                    com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertTicketLive(this, ticket, res -> {
+                        if (res.isSuccess()) {
+                            Toast.makeText(OrderDetailsActivity.this, "Refund ticket sent to Admin Operations!", Toast.LENGTH_SHORT).show();
+                        } else if (res.isError()) {
+                            Toast.makeText(OrderDetailsActivity.this, res.errorMessage, Toast.LENGTH_LONG).show();
+                        }
+                    });
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -181,8 +196,25 @@ public class OrderDetailsActivity extends BaseActivity implements DemoEcosystemR
                 .setPositiveButton("Submit ★ 5.0", (d, w) -> {
                     String msg = input.getText().toString().trim();
                     if (msg.isEmpty()) msg = "Fast express delivery and verified packaging.";
-                    DemoEcosystemRepository.getInstance().addReview(order.getPharmacyId(), 5.0, msg);
-                    Toast.makeText(this, "Review published to Storefront!", Toast.LENGTH_SHORT).show();
+                    String author = order.getCustomerName() != null && !order.getCustomerName().isEmpty()
+                            ? order.getCustomerName()
+                            : DemoEcosystemRepository.getInstance().getCurrentCustomer().getName();
+                    com.getmedbd.db.demo.DemoModels.ReviewItem review = new com.getmedbd.db.demo.DemoModels.ReviewItem(
+                            "rev_" + (System.currentTimeMillis() % 1000000L),
+                            order.getPharmacyId(),
+                            author,
+                            5.0,
+                            msg,
+                            "Just now",
+                            ""
+                    );
+                    com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertReviewLive(this, review, res -> {
+                        if (res.isSuccess()) {
+                            Toast.makeText(OrderDetailsActivity.this, "Review published to Storefront!", Toast.LENGTH_SHORT).show();
+                        } else if (res.isError()) {
+                            Toast.makeText(OrderDetailsActivity.this, res.errorMessage, Toast.LENGTH_LONG).show();
+                        }
+                    });
                 })
                 .setNegativeButton("Cancel", null)
                 .show();

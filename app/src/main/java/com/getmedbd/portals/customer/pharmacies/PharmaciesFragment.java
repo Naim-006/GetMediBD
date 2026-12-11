@@ -100,7 +100,7 @@ public class PharmaciesFragment extends Fragment {
                 TextView title = new TextView(requireContext());
                 title.setText(p.getName() + " · " + p.getBranch());
                 title.setTextSize(20f);
-                title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.cormorant_garamond_bold));
+                title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.manrope_bold));
                 title.setTextColor(ContextCompat.getColor(requireContext(), R.color.gm_text_primary));
                 title.setPadding(0, Math.round(8 * d), 0, 0);
 
