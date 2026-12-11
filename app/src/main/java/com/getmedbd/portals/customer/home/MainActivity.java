@@ -67,6 +67,20 @@ public class MainActivity extends BaseActivity implements DemoEcosystemRepositor
         if (getIntent().getBooleanExtra(EXTRA_OPEN_CART, false)) {
             binding.getRoot().post(this::openCartSheet);
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                    getSupportFragmentManager().popBackStack();
+                } else if (currentTab != FloatingGlassBottomNav.Tab.HOME) {
+                    openTab(FloatingGlassBottomNav.Tab.HOME);
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     @Override

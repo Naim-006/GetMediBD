@@ -169,13 +169,13 @@ public class OrdersFragment extends Fragment implements DemoEcosystemRepository.
                 TextView top = new TextView(requireContext());
                 top.setText("#" + o.getId() + " · " + o.getStatus() + " · " + CurrencyUtils.formatBdt(o.getTotal()));
                 top.setTextSize(12f);
-                top.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.plus_jakarta_sans_bold));
+                top.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.manrope_bold));
                 top.setTextColor(ContextCompat.getColor(requireContext(), R.color.gm_soft_sage));
 
                 TextView ph = new TextView(requireContext());
                 ph.setText(o.getPharmacyName());
                 ph.setTextSize(19f);
-                ph.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.cormorant_garamond_bold));
+                ph.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.manrope_bold));
                 ph.setTextColor(ContextCompat.getColor(requireContext(), R.color.gm_text_primary));
                 ph.setPadding(0, Math.round(4 * d), 0, 0);
 

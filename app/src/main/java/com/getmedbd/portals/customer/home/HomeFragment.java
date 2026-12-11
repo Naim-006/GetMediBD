@@ -61,17 +61,10 @@ public class HomeFragment extends Fragment implements DemoEcosystemRepository.Ec
 
         GlassMotionHelper.attachSpringPress(binding.tvHeaderAvatar);
         GlassMotionHelper.attachSpringPress(binding.btnLocationPill);
-        GlassMotionHelper.attachSpringPress(binding.btnHomeThemeToggle);
         GlassMotionHelper.attachSpringPress(binding.btnHeaderNotifications);
         GlassMotionHelper.attachSpringPress(binding.homeSearchBarTrigger);
         GlassMotionHelper.attachSpringPress(binding.homeRxBanner);
-
-        boolean dark = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(requireContext());
-        binding.ivHomeThemeIcon.setImageResource(dark ? R.drawable.ic_gm_sun : R.drawable.ic_gm_moon);
-        binding.btnHomeThemeToggle.setOnClickListener(v -> {
-            com.getmedbd.core.theme.ThemeManager.toggleTheme(requireContext());
-            if (getActivity() != null) getActivity().recreate();
-        });
+        GlassMotionHelper.attachSpringPress(binding.btnDismissRxBanner);
 
         binding.tvHeaderAvatar.setOnClickListener(v -> openMainTab(FloatingGlassBottomNav.Tab.PROFILE));
         binding.btnHeaderNotifications.setOnClickListener(v ->
@@ -79,6 +72,11 @@ public class HomeFragment extends Fragment implements DemoEcosystemRepository.Ec
         );
         binding.homeSearchBarTrigger.setOnClickListener(v -> openMainTab(FloatingGlassBottomNav.Tab.EXPLORE));
         binding.homeRxBanner.setOnClickListener(v -> openMainTab(FloatingGlassBottomNav.Tab.RX));
+        binding.btnDismissRxBanner.setOnClickListener(v -> {
+            binding.homeRxBanner.setVisibility(View.GONE);
+            requireContext().getSharedPreferences("gm_prefs", android.content.Context.MODE_PRIVATE)
+                    .edit().putBoolean("hide_home_rx_banner", true).apply();
+        });
         binding.btnHomeSeeAllMedicines.setOnClickListener(v -> openMainTab(FloatingGlassBottomNav.Tab.EXPLORE));
         binding.btnViewAllPharmacies.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
@@ -112,11 +110,19 @@ public class HomeFragment extends Fragment implements DemoEcosystemRepository.Ec
     public void onEcosystemUpdated() {
         if (binding == null) return;
         DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
-        binding.tvHeaderAvatar.setText(repo.isGuestMode() ? "GS" : repo.getCurrentCustomer().getInitials());
+        boolean guest = repo.isGuestMode();
+        binding.tvHeaderAvatar.setText(guest ? "GS" : repo.getCurrentCustomer().getInitials());
+
+        // Guest mode: don't show location selector (no delivery address context).
+        binding.btnLocationPill.setVisibility(guest ? View.GONE : View.VISIBLE);
+        binding.homeHeaderSpacer.setVisibility(guest ? View.VISIBLE : View.GONE);
         binding.tvSelectedLocation.setText(repo.getSelectedArea());
-        binding.tvHomeGuestTag.setText(repo.isGuestMode()
-                ? "Guest · Deliver to"
-                : "Deliver to");
+        binding.tvHomeGuestTag.setText(getString(R.string.deliver_to));
+
+        boolean hideRxBanner = requireContext().getSharedPreferences("gm_prefs", android.content.Context.MODE_PRIVATE)
+                .getBoolean("hide_home_rx_banner", false);
+        binding.homeRxBanner.setVisibility(hideRxBanner ? View.GONE : View.VISIBLE);
+
         setupPharmaciesCarousel();
         populateBentoCards();
     }
