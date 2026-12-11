@@ -9,12 +9,7 @@
         android:id="@+id/riderBlurTarget"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
-        <com.getmedbd.ui.components.AmbientBokehView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <LinearLayout
+<LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
@@ -58,7 +53,7 @@
                             android:id="@+id/tv_rider_name"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:text="Jhuma (Rider #713)"
                             android:textColor="@color/gm_text_primary"
                             android:textSize="21sp" />
@@ -67,7 +62,7 @@
                             android:id="@+id/tv_duty_status_label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:text="● On Duty (Available)"
                             android:textColor="@color/gm_accent_primary"
                             android:textSize="11sp" />
@@ -116,7 +111,7 @@
                             android:id="@+id/tv_stat_today_earnings"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:fontFeatureSettings="tnum"
                             android:text="৳480"
                             android:textColor="@color/gm_accent_primary"
@@ -125,7 +120,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/manrope_medium"
                             android:text="Earnings"
                             android:textColor="@color/gm_text_secondary"
                             android:textSize="10.5sp" />
@@ -146,7 +141,7 @@
                             android:id="@+id/tv_stat_trips"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:fontFeatureSettings="tnum"
                             android:text="142"
                             android:textColor="@color/gm_text_primary"
@@ -155,7 +150,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/manrope_medium"
                             android:text="Trips"
                             android:textColor="@color/gm_text_secondary"
                             android:textSize="10.5sp" />
@@ -176,7 +171,7 @@
                             android:id="@+id/tv_stat_rating"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:fontFeatureSettings="tnum"
                             android:text="★ 4.9"
                             android:textColor="@color/gm_accent_secondary"
@@ -185,7 +180,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/manrope_medium"
                             android:text="Rating"
                             android:textColor="@color/gm_text_secondary"
                             android:textSize="10.5sp" />
@@ -205,7 +200,7 @@
                             android:id="@+id/tv_stat_cod"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:fontFeatureSettings="tnum"
                             android:text="৳1,420"
                             android:textColor="@color/gm_warning"
@@ -214,7 +209,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/manrope_medium"
                             android:text="COD Cash"
                             android:textColor="@color/gm_text_secondary"
                             android:textSize="10.5sp" />

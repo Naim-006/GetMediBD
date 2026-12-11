@@ -4,100 +4,112 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
-
-    <LinearLayout
-        android:id="@+id/mfaChallengeRoot"
+<androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="28dp">
-
-        <ImageButton
-            android:id="@+id/btnMfaBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_pill_glass"
-            android:contentDescription="@string/cd_back"
-            android:padding="10dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_gm_chevron_left"
-            app:tint="@color/gm_text_primary" />
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
+            android:id="@+id/mfaChallengeRoot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_glass_elevated"
             android:orientation="vertical"
-            android:padding="22dp">
+            android:paddingHorizontal="22dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp">
 
-            <TextView
-                android:id="@+id/tvMfaRoleBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_accent"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="ADMIN MFA VERIFICATION"
-                android:textColor="@color/gm_accent_badge_text"
-                android:textSize="10sp" />
+            <ImageButton
+                android:id="@+id/btnMfaBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_pill_glass"
+                android:contentDescription="@string/cd_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_gm_chevron_left"
+                app:tint="@color/gm_text_primary" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
-                android:text="Two-Factor Security"
-                android:textColor="@color/gm_text_primary"
-                android:textSize="22sp" />
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Enter the 6-digit TOTP code from your authenticator app to unlock staff access."
-                android:textColor="@color/gm_text_secondary"
-                android:textSize="13sp" />
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-            <EditText
-                android:id="@+id/etMfaCode"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_glass_subtle"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
-                android:gravity="center"
-                android:hint="000000"
-                android:inputType="number"
-                android:letterSpacing="0.25"
-                android:maxLength="6"
-                android:textColor="@color/gm_text_primary"
-                android:textColorHint="@color/gm_text_muted"
-                android:textSize="20sp" />
+                <TextView
+                    android:id="@+id/tvMfaRoleBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_accent"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Admin two-factor verification"
+                    android:textColor="@color/gm_accent_badge_text"
+                    android:textSize="10.5sp" />
 
-            <TextView
-                android:id="@+id/tvMfaError"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textColor="@color/gm_error"
-                android:textSize="12sp"
-                android:visibility="gone" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="@font/manrope_bold"
+                    android:letterSpacing="-0.02"
+                    android:text="Two-factor security"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="24sp" />
 
-            <TextView
-                android:id="@+id/btnMfaVerify"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_pill_primary"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
-                android:gravity="center"
-                android:text="Verify &amp; Continue"
-                android:textColor="@color/gm_pill_primary_text"
-                android:textSize="14sp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Enter the 6-digit code from your authenticator app to unlock staff access."
+                    android:textColor="@color/gm_text_secondary"
+                    android:textSize="13.5sp" />
+
+                <EditText
+                    android:id="@+id/etMfaCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_field_clean"
+                    android:fontFamily="@font/manrope_bold"
+                    android:gravity="center"
+                    android:hint="000000"
+                    android:inputType="number"
+                    android:letterSpacing="0.3"
+                    android:maxLength="6"
+                    android:textColor="@color/gm_text_primary"
+                    android:textColorHint="@color/gm_text_muted"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/tvMfaError"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/gm_error"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnMfaVerify"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_pill_primary"
+                    android:drawableEnd="@drawable/ic_gm_arrow_right"
+                    android:drawablePadding="8dp"
+                    android:elevation="3dp"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:text="Verify and continue"
+                    android:textColor="@color/gm_pill_primary_text"
+                    android:textSize="14.5sp" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </FrameLayout>

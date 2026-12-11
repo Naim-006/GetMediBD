@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="Wishlist &amp; Recent"
             android:textColor="@color/gm_text_primary"
             android:textSize="26sp" />

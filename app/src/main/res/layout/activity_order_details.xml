@@ -4,12 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
-
-    <com.getmedbd.ui.components.AmbientBokehView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <androidx.core.widget.NestedScrollView
+<androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
@@ -47,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="20sp" />
 
@@ -56,7 +51,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:paddingHorizontal="12dp"
                     android:text="Invoice"
@@ -83,7 +78,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:text="DELIVERY VERIFICATION OTP"
                         android:textColor="@color/gm_soft_sage"
                         android:textSize="10sp" />
@@ -101,7 +96,7 @@
                     android:id="@+id/tvOrderDetailOtp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:letterSpacing="0.18"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="22sp" />
@@ -119,7 +114,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:text="Live Delivery Tracking"
                     android:textColor="@color/gm_soft_sage"
                     android:textSize="10sp" />
@@ -150,7 +145,7 @@
                             android:id="@+id/tvOrderRiderName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:textColor="@color/gm_text_primary"
                             android:textSize="13sp" />
 
@@ -167,7 +162,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:background="@drawable/bg_pill_primary"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:gravity="center"
                         android:paddingHorizontal="12dp"
                         android:text="Call Rider"
@@ -188,7 +183,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:text="ORDER LIFECYCLE TIMELINE"
                     android:textColor="@color/gm_text_muted"
                     android:textSize="10sp" />
@@ -232,7 +227,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_primary"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:text="Rate Order"
                     android:textColor="@color/gm_pill_primary_text"

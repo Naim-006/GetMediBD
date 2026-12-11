@@ -15,6 +15,7 @@ public interface CatalogContract {
     }
 
     void fetchMedicines(@NonNull String category, @NonNull Callback<List<Medicine>> callback);
+    void fetchCategories(@NonNull Callback<List<String>> callback);
     void searchMedicines(@NonNull String query, @NonNull Callback<List<Medicine>> callback);
     void fetchVerifiedPharmacies(@NonNull String zone, @NonNull Callback<List<Pharmacy>> callback);
     void fetchPharmacyCatalog(@NonNull String pharmacyId, @NonNull Callback<List<Medicine>> callback);

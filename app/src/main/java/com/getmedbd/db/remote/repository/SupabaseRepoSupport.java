@@ -28,13 +28,18 @@ final class SupabaseRepoSupport {
 
     @Nullable
     static AuthContext requireAuth(@NonNull Context context, @NonNull ServiceResult.Listener<?> listener) {
+        return requireAuth(context, listener, false);
+    }
+
+    @Nullable
+    static AuthContext requireAuth(@NonNull Context context, @NonNull ServiceResult.Listener<?> listener, boolean allowPendingOnboarding) {
         if (!SupabaseAccessService.isConfigured() || AppRuntimeConfig.isDemoMode()) {
             postResult(listener, ServiceResult.error("Supabase production backend is not configured.", 503));
             return null;
         }
         AuthSessionManager auth = AuthSessionManager.getInstance(context);
-        String token = auth.getValidAccessTokenSync();
-        CurrentSession sess = auth.getSession();
+        String token = auth.getValidAccessTokenSync(allowPendingOnboarding);
+        CurrentSession sess = allowPendingOnboarding ? auth.getOnboardingOrActiveSession() : auth.getSession();
         if (token == null || token.isEmpty() || sess == null || sess.isGuest()) {
             postResult(listener, ServiceResult.authExpired("Please sign in again to continue."));
             return null;

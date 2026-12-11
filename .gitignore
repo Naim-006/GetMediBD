@@ -5,5 +5,9 @@ app/build/
 *.class
 .gradle/
 local.properties
+keystore.properties
+*.jks
+*.keystore
 .env
 .env.*
+.idea/

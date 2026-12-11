@@ -4,6 +4,7 @@
     android:id="@+id/profileScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/gm_canvas_start"
     android:clipToPadding="false"
     android:overScrollMode="never"
     android:paddingHorizontal="18dp"
@@ -19,18 +20,17 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="@string/customer_profile_title"
             android:textColor="@color/gm_text_primary"
             android:textSize="22sp" />
 
-        <!-- Frosted Identity Header Card -->
         <LinearLayout
             android:id="@+id/cardProfileHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_glass_elevated"
+            android:background="@drawable/bg_glass_card"
             android:orientation="vertical"
             android:padding="18dp">
 
@@ -45,7 +45,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:background="@drawable/bg_badge_accent"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:text="NH"
                     android:textColor="@color/gm_accent_badge_text"
@@ -62,7 +62,7 @@
                         android:id="@+id/tvProfileName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="Naim Hossain"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="17sp" />
@@ -72,7 +72,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/manrope"
                         android:text="+880 1712-449820 · Mirpur 10"
                         android:textColor="@color/gm_text_secondary"
                         android:textSize="12sp" />
@@ -83,7 +83,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
                     android:text="Edit"
@@ -91,7 +91,6 @@
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Mini Stats Row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -112,7 +111,7 @@
                         android:id="@+id/tvStatAddressCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="3"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="16sp" />
@@ -140,7 +139,7 @@
                         android:id="@+id/tvStatWishlistCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="2"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="16sp" />
@@ -167,7 +166,7 @@
                         android:id="@+id/tvStatOrderCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="3"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="16sp" />
@@ -182,7 +181,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Dual Theme Switch Card -->
         <LinearLayout
             android:id="@+id/cardThemeSwitch"
             android:layout_width="match_parent"
@@ -198,7 +196,7 @@
                 android:layout_height="22dp"
                 android:contentDescription="@string/cd_theme_toggle"
                 android:src="@drawable/ic_gm_moon"
-                app:tint="@color/gm_soft_sage" />
+                app:tint="@color/gm_accent_primary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -210,7 +208,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:text="Visual Theme"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="14sp" />
@@ -228,7 +226,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="30dp"
                 android:background="@drawable/bg_pill_primary"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:fontFamily="@font/manrope_semibold"
                 android:gravity="center"
                 android:paddingHorizontal="12dp"
                 android:text="Switch"
@@ -236,7 +234,6 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- Account Menu List -->
         <LinearLayout
             android:id="@+id/profileMenuContainer"
             android:layout_width="match_parent"
@@ -244,17 +241,17 @@
             android:layout_marginTop="14dp"
             android:orientation="vertical" />
 
-        <!-- Logout Pill -->
         <TextView
             android:id="@+id/btnCustomerLogout"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_badge_error"
-            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:fontFamily="@font/manrope_semibold"
             android:gravity="center"
             android:text="Log Out of Customer Account"
             android:textColor="@color/gm_error"
             android:textSize="13sp" />
+
     </LinearLayout>
 </ScrollView>

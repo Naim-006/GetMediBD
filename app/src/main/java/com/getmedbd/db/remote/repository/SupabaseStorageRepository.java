@@ -45,7 +45,7 @@ public final class SupabaseStorageRepository implements StorageContract {
         SupabaseRepoSupport.postLoading(listener);
         SupabaseRepoSupport.EXECUTOR.execute(() -> {
             try {
-                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener, true);
                 if (auth == null) return;
 
                 ContentResolver cr = appContext.getContentResolver();
@@ -118,7 +118,7 @@ public final class SupabaseStorageRepository implements StorageContract {
         SupabaseRepoSupport.postLoading(listener);
         SupabaseRepoSupport.EXECUTOR.execute(() -> {
             try {
-                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener, true);
                 if (auth == null) return;
 
                 String cleanPath = storagePath.replaceAll("^/+", "");

@@ -5,25 +5,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
-
-    <com.getmedbd.ui.components.AmbientBokehView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <androidx.core.widget.NestedScrollView
+<androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        android:overScrollMode="never">
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/registerContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="24dp">
+            android:paddingHorizontal="22dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp">
 
+            <!-- Top bar: back + brand -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -32,163 +30,252 @@
 
                 <ImageButton
                     android:id="@+id/btnRegisterBack"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_pill_glass"
                     android:contentDescription="@string/cd_back"
-                    android:padding="11dp"
+                    android:padding="12dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_chevron_left"
                     app:tint="@color/gm_text_primary" />
 
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
                 <ImageView
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:contentDescription="@string/brand_title"
-                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_gm_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:fontFamily="@font/manrope_bold"
+                    android:text="@string/brand_title"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="14.5sp" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
-                android:text="Create Account"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/manrope_bold"
+                android:letterSpacing="-0.02"
+                android:text="Create account"
                 android:textColor="@color/gm_text_primary"
-                android:textSize="24sp" />
+                android:textSize="27sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Sign up with your +880 mobile number"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="3dp"
+                android:text="Use your own email and +880 mobile number"
                 android:textColor="@color/gm_text_secondary"
-                android:textSize="13sp" />
+                android:textSize="13.5sp" />
 
             <eightbitlab.com.blurview.BlurView
                 android:id="@+id/registerGlassPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/bg_glass_elevated"
+                android:background="@drawable/bg_glass_card"
                 app:blurOverlayColor="@color/gm_glass_overlay">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="22dp">
+                    android:padding="18dp">
 
-                    <EditText
-                        android:id="@+id/etRegName"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_glass_subtle"
-                        android:hint="Full Name"
-                        android:inputType="textPersonName"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="@color/gm_text_primary"
-                        android:textColorHint="@color/gm_text_muted"
-                        android:textSize="14sp" />
-
+                    <!-- Full name -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_glass_subtle"
+                        android:layout_height="54dp"
+                        android:background="@drawable/bg_field_clean"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="14dp">
 
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_user"
+                            app:tint="@color/gm_text_muted" />
+
+                        <EditText
+                            android:id="@+id/etRegName"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="Full name"
+                            android:inputType="textPersonName"
+                            android:textColor="@color/gm_text_primary"
+                            android:textColorHint="@color/gm_text_muted"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <!-- Mobile -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_field_clean"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_phone"
+                            app:tint="@color/gm_text_muted" />
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:layout_marginStart="12dp"
+                            android:fontFamily="@font/manrope_semibold"
                             android:text="+880"
-                            android:textColor="@color/gm_soft_sage"
-                            android:textSize="14sp" />
+                            android:textColor="@color/gm_accent_primary"
+                            android:textSize="14.5sp" />
 
                         <EditText
                             android:id="@+id/etRegPhone"
-                            android:layout_width="match_parent"
+                            android:layout_width="0dp"
                             android:layout_height="match_parent"
-                            android:layout_marginStart="10dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
                             android:background="@android:color/transparent"
                             android:hint="1712-449820"
                             android:inputType="phone"
                             android:textColor="@color/gm_text_primary"
                             android:textColorHint="@color/gm_text_muted"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
-                    <EditText
-                        android:id="@+id/etRegEmail"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_glass_subtle"
-                        android:hint="Email Address"
-                        android:inputType="textEmailAddress"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="@color/gm_text_primary"
-                        android:textColorHint="@color/gm_text_muted"
-                        android:textSize="14sp" />
-
+                    <!-- Email -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
+                        android:layout_height="54dp"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_glass_subtle"
+                        android:background="@drawable/bg_field_clean"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_mail"
+                            app:tint="@color/gm_text_muted" />
+
+                        <EditText
+                            android:id="@+id/etRegEmail"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="Email address"
+                            android:inputType="textEmailAddress"
+                            android:textColor="@color/gm_text_primary"
+                            android:textColorHint="@color/gm_text_muted"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <!-- Password -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_field_clean"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="14dp"
-                        android:paddingEnd="10dp">
+                        android:paddingEnd="6dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_lock"
+                            app:tint="@color/gm_text_muted" />
 
                         <EditText
                             android:id="@+id/etRegPassword"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
                             android:background="@android:color/transparent"
-                            android:hint="Create password (8+ chars, letters &amp; numbers)"
+                            android:hint="Password (8+ characters)"
                             android:inputType="textPassword"
                             android:textColor="@color/gm_text_primary"
                             android:textColorHint="@color/gm_text_muted"
-                            android:textSize="13.5sp" />
+                            android:textSize="15sp" />
 
-                        <TextView
+                        <ImageButton
                             android:id="@+id/btnToggleRegPassword"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
-                            android:padding="6dp"
-                            android:text="Show"
-                            android:textColor="@color/gm_soft_sage"
-                            android:textSize="11sp" />
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Show password"
+                            android:padding="10dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_gm_eye"
+                            app:tint="@color/gm_text_muted" />
                     </LinearLayout>
 
-                    <EditText
-                        android:id="@+id/etRegConfirmPassword"
+                    <!-- Confirm password -->
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
+                        android:layout_height="54dp"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_glass_subtle"
-                        android:hint="Confirm password"
-                        android:inputType="textPassword"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="@color/gm_text_primary"
-                        android:textColorHint="@color/gm_text_muted"
-                        android:textSize="14sp" />
+                        android:background="@drawable/bg_field_clean"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_lock"
+                            app:tint="@color/gm_text_muted" />
+
+                        <EditText
+                            android:id="@+id/etRegConfirmPassword"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="Confirm password"
+                            android:inputType="textPassword"
+                            android:textColor="@color/gm_text_primary"
+                            android:textColorHint="@color/gm_text_muted"
+                            android:textSize="15sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Email verification is required to activate your account. Verify your mobile separately in Settings to enable mobile sign-in."
+                        android:lineSpacingExtra="2dp"
+                        android:text="We email you a verification link. One email works for one account."
                         android:textColor="@color/gm_text_muted"
-                        android:textSize="11sp" />
+                        android:textSize="11.5sp" />
 
                     <TextView
                         android:id="@+id/tvRegError"
@@ -196,22 +283,26 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:textColor="@color/gm_error"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/btnRegContinue"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="54dp"
                         android:layout_marginTop="16dp"
                         android:background="@drawable/bg_pill_primary"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:drawableEnd="@drawable/ic_gm_arrow_right"
+                        android:drawablePadding="8dp"
+                        android:elevation="3dp"
+                        android:fontFamily="@font/manrope_semibold"
                         android:gravity="center"
-                        android:text="Create Account"
+                        android:text="Create account"
                         android:textColor="@color/gm_pill_primary_text"
-                        android:textSize="14sp" />
+                        android:textSize="15sp" />
                 </LinearLayout>
             </eightbitlab.com.blurview.BlurView>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </FrameLayout>

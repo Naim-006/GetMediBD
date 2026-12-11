@@ -5,27 +5,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
-
-    <com.getmedbd.ui.components.AmbientBokehView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <androidx.core.widget.NestedScrollView
+<androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        android:overScrollMode="never">
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/loginContentContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="14dp"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="12dp"
             android:paddingBottom="28dp">
 
-            <!-- Clean Navigation Toolbar Row -->
+            <!-- Top bar: back + brand -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -34,62 +30,104 @@
 
                 <ImageButton
                     android:id="@+id/btnLoginBack"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_pill_glass"
                     android:contentDescription="@string/cd_back"
-                    android:padding="11dp"
+                    android:padding="12dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_gm_chevron_left"
                     app:tint="@color/gm_text_primary" />
 
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginStart="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:contentDescription="@string/brand_title"
-                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_gm_logo" />
 
                 <TextView
-                    android:id="@+id/tvLoginRoleBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:background="@drawable/bg_badge_accent"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="CUSTOMER PORTAL"
-                    android:textColor="@color/gm_accent_badge_text"
-                    android:textSize="10sp" />
+                    android:layout_marginStart="7dp"
+                    android:fontFamily="@font/manrope_bold"
+                    android:letterSpacing="-0.01"
+                    android:text="@string/brand_title"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="14.5sp" />
             </LinearLayout>
+
+            <!-- Brand mark with soft glow -->
+            <FrameLayout
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginTop="22dp">
+
+                <View
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:background="@drawable/bg_logo_halo" />
+
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_logo_mark"
+                    android:elevation="6dp">
+
+                    <ImageView
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/brand_title"
+                        android:src="@drawable/ic_gm_logo" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvLoginRoleBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_badge_accent"
+                android:fontFamily="@font/manrope_semibold"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
+                android:text="Customer login"
+                android:textColor="@color/gm_accent_badge_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/tvLoginTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/manrope_bold"
+                android:letterSpacing="-0.02"
                 android:text="Customer Sign In"
                 android:textColor="@color/gm_text_primary"
-                android:textSize="26sp" />
+                android:textSize="27sp" />
 
             <TextView
                 android:id="@+id/tvLoginSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="3dp"
                 android:text="Sign in with your verified mobile number or email"
                 android:textColor="@color/gm_text_secondary"
-                android:textSize="13sp" />
+                android:textSize="13.5sp" />
 
-            <!-- Auth Form Card -->
+            <!-- Auth form card -->
             <eightbitlab.com.blurview.BlurView
                 android:id="@+id/loginGlassPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="22dp"
                 android:background="@drawable/bg_glass_card"
                 app:blurOverlayColor="@color/gm_glass_overlay">
 
@@ -97,85 +135,98 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="18dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
-                        android:text="MOBILE OR EMAIL"
-                        android:textColor="@color/gm_text_muted"
-                        android:textSize="10sp" />
-
-                    <EditText
-                        android:id="@+id/emailEditText"
+                    <!-- Contact field -->
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_glass_subtle"
-                        android:hint="Enter email or +880 mobile"
-                        android:inputType="textEmailAddress"
-                        android:paddingHorizontal="14dp"
-                        android:textColor="@color/gm_text_primary"
-                        android:textColorHint="@color/gm_text_muted"
-                        android:textSize="14sp" />
+                        android:layout_height="54dp"
+                        android:background="@drawable/bg_field_clean"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_mail"
+                            app:tint="@color/gm_text_muted" />
+
+                        <EditText
+                            android:id="@+id/emailEditText"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="Email or +880 mobile"
+                            android:inputType="textEmailAddress"
+                            android:textColor="@color/gm_text_primary"
+                            android:textColorHint="@color/gm_text_muted"
+                            android:textSize="15sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvLoginPhoneError"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="5dp"
                         android:textColor="@color/gm_error"
                         android:textSize="11.5sp"
                         android:visibility="gone" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
-                        android:text="PASSWORD"
-                        android:textColor="@color/gm_text_muted"
-                        android:textSize="10sp" />
-
+                    <!-- Password field -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_glass_subtle"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_field_clean"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="14dp"
-                        android:paddingEnd="10dp">
+                        android:paddingEnd="6dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_gm_lock"
+                            app:tint="@color/gm_text_muted" />
 
                         <EditText
                             android:id="@+id/passwordEditText"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
                             android:background="@android:color/transparent"
                             android:hint="@string/password"
                             android:inputType="textPassword"
                             android:textColor="@color/gm_text_primary"
                             android:textColorHint="@color/gm_text_muted"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
 
-                        <TextView
+                        <ImageButton
                             android:id="@+id/btnToggleLoginPassword"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
-                            android:padding="6dp"
-                            android:text="Show"
-                            android:textColor="@color/gm_accent_primary"
-                            android:textSize="12sp" />
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Show password"
+                            android:padding="10dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_gm_eye"
+                            app:tint="@color/gm_text_muted" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvLoginPasswordError"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="5dp"
                         android:textColor="@color/gm_error"
                         android:textSize="11.5sp"
                         android:visibility="gone" />
@@ -185,24 +236,27 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
-                        android:layout_marginTop="8dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/manrope_semibold"
                         android:padding="4dp"
                         android:text="@string/forgot_password"
                         android:textColor="@color/gm_accent_primary"
-                        android:textSize="12sp" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/loginButton"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="14dp"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="16dp"
                         android:background="@drawable/bg_pill_primary"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:drawableEnd="@drawable/ic_gm_arrow_right"
+                        android:drawablePadding="8dp"
+                        android:elevation="3dp"
+                        android:fontFamily="@font/manrope_semibold"
                         android:gravity="center"
-                        android:text="Sign In"
+                        android:text="Sign in"
                         android:textColor="@color/gm_pill_primary_text"
-                        android:textSize="14sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tvLoginAccountHint"
@@ -210,43 +264,74 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/bg_glass_subtle"
-                        android:padding="10dp"
+                        android:lineSpacingExtra="2dp"
+                        android:padding="11dp"
                         android:textColor="@color/gm_text_secondary"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:visibility="gone" />
                 </LinearLayout>
             </eightbitlab.com.blurview.BlurView>
 
-            <!-- Customer-only Actions (Hidden on Partner/Admin Login) -->
+            <!-- Customer-only actions -->
             <LinearLayout
                 android:id="@+id/layoutCustomerAuthExtras"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/btnGuestBrowse"
-                    android:layout_width="match_parent"
-                    android:layout_height="46dp"
-                    android:background="@drawable/bg_glass_card"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:gravity="center"
-                    android:text="Continue as Guest"
-                    android:textColor="@color/gm_text_primary"
-                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="@color/gm_border" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="10dp"
+                        android:text="or"
+                        android:textColor="@color/gm_text_muted"
+                        android:textSize="11.5sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="@color/gm_border" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnGuestBrowse"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_button_ghost"
+                    android:drawableStart="@drawable/ic_gm_explore"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:gravity="center"
+                    android:text="Browse as guest"
+                    android:textColor="@color/gm_text_primary"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
                     android:gravity="center"
                     android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="New to GetMediBD? "
+                        android:text="New to GetMediBD?"
                         android:textColor="@color/gm_text_secondary"
                         android:textSize="13sp" />
 
@@ -254,9 +339,10 @@
                         android:id="@+id/btnGoToRegister"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="@font/manrope_bold"
                         android:padding="4dp"
-                        android:text="Create Customer Account"
+                        android:text="Create account"
                         android:textColor="@color/gm_accent_primary"
                         android:textSize="13sp" />
                 </LinearLayout>

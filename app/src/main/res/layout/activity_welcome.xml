@@ -4,12 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_canvas_botanical">
-
-    <com.getmedbd.ui.components.AmbientBokehView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <ScrollView
+<ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
@@ -25,40 +20,6 @@
             android:paddingTop="14dp"
             android:paddingBottom="28dp">
 
-            <!-- Top Row: Subtle Theme Switcher -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="end|center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/btnWelcomeThemeToggle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_pill_glass"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp">
-
-                    <ImageView
-                        android:id="@+id/ivWelcomeThemeIcon"
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
-                        android:src="@drawable/ic_gm_moon"
-                        app:tint="@color/gm_accent_primary" />
-
-                    <TextView
-                        android:id="@+id/tvWelcomeThemeLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
-                        android:text="Dark Glass"
-                        android:textColor="@color/gm_text_primary"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
 
             <!-- Centered Brand Identity Header (5 consecutive taps on emblem reveal hidden Admin access) -->
             <LinearLayout
@@ -130,7 +91,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_badge_accent"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="4dp"
                     android:text="Verified Healthcare Marketplace"
@@ -141,10 +102,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:letterSpacing="-0.02"
-                    android:text="Welcome to GetMediBD"
+                    android:text="@string/welcome"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="25sp" />
 
@@ -155,13 +116,13 @@
                     android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:lineSpacingExtra="3dp"
-                    android:text="Trusted multi-vendor online pharmacy &amp; rapid medicine delivery across Bangladesh."
+                    android:text="@string/welcome_subtitle"
                     android:textColor="@color/gm_text_secondary"
                     android:textSize="12.5sp" />
             </LinearLayout>
 
-            <!-- EXACTLY FOUR VISIBLE ENTRY OPTIONS -->
-            <!-- 1. Customer Card (Primary TSX Emerald) -->
+            <!-- VISIBLE ENTRY OPTIONS (Customer sign-in includes guest option) -->
+            <!-- 1. Customer Card (Primary) -->
             <LinearLayout
                 android:id="@+id/cardRoleCustomer"
                 android:layout_width="match_parent"
@@ -196,8 +157,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
-                        android:text="Customer"
+                        android:fontFamily="@font/manrope_bold"
+                        android:text="@string/role_customer_title"
                         android:textColor="@color/gm_pill_primary_text"
                         android:textSize="15.5sp" />
 
@@ -206,7 +167,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:alpha="0.88"
-                        android:text="Order medicines, upload Rx &amp; track deliveries"
+                        android:text="@string/role_customer_subtitle"
                         android:textColor="@color/gm_pill_primary_text"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -216,61 +177,6 @@
                     android:layout_height="18dp"
                     android:src="@drawable/ic_gm_chevron_right"
                     app:tint="@color/gm_pill_primary_text" />
-            </LinearLayout>
-
-            <!-- 2. Explore as Guest Card -->
-            <LinearLayout
-                android:id="@+id/cardRoleGuest"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="11dp"
-                android:background="@drawable/bg_glass_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
-
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_badge_accent">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_gm_search"
-                        app:tint="@color/gm_accent_badge_text" />
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
-                        android:text="Explore as Guest"
-                        android:textColor="@color/gm_text_primary"
-                        android:textSize="15.5sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Browse medicines &amp; compare pharmacies freely"
-                        android:textColor="@color/gm_text_secondary"
-                        android:textSize="11.5sp" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:src="@drawable/ic_gm_chevron_right"
-                    app:tint="@color/gm_text_muted" />
             </LinearLayout>
 
             <!-- 3. Pharmacy Partner Card -->
@@ -307,8 +213,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
-                        android:text="Pharmacy"
+                        android:fontFamily="@font/manrope_bold"
+                        android:text="@string/role_pharmacy_title"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="15.5sp" />
 
@@ -316,7 +222,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Manage branch orders, stock &amp; Rx quotes"
+                        android:text="@string/role_pharmacy_subtitle"
                         android:textColor="@color/gm_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -362,8 +268,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
-                        android:text="Rider"
+                        android:fontFamily="@font/manrope_bold"
+                        android:text="@string/role_rider_title"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="15.5sp" />
 
@@ -371,7 +277,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Accept tasks, navigate pickups &amp; track earnings"
+                        android:text="@string/role_rider_subtitle"
                         android:textColor="@color/gm_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -397,9 +303,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:letterSpacing="0.08"
-                    android:text="ADMINISTRATIVE ACCESS"
+                    android:text="Administrative access"
                     android:textColor="@color/gm_text_muted"
                     android:textSize="10sp" />
 
@@ -416,7 +322,7 @@
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_glass_card"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:gravity="center"
                         android:text="Admin Login"
                         android:textColor="@color/gm_text_primary"
@@ -429,7 +335,7 @@
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_glass_card"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:gravity="center"
                         android:text="Super Admin Login"
                         android:textColor="@color/gm_accent_primary"
