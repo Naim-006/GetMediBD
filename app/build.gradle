@@ -95,8 +95,9 @@ dependencies {
     // Push notifications (Firebase Cloud Messaging)
     implementation 'com.google.firebase:firebase-messaging:24.1.2'
 
-    // Images
+    // Images & On-Device OCR (Tesseract)
     implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.7.0'
 
     // Design system: blur, physics, motion
     implementation 'com.github.Dimezis:BlurView:version-2.0.5'
