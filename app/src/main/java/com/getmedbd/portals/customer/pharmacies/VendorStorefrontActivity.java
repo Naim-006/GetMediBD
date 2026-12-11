@@ -254,7 +254,7 @@ public class VendorStorefrontActivity extends BaseActivity {
                 TextView name = new TextView(VendorStorefrontActivity.this);
                 name.setText(m.getName());
                 name.setTextSize(17f);
-                name.setTypeface(ResourcesCompat.getFont(VendorStorefrontActivity.this, R.font.cormorant_garamond_bold));
+                name.setTypeface(ResourcesCompat.getFont(VendorStorefrontActivity.this, R.font.manrope_bold));
                 name.setTextColor(ContextCompat.getColor(VendorStorefrontActivity.this, R.color.gm_text_primary));
 
                 TextView sub = new TextView(VendorStorefrontActivity.this);
@@ -268,7 +268,7 @@ public class VendorStorefrontActivity extends BaseActivity {
                 TextView add = new TextView(VendorStorefrontActivity.this);
                 add.setText("+ Add");
                 add.setTextSize(11f);
-                add.setTypeface(ResourcesCompat.getFont(VendorStorefrontActivity.this, R.font.plus_jakarta_sans_bold));
+                add.setTypeface(ResourcesCompat.getFont(VendorStorefrontActivity.this, R.font.manrope_bold));
                 add.setTextColor(ContextCompat.getColor(VendorStorefrontActivity.this, R.color.gm_pill_primary_text));
                 add.setBackgroundResource(R.drawable.bg_pill_primary);
                 add.setPadding(Math.round(14 * d), Math.round(8 * d), Math.round(14 * d), Math.round(8 * d));
