@@ -79,13 +79,23 @@ public class ReportsFragment extends Fragment {
                     true));
         } else {
             card.addView(PortalUiHelper.body(requireContext(),
-                    "Active Dhaka Customers: " + repo.getCustomers().size() + " demo cohorts"
-                            + "\nRepeat Rx Refill Rate: 61%\nTop Zones: Mirpur 10, Dhanmondi 27, Gulshan 2",
+                    "Registered Customers: " + repo.getCustomers().size()
+                            + "\nActive Delivery Zones: Dhaka Metro",
                     true));
         }
         card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
-                PortalUiHelper.pillButton(requireContext(), "Export CSV Snapshot (Demo)", true, v ->
-                        Toast.makeText(requireContext(), "Exported " + reportType + " CSV report (Demo)", Toast.LENGTH_SHORT).show())));
+                PortalUiHelper.pillButton(requireContext(), "Share Report Summary", true, v -> {
+                    android.content.Intent share = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(android.content.Intent.EXTRA_SUBJECT, "GetMediBD " + reportType + " Report");
+                    share.putExtra(android.content.Intent.EXTRA_TEXT,
+                            "GetMediBD " + reportType + " Snapshot\nOrders: " + repo.getOrders().size()
+                                    + "\nVerified Pharmacies: " + repo.getPharmacies().size()
+                                    + "\nPending KYC: " + repo.getPendingPharmacies().size()
+                                    + "\nRegistered Riders: " + repo.getRiders().size()
+                                    + "\nCustomers: " + repo.getCustomers().size());
+                    startActivity(android.content.Intent.createChooser(share, "Share " + reportType + " Report"));
+                })));
         root.addView(card);
     }
 }

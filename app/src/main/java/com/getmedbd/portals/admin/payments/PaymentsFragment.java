@@ -81,9 +81,6 @@ public class PaymentsFragment extends Fragment implements DemoEcosystemRepositor
                     PortalUiHelper.statusBadge(requireContext(), o.getPaymentMethod(), "COD".equalsIgnoreCase(o.getPaymentMethod()) ? "warn" : "accent")));
             card.addView(PortalUiHelper.body(requireContext(),
                     o.getPharmacyName() + " · Order State: " + o.getStatus(), true));
-            card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
-                    PortalUiHelper.pillButton(requireContext(), "Verify Settlement", true, v ->
-                            Toast.makeText(requireContext(), "Marked #" + o.getId() + " reconciled (Demo)", Toast.LENGTH_SHORT).show())));
             root.addView(card);
         }
     }

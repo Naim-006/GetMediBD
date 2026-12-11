@@ -153,14 +153,58 @@ public class AdminPharmaciesFragment extends Fragment implements DemoEcosystemRe
     }
 
     private void showDocsDialog(@NonNull Pharmacy p) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("KYC Documents · " + p.getName())
-                .setMessage("1. DGDA Retail Drug License: " + p.getDgdaLicense() + " [VERIFIED SCAN]\n"
-                        + "2. Responsible Pharmacist PCB: " + p.getPharmacistReg() + " [GRADE-A MATCH]\n"
-                        + "3. Cold-Chain Unit (2°C–8°C): " + (p.isColdChainCapable() ? "Equipped & Audited" : "Not Equipped") + "\n"
-                        + "4. Branch Address: " + p.getAddress())
-                .setPositiveButton("Close", null)
-                .show();
+        if (!AppRuntimeConfig.isProductionMode()) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("KYC Documents · " + p.getName())
+                    .setMessage("DGDA License: " + p.getDgdaLicense() + "\nPCB Reg: " + p.getPharmacistReg()
+                            + "\nCold-Chain: " + (p.isColdChainCapable() ? "Equipped" : "Standard")
+                            + "\nAddress: " + p.getAddress())
+                    .setPositiveButton("Close", null)
+                    .show();
+            return;
+        }
+        Toast.makeText(requireContext(), "Fetching uploaded KYC documents...", Toast.LENGTH_SHORT).show();
+        RepositoryProvider.governance(requireContext()).fetchVerificationDocuments(p.getId(), res -> {
+            if (!isAdded()) return;
+            if (res.status == ServiceResult.Status.LOADING) return;
+            if (!res.isSuccess() || res.data == null) {
+                Toast.makeText(requireContext(), res.errorMessage != null ? res.errorMessage : "Unable to load docs.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (res.data.isEmpty()) {
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("KYC Details · " + p.getName())
+                        .setMessage("DGDA License: " + p.getDgdaLicense()
+                                + "\nPCB Reg: " + p.getPharmacistReg()
+                                + "\nAddress: " + p.getAddress()
+                                + "\n\nNo private storage files attached yet.")
+                        .setPositiveButton("Close", null)
+                        .show();
+                return;
+            }
+            String[] labels = new String[res.data.size()];
+            for (int i = 0; i < res.data.size(); i++) {
+                com.getmedbd.db.remote.supabase.SupabaseDataModels.VerificationDocDto d = res.data.get(i);
+                labels[i] = d.docType + " (" + d.mimeType + ") · Tap to open";
+            }
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Uploaded KYC Files · " + p.getName())
+                    .setItems(labels, (dialog, which) -> {
+                        com.getmedbd.db.remote.supabase.SupabaseDataModels.VerificationDocDto chosen = res.data.get(which);
+                        RepositoryProvider.storage(requireContext()).createSignedDownloadUrl(
+                                chosen.bucketId, chosen.storagePath, 300,
+                                urlRes -> {
+                                    if (!isAdded() || urlRes.status == ServiceResult.Status.LOADING) return;
+                                    if (urlRes.isSuccess() && urlRes.data != null) {
+                                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(urlRes.data)));
+                                    } else {
+                                        Toast.makeText(requireContext(), urlRes.errorMessage != null ? urlRes.errorMessage : "Signed URL failed.", Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                    })
+                    .setNegativeButton("Close", null)
+                    .show();
+        });
     }
 
     private void confirmApproval(@NonNull DemoEcosystemRepository repo, @NonNull Pharmacy p, boolean approve) {
@@ -204,7 +248,21 @@ public class AdminPharmaciesFragment extends Fragment implements DemoEcosystemRe
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle((suspend ? "Suspend " : "Reinstate ") + p.getName() + "?")
                 .setMessage(suspend ? "Customers will see this branch as temporarily closed." : "Restore active verified status.")
-                .setPositiveButton("Confirm", (d, w) -> repo.setPharmacySuspended(p, suspend))
+                .setPositiveButton("Confirm", (d, w) -> {
+                    if (AppRuntimeConfig.isProductionMode()) {
+                        RepositoryProvider.governance(requireContext()).setPharmacySuspendedLive(
+                                p.getId(), suspend, res -> {
+                                    if (res.status == ServiceResult.Status.LOADING) return;
+                                    if (res.isSuccess()) {
+                                        Toast.makeText(requireContext(), (suspend ? "Suspended " : "Reinstated ") + p.getName(), Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(requireContext(), res.errorMessage != null ? res.errorMessage : "Update failed.", Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                    } else {
+                        repo.setPharmacySuspended(p, suspend);
+                    }
+                })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
