@@ -10,8 +10,11 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.core.contracts.PrescriptionContract;
 import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.demo.DemoModels;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
 import com.getmedbd.ui.components.PortalUiHelper;
 
 /**
@@ -71,13 +74,28 @@ public class AdminPrescriptionsFragment extends Fragment implements DemoEcosyste
                     true));
 
             card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
-                    PortalUiHelper.pillButton(requireContext(), "Audit Approve", true, v -> {
-                        repo.reviewPrescription(rx.id, "Verified", "Verified in Admin Rx Compliance Audit.");
-                        Toast.makeText(requireContext(), "Verified #" + rx.id, Toast.LENGTH_SHORT).show();
-                    }),
+                    PortalUiHelper.pillButton(requireContext(), "Audit Approve", true, v ->
+                            pushAuditDecision(repo, rx.id, "Verified", "Verified in Admin Rx Compliance Audit.")),
                     PortalUiHelper.pillButton(requireContext(), "Flag / Reject", false, v ->
-                            repo.reviewPrescription(rx.id, "Rejected", "Flagged for manual BMDC review by Admin."))));
+                            pushAuditDecision(repo, rx.id, "Rejected", "Flagged for manual BMDC review by Admin."))));
             root.addView(card);
         }
+    }
+
+    private void pushAuditDecision(@NonNull DemoEcosystemRepository repo, @NonNull String rxId, @NonNull String decision, @NonNull String notes) {
+        if (AppRuntimeConfig.isProductionMode()) {
+            RepositoryProvider.prescriptions(requireContext()).updatePrescriptionReview(rxId, decision, notes,
+                    new PrescriptionContract.Callback<Boolean>() {
+                        @Override public void onSuccess(@NonNull Boolean data) {
+                            Toast.makeText(requireContext(), decision + " #" + rxId, Toast.LENGTH_SHORT).show();
+                        }
+                        @Override public void onError(@NonNull String message) {
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                        }
+                    });
+            return;
+        }
+        repo.reviewPrescription(rxId, decision, notes);
+        Toast.makeText(requireContext(), decision + " #" + rxId, Toast.LENGTH_SHORT).show();
     }
 }

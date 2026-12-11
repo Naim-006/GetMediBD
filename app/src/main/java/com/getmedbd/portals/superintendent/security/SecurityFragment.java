@@ -72,19 +72,25 @@ public class SecurityFragment extends Fragment implements DemoEcosystemRepositor
         root.addView(maint);
 
         // Feature Flags
+        com.getmedbd.core.session.CurrentSession sess =
+                com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext()).getSession();
+        String actor = (sess != null && !sess.getFullName().isEmpty()) ? sess.getFullName() : "SuperAdmin";
+
         LinearLayout flags = PortalUiHelper.glassCard(requireContext(), false);
-        flags.addView(PortalUiHelper.cardTitle(requireContext(), "Runtime Feature Flags (Demo)"));
+        flags.addView(PortalUiHelper.cardTitle(requireContext(), "Runtime Feature Flags"));
         flags.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
-                PortalUiHelper.pillButton(requireContext(), "AI OCR Sim: " + (ps.aiOcrSimulationEnabled ? "ON" : "OFF"),
+                PortalUiHelper.pillButton(requireContext(), "Gemini AI OCR: " + (ps.aiOcrSimulationEnabled ? "ON" : "OFF"),
                         ps.aiOcrSimulationEnabled, v -> {
                             ps.aiOcrSimulationEnabled = !ps.aiOcrSimulationEnabled;
-                            repo.logAudit("SuperAdmin", "Asha", "AI OCR Flag -> " + ps.aiOcrSimulationEnabled);
+                            repo.logAudit("SuperAdmin", actor, "Gemini AI OCR Flag -> " + ps.aiOcrSimulationEnabled);
+                            com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertAuditEvent(requireContext(), "SuperAdmin", actor, "Gemini AI OCR Flag -> " + ps.aiOcrSimulationEnabled);
                             repo.savePlatformSettingsChange();
                         }),
                 PortalUiHelper.pillButton(requireContext(), "Cold-Chain Routing: " + (ps.coldChainRouting ? "ON" : "OFF"),
                         ps.coldChainRouting, v -> {
                             ps.coldChainRouting = !ps.coldChainRouting;
-                            repo.logAudit("SuperAdmin", "Asha", "Cold-Chain Flag -> " + ps.coldChainRouting);
+                            repo.logAudit("SuperAdmin", actor, "Cold-Chain Flag -> " + ps.coldChainRouting);
+                            com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertAuditEvent(requireContext(), "SuperAdmin", actor, "Cold-Chain Flag -> " + ps.coldChainRouting);
                             repo.savePlatformSettingsChange();
                         })));
         root.addView(flags);
@@ -93,10 +99,10 @@ public class SecurityFragment extends Fragment implements DemoEcosystemRepositor
         LinearLayout sec = PortalUiHelper.glassCard(requireContext(), false);
         sec.addView(PortalUiHelper.cardTitle(requireContext(), "Security Posture & Legal Governance"));
         sec.addView(PortalUiHelper.body(requireContext(),
-                "• Auth Mode: Frontend Demo Sandbox (no live credentials transmitted)\n"
-                        + "• Failed OTP Rate-Limit Triggers (24h): 0 blocked IPs\n"
+                "• Auth Mode: Live Supabase Auth + Keystore AES-GCM\n"
+                        + "• Active SuperAdmin: " + actor + "\n"
                         + "• DGDA Prescription Audit Retention: 7 Years Policy Active\n"
-                        + "• SuperAdmin Owner: Asha · Role Level 5",
+                        + "• RLS Isolation: Enforced on all portal tables",
                 true));
         root.addView(sec);
     }
@@ -109,7 +115,11 @@ public class SecurityFragment extends Fragment implements DemoEcosystemRepositor
                         : "Maintenance banner will be dismissed across all portals.")
                 .setPositiveButton("Confirm", (d, w) -> {
                     ps.maintenanceMode = next;
-                    repo.logAudit("SuperAdmin", "Asha (SuperAdmin)", "Maintenance Mode -> " + next);
+                    com.getmedbd.core.session.CurrentSession sess =
+                            com.getmedbd.core.auth.AuthSessionManager.getInstance(requireContext()).getSession();
+                    String actor = (sess != null && !sess.getFullName().isEmpty()) ? sess.getFullName() : "SuperAdmin";
+                    repo.logAudit("SuperAdmin", actor, "Maintenance Mode -> " + next);
+                    com.getmedbd.db.remote.supabase.SupabaseLiveSync.insertAuditEvent(requireContext(), "SuperAdmin", actor, "Maintenance Mode -> " + next);
                     repo.savePlatformSettingsChange();
                     Toast.makeText(requireContext(), "Maintenance Mode " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
                 })

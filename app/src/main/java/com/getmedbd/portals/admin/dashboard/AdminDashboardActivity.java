@@ -46,19 +46,30 @@ public class AdminDashboardActivity extends BaseActivity {
         GlassMotionHelper.applyTopStatusInsets(binding.adminHeaderContainer, 4);
         GlassMotionHelper.applyBottomDockInsets(binding.adminBottomDock, 8);
         GlassMotionHelper.setupBlur(binding.adminDockBlur, binding.adminBlurTarget, this, 18f);
-        GlassMotionHelper.attachSpringPress(binding.btnAdminThemeToggle);
-        boolean dark = com.getmedbd.core.theme.ThemeManager.isDarkBotanical(this);
-        binding.btnAdminThemeToggle.setImageResource(dark ? R.drawable.ic_gm_sun : R.drawable.ic_gm_moon);
-        binding.btnAdminThemeToggle.setOnClickListener(v -> {
-            com.getmedbd.core.theme.ThemeManager.toggleTheme(this);
-            recreate();
-        });
+        GlassMotionHelper.attachSpringPress(binding.btnAdminMenu);
+        binding.btnAdminMenu.setOnClickListener(v ->
+                binding.adminDrawer.openDrawer(androidx.core.view.GravityCompat.START));
 
         if (savedInstanceState != null) {
             selectedIdx = savedInstanceState.getInt("admin_tab", 0);
         }
         renderDock();
+        renderDrawer();
         switchToTab(selectedIdx, false);
+
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (binding.adminDrawer.isDrawerOpen(androidx.core.view.GravityCompat.START)) {
+                    binding.adminDrawer.closeDrawer(androidx.core.view.GravityCompat.START);
+                } else if (selectedIdx != 0) {
+                    switchToTab(0, true);
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     @Override
@@ -76,9 +87,49 @@ public class AdminDashboardActivity extends BaseActivity {
                 idx -> switchToTab(idx, true));
     }
 
+    private void renderDrawer() {
+        com.getmedbd.core.session.CurrentSession sess =
+                com.getmedbd.core.auth.AuthSessionManager.getInstance(this).getSession();
+        String actor = (sess != null && !sess.getFullName().isEmpty()) ? sess.getFullName() : "Operations Admin";
+        String meta = (sess != null && !sess.getEmail().isEmpty()) ? sess.getEmail() : "Marketplace Operations";
+        java.util.List<PortalUiHelper.DrawerItem> items = java.util.Arrays.asList(
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_home, "Operations Overview", selectedIdx == 0, () -> {
+                    binding.adminDrawer.closeDrawers();
+                    switchToTab(0, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_orders, "Live Orders & Dispatch", selectedIdx == 1, () -> {
+                    binding.adminDrawer.closeDrawers();
+                    switchToTab(1, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_shield_check, "Pharmacy & Rider KYC", selectedIdx == 2, () -> {
+                    binding.adminDrawer.closeDrawers();
+                    switchToTab(2, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_wallet, "Catalog & Settlements", selectedIdx == 3, () -> {
+                    binding.adminDrawer.closeDrawers();
+                    switchToTab(3, true);
+                }),
+                new PortalUiHelper.DrawerItem(R.drawable.ic_gm_bell, "Support, Rx & Reports", selectedIdx == 4, () -> {
+                    binding.adminDrawer.closeDrawers();
+                    switchToTab(4, true);
+                })
+        );
+        PortalUiHelper.renderDrawerContent(this, binding.adminDrawerContainer,
+                "ADMIN PORTAL", actor, meta, items,
+                () -> {
+                    com.getmedbd.core.theme.ThemeManager.toggleTheme(this);
+                    recreate();
+                },
+                () -> {
+                    com.getmedbd.core.auth.AuthSessionManager.getInstance(this).signOut(false);
+                    com.getmedbd.core.navigation.NavigationCoordinator.routeToWelcome(this);
+                });
+    }
+
     private void switchToTab(int idx, boolean animate) {
         selectedIdx = idx;
         renderDock();
+        renderDrawer();
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction tx = fm.beginTransaction();
         if (animate) tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out);
