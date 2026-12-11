@@ -2,6 +2,7 @@ package com.getmedbd.db.demo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
 import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.models.Delivery;
 import com.getmedbd.db.models.Medicine;
@@ -71,6 +72,39 @@ public final class DemoEcosystemRepository {
     private String preferredPayment = "bKash";
 
     private DemoEcosystemRepository() {
+        currentCustomer = makeUser("", "Guest Visitor", "", "", "Mirpur 10, Dhaka", "customer");
+        if (AppRuntimeConfig.isDemoMode()) {
+            seedAllDemoData();
+        }
+    }
+
+    public synchronized void resetForDemoTest() {
+        clearAllLists();
+        seedAllDemoData();
+    }
+
+    private void clearAllLists() {
+        pharmacies.clear();
+        pendingPharmacies.clear();
+        medicines.clear();
+        cartItems.clear();
+        savedForLater.clear();
+        orders.clear();
+        prescriptions.clear();
+        addresses.clear();
+        coupons.clear();
+        campaigns.clear();
+        notifications.clear();
+        reviews.clear();
+        disputes.clear();
+        riders.clear();
+        admins.clear();
+        pharmacyStaff.clear();
+        auditLogs.clear();
+        customers.clear();
+    }
+
+    private void seedAllDemoData() {
         seedUsers();
         seedPharmacies();
         seedMedicines();
@@ -112,10 +146,12 @@ public final class DemoEcosystemRepository {
             @Nullable List<DemoModels.DemoPrescription> remotePrescriptions,
             @Nullable List<DemoModels.DisputeTicket> remoteDisputes,
             @Nullable List<DemoModels.RiderApplicant> remoteRiders,
-            @Nullable List<DemoModels.AuditEvent> remoteAudits
+            @Nullable List<DemoModels.AuditEvent> remoteAudits,
+            @Nullable List<User> remoteCustomers,
+            @Nullable List<DemoModels.NotificationItem> remoteNotifications
     ) {
         boolean changed = false;
-        if (remotePharmacies != null && !remotePharmacies.isEmpty()) {
+        if (remotePharmacies != null) {
             pharmacies.clear();
             pharmacies.addAll(remotePharmacies);
             changed = true;
@@ -125,12 +161,12 @@ public final class DemoEcosystemRepository {
             pendingPharmacies.addAll(remotePendingPharmacies);
             changed = true;
         }
-        if (remoteMedicines != null && !remoteMedicines.isEmpty()) {
+        if (remoteMedicines != null) {
             medicines.clear();
             medicines.addAll(remoteMedicines);
             changed = true;
         }
-        if (remoteReviews != null && !remoteReviews.isEmpty()) {
+        if (remoteReviews != null) {
             reviews.clear();
             reviews.addAll(remoteReviews);
             changed = true;
@@ -164,19 +200,29 @@ public final class DemoEcosystemRepository {
             prescriptions.addAll(remotePrescriptions);
             changed = true;
         }
-        if (remoteDisputes != null && !remoteDisputes.isEmpty()) {
+        if (remoteDisputes != null) {
             disputes.clear();
             disputes.addAll(remoteDisputes);
             changed = true;
         }
-        if (remoteRiders != null && !remoteRiders.isEmpty()) {
+        if (remoteRiders != null) {
             riders.clear();
             riders.addAll(remoteRiders);
             changed = true;
         }
-        if (remoteAudits != null && !remoteAudits.isEmpty()) {
+        if (remoteAudits != null) {
             auditLogs.clear();
             auditLogs.addAll(remoteAudits);
+            changed = true;
+        }
+        if (remoteCustomers != null) {
+            customers.clear();
+            customers.addAll(remoteCustomers);
+            changed = true;
+        }
+        if (remoteNotifications != null) {
+            notifications.clear();
+            notifications.addAll(remoteNotifications);
             changed = true;
         }
         if (changed) notifyUpdated();
@@ -1028,6 +1074,20 @@ public final class DemoEcosystemRepository {
         if (!preserveGuestCart) {
             cartItems.clear();
             savedForLater.clear();
+        }
+        if (AppRuntimeConfig.isProductionMode()) {
+            pendingPharmacies.clear();
+            orders.clear();
+            prescriptions.clear();
+            addresses.clear();
+            notifications.clear();
+            disputes.clear();
+            riders.clear();
+            admins.clear();
+            pharmacyStaff.clear();
+            auditLogs.clear();
+            customers.clear();
+            com.getmedbd.portals.rider.data.RiderRepository.getInstance().clearForProductionSession();
         }
         refreshFromRemote(true);
         notifyUpdated();

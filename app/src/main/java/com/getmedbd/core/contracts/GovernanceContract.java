@@ -3,6 +3,7 @@ package com.getmedbd.core.contracts;
 import androidx.annotation.NonNull;
 import com.getmedbd.db.demo.DemoModels;
 import com.getmedbd.db.models.Pharmacy;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.VerificationDocDto;
 import java.util.List;
 
 /**
@@ -35,6 +36,34 @@ public interface GovernanceContract {
             @NonNull String entityId,
             boolean approved,
             @NonNull String note,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    );
+
+    void fetchVerificationDocuments(
+            @NonNull String entityId,
+            @NonNull ServiceResult.Listener<List<VerificationDocDto>> listener
+    );
+
+    void setPharmacySuspendedLive(
+            @NonNull String pharmacyId,
+            boolean suspend,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    );
+
+    void setCustomerAccountStatusLive(
+            @NonNull String userId,
+            @NonNull String status,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    );
+
+    void resolveSupportTicketLive(
+            @NonNull String ticketId,
+            @NonNull String resolution,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    );
+
+    void deleteReviewLive(
+            @NonNull String reviewId,
             @NonNull ServiceResult.Listener<Boolean> listener
     );
 }

@@ -15,14 +15,17 @@ import com.getmedbd.db.models.Delivery;
 import com.getmedbd.db.models.Medicine;
 import com.getmedbd.db.models.Order;
 import com.getmedbd.db.models.Pharmacy;
+import com.getmedbd.db.models.User;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.AddressDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.AuditEventDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.DeliveryDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.MedicineDto;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.NotificationDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.OrderDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PharmacyDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PlatformSettingsDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PrescriptionDto;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.ProfileDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.ReviewDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.RiderApplicantDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.TicketDto;
@@ -75,17 +78,20 @@ public final class SupabaseLiveSync {
     private static void performFullSync(@NonNull Context appCtx) {
         SupabaseDataApi api = SupabaseAccessService.getInstance().dataApi();
 
-        // 1) Public catalog & governance rules (accessible to Guest & Authenticated)
-        List<PharmacyDto> phDtos = safeBody(api.getPharmacies("*", "id.asc"));
+        AuthSessionManager authMgr = AuthSessionManager.getInstance(appCtx);
+        String accessToken = authMgr.getValidAccessTokenSync(true);
+        CurrentSession session = authMgr.getOnboardingOrActiveSession();
+        String bearer = (accessToken != null && !accessToken.isEmpty()) ? SupabaseAccessService.bearer(accessToken) : null;
+
+        // 1) Catalog & governance rules (passes bearer when authenticated so Admins/Owners see pending pharmacies)
+        List<PharmacyDto> phDtos = safeBody(api.getPharmacies(bearer, "*", "id.asc"));
         List<MedicineDto> medDtos = safeBody(api.getMedicines("*", "id.asc"));
         List<ReviewDto> revDtos = safeBody(api.getReviews("*", "created_at.desc"));
-        List<PlatformSettingsDto> psDtos = safeBody(api.getPlatformSettings("*", 1));
+        List<PlatformSettingsDto> psDtos = safeBody(api.getPlatformSettings(
+                "id,commission_pct,express_delivery_fee,cold_chain_surcharge,cold_chain_routing,"
+                        + "ai_ocr_simulation_enabled,cod_enabled,maintenance_mode,ocr_model", 1));
 
         // 2) Authenticated user/role-scoped operational tables
-        CurrentSession session = AuthSessionManager.getInstance(appCtx).getSession();
-        String accessToken = (session != null && !session.isGuest() && !session.isExpired(System.currentTimeMillis()))
-                ? session.getAccessToken() : null;
-
         List<AddressDto> addrDtos = null;
         List<OrderDto> orderDtos = null;
         List<PrescriptionDto> rxDtos = null;
@@ -93,9 +99,11 @@ public final class SupabaseLiveSync {
         List<TicketDto> ticketDtos = null;
         List<RiderApplicantDto> riderDtos = null;
         List<AuditEventDto> auditDtos = null;
+        List<ProfileDto> profileDtos = null;
+        List<NotificationDto> notifDtos = null;
+        List<SupabaseDataModels.UserRoleRowDto> roleDtos = null;
 
-        if (accessToken != null && !accessToken.isEmpty()) {
-            String bearer = SupabaseAccessService.bearer(accessToken);
+        if (bearer != null) {
             addrDtos = safeBody(api.getAddresses(bearer, "*", "created_at.desc"));
             orderDtos = safeBody(api.getOrders(bearer, "*", "created_at.desc"));
             rxDtos = safeBody(api.getPrescriptions(bearer, "*", "created_at.desc"));
@@ -103,15 +111,18 @@ public final class SupabaseLiveSync {
             ticketDtos = safeBody(api.getTickets(bearer, "*", "created_at.desc"));
             riderDtos = safeBody(api.getRiderApplicants(bearer, "*", "created_at.desc"));
             auditDtos = safeBody(api.getAuditEvents(bearer, "*", "created_at.desc", 50));
+            profileDtos = safeBody(api.getProfiles(bearer, "*", "created_at.desc"));
+            notifDtos = safeBody(api.getNotifications(bearer, "*", "created_at.desc"));
+            roleDtos = safeBody(api.getUserRoles(bearer, "*"));
         }
 
-        final List<Pharmacy> verifiedPh = new ArrayList<>();
-        final List<Pharmacy> pendingPh = new ArrayList<>();
-        if (phDtos != null && !phDtos.isEmpty()) {
+        final List<Pharmacy> verifiedPh = phDtos != null ? new ArrayList<>() : null;
+        final List<Pharmacy> pendingPh = phDtos != null ? new ArrayList<>() : null;
+        if (phDtos != null) {
             for (PharmacyDto dto : phDtos) {
                 Pharmacy ph = toPharmacy(dto);
                 String st = dto.status != null ? dto.status : (ph.isVerified() ? "Verified" : "Pending Review");
-                if ("Pending Review".equalsIgnoreCase(st)) {
+                if ("Pending Review".equalsIgnoreCase(st) || "Action Required".equalsIgnoreCase(st)) {
                     pendingPh.add(ph);
                 } else if (!"Rejected".equalsIgnoreCase(st)) {
                     verifiedPh.add(ph);
@@ -119,7 +130,7 @@ public final class SupabaseLiveSync {
             }
         }
 
-        final List<Medicine> meds = medDtos != null && !medDtos.isEmpty() ? mapMedicines(medDtos) : null;
+        final List<Medicine> meds = medDtos != null ? mapMedicines(medDtos) : null;
         final List<DemoModels.ReviewItem> reviews = revDtos != null ? mapReviews(revDtos) : null;
         final DemoModels.PlatformSettings settings = (psDtos != null && !psDtos.isEmpty()) ? toSettings(psDtos.get(0)) : null;
         final List<DemoModels.DeliveryAddress> addresses = addrDtos != null ? mapAddresses(addrDtos) : null;
@@ -128,14 +139,18 @@ public final class SupabaseLiveSync {
         final List<DemoModels.DisputeTicket> tickets = ticketDtos != null ? mapTickets(ticketDtos) : null;
         final List<DemoModels.RiderApplicant> riders = riderDtos != null ? mapRiders(riderDtos) : null;
         final List<DemoModels.AuditEvent> audits = auditDtos != null ? mapAudits(auditDtos) : null;
+        final List<User> customers = profileDtos != null ? mapCustomers(profileDtos) : null;
+        final List<DemoModels.NotificationItem> notifications = notifDtos != null ? mapNotifications(notifDtos) : null;
+        final List<DemoModels.AdminAccount> remoteAdmins = (roleDtos != null && profileDtos != null)
+                ? mapAdmins(roleDtos, profileDtos) : null;
         final List<Delivery> deliveries = delDtos != null ? mapDeliveries(delDtos) : null;
         final String currentRiderId = session != null ? session.getScopedEntityId() : null;
 
         new Handler(Looper.getMainLooper()).post(() -> {
             DemoEcosystemRepository repo = DemoEcosystemRepository.getInstance();
             repo.applyRemoteSnapshot(
-                    verifiedPh.isEmpty() && pendingPh.isEmpty() ? null : verifiedPh,
-                    verifiedPh.isEmpty() && pendingPh.isEmpty() ? null : pendingPh,
+                    verifiedPh,
+                    pendingPh,
                     meds,
                     reviews,
                     settings,
@@ -144,8 +159,15 @@ public final class SupabaseLiveSync {
                     prescriptions,
                     tickets,
                     riders,
-                    audits
+                    audits,
+                    customers,
+                    notifications
             );
+            if (remoteAdmins != null) {
+                repo.getAdmins().clear();
+                repo.getAdmins().addAll(remoteAdmins);
+                repo.notifyExternalChange();
+            }
             if (deliveries != null) {
                 RiderRepository.getInstance().applyRemoteDeliveries(deliveries, currentRiderId);
                 repo.notifyExternalChange();
@@ -254,8 +276,11 @@ public final class SupabaseLiveSync {
         if (auth == null) return;
         Map<String, Object> body = new HashMap<>();
         body.put("status", status);
-        EXECUTOR.execute(() -> execVoid(SupabaseAccessService.getInstance().dataApi()
-                .patchRiderApplicant(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + riderId, body)));
+        EXECUTOR.execute(() -> {
+            SupabaseDataApi api = SupabaseAccessService.getInstance().dataApi();
+            execVoid(api.patchRiderApplicant(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + riderId, body));
+            execVoid(api.patchRider(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + riderId, body));
+        });
     }
 
     public static void patchTicketStatus(@Nullable Context context, @NonNull String ticketId, @NonNull String status) {
@@ -265,6 +290,142 @@ public final class SupabaseLiveSync {
         body.put("status", status);
         EXECUTOR.execute(() -> execVoid(SupabaseAccessService.getInstance().dataApi()
                 .patchTicket(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + ticketId, body)));
+    }
+
+    public static void insertTicketLive(
+            @Nullable Context context,
+            @NonNull DemoModels.DisputeTicket t,
+            @Nullable com.getmedbd.core.contracts.ServiceResult.Listener<Boolean> listener
+    ) {
+        AuthPair auth = resolveAuth(context);
+        if (auth == null) {
+            postBool(listener, com.getmedbd.core.contracts.ServiceResult.error("Sign in with a verified account to submit a ticket."));
+            return;
+        }
+        TicketDto dto = new TicketDto();
+        dto.id = t.id;
+        dto.userId = auth.userId;
+        dto.orderId = t.orderId != null ? t.orderId : "";
+        dto.customerName = t.customerName != null ? t.customerName : "Customer";
+        dto.subject = t.issue != null ? t.issue : "Support inquiry";
+        dto.status = t.status != null ? t.status : "Open";
+        dto.priority = t.severity != null ? t.severity : "Normal";
+        EXECUTOR.execute(() -> {
+            try {
+                Response<Void> resp = SupabaseAccessService.getInstance().dataApi()
+                        .insertTicket(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, dto)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    postBool(listener, com.getmedbd.core.contracts.ServiceResult.error("Ticket submit failed (HTTP " + resp.code() + ")"));
+                    return;
+                }
+                if (context != null) syncAllAsync(context, true);
+                postBool(listener, com.getmedbd.core.contracts.ServiceResult.success(true));
+            } catch (Exception e) {
+                postBool(listener, com.getmedbd.core.contracts.ServiceResult.error(e.getMessage() != null ? e.getMessage() : "Network error"));
+            }
+        });
+    }
+
+    public static void markNotificationRead(@Nullable Context context, @Nullable String notificationId) {
+        AuthPair auth = resolveAuth(context);
+        if (auth == null) return;
+        Map<String, Object> body = new HashMap<>();
+        body.put("is_read", true);
+        String idFilter = notificationId != null && !notificationId.isEmpty()
+                ? "eq." + notificationId
+                : "neq.00000000-0000-0000-0000-000000000000";
+        EXECUTOR.execute(() -> execVoid(SupabaseAccessService.getInstance().dataApi()
+                .patchNotification(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, idFilter, "eq." + auth.userId, body)));
+    }
+
+    public static void patchCustomerProfileLive(
+            @Nullable Context context,
+            @NonNull String fullName,
+            @Nullable String phoneE164,
+            @Nullable String defaultArea,
+            @Nullable com.getmedbd.core.contracts.ServiceResult.Listener<Boolean> listener
+    ) {
+        AuthPair auth = resolveAuth(context);
+        if (auth == null) {
+            postBool(listener, com.getmedbd.core.contracts.ServiceResult.error("Sign in to save profile changes."));
+            return;
+        }
+        Map<String, Object> body = new HashMap<>();
+        body.put("full_name", fullName);
+        if (phoneE164 != null && !phoneE164.trim().isEmpty()) {
+            body.put("phone_e164", phoneE164.trim());
+        }
+        if (defaultArea != null && !defaultArea.trim().isEmpty()) {
+            body.put("default_area", defaultArea.trim());
+        }
+        EXECUTOR.execute(() -> {
+            try {
+                Response<Void> resp = SupabaseAccessService.getInstance().dataApi()
+                        .patchProfile(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + auth.userId, body)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    postBool(listener, com.getmedbd.core.contracts.ServiceResult.error("Profile update failed (HTTP " + resp.code() + ")"));
+                    return;
+                }
+                if (context != null) syncAllAsync(context, true);
+                postBool(listener, com.getmedbd.core.contracts.ServiceResult.success(true));
+            } catch (Exception e) {
+                postBool(listener, com.getmedbd.core.contracts.ServiceResult.error(e.getMessage() != null ? e.getMessage() : "Network error"));
+            }
+        });
+    }
+
+    public static void insertReviewLive(
+            @Nullable Context context,
+            @NonNull DemoModels.ReviewItem r,
+            @Nullable com.getmedbd.core.contracts.ServiceResult.Listener<Boolean> listener
+    ) {
+        AuthPair auth = resolveAuth(context);
+        if (auth == null) {
+            postBool(listener, com.getmedbd.core.contracts.ServiceResult.error("Sign in to publish a review."));
+            return;
+        }
+        ReviewDto dto = new ReviewDto();
+        dto.id = r.id;
+        dto.userId = auth.userId;
+        dto.targetId = r.targetId;
+        dto.authorName = r.author;
+        dto.rating = r.rating;
+        dto.comment = r.comment;
+        dto.createdAtLabel = r.date;
+        dto.pharmacyReply = r.pharmacyReply != null ? r.pharmacyReply : "";
+        EXECUTOR.execute(() -> {
+            try {
+                Response<Void> resp = SupabaseAccessService.getInstance().dataApi()
+                        .insertReview(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, dto)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    postBool(listener, com.getmedbd.core.contracts.ServiceResult.error("Review failed (HTTP " + resp.code() + ")"));
+                    return;
+                }
+                if (context != null) syncAllAsync(context, true);
+                postBool(listener, com.getmedbd.core.contracts.ServiceResult.success(true));
+            } catch (Exception e) {
+                postBool(listener, com.getmedbd.core.contracts.ServiceResult.error(e.getMessage() != null ? e.getMessage() : "Network error"));
+            }
+        });
+    }
+
+    private static void postBool(
+            @Nullable com.getmedbd.core.contracts.ServiceResult.Listener<Boolean> listener,
+            @NonNull com.getmedbd.core.contracts.ServiceResult<Boolean> result
+    ) {
+        if (listener == null) return;
+        try {
+            Looper main = Looper.getMainLooper();
+            if (main != null) {
+                new Handler(main).post(() -> listener.onResult(result));
+                return;
+            }
+        } catch (RuntimeException ignored) {
+        }
+        listener.onResult(result);
     }
 
     public static void upsertDelivery(@Nullable Context context, @NonNull Delivery d, @NonNull String pharmacyId) {
@@ -338,6 +499,7 @@ public final class SupabaseLiveSync {
         body.put("ai_ocr_simulation_enabled", ps.aiOcrSimulationEnabled);
         body.put("cod_enabled", ps.codEnabled);
         body.put("maintenance_mode", ps.maintenanceMode);
+        body.put("ocr_model", ps.ocrModel != null && !ps.ocrModel.trim().isEmpty() ? ps.ocrModel.trim() : "gemini-3.5-flash-lite");
         EXECUTOR.execute(() -> execVoid(SupabaseAccessService.getInstance().dataApi()
                 .patchPlatformSettings(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq.1", body)));
     }
@@ -624,6 +786,7 @@ public final class SupabaseLiveSync {
         ps.aiOcrSimulationEnabled = Boolean.TRUE.equals(d.aiOcrSimulationEnabled);
         ps.codEnabled = Boolean.TRUE.equals(d.codEnabled);
         ps.maintenanceMode = Boolean.TRUE.equals(d.maintenanceMode);
+        ps.ocrModel = (d.ocrModel != null && !d.ocrModel.trim().isEmpty()) ? d.ocrModel.trim() : "gemini-3.5-flash-lite";
         return ps;
     }
 
@@ -650,6 +813,68 @@ public final class SupabaseLiveSync {
             del.setDeliveredTime(d.deliveredTime);
             del.setProofPhotoUri(d.proofPhotoUri);
             out.add(del);
+        }
+        return out;
+    }
+
+    private static List<User> mapCustomers(List<ProfileDto> list) {
+        List<User> out = new ArrayList<>();
+        for (ProfileDto d : list) {
+            User u = new User();
+            u.setId(d.authUserId != null ? d.authUserId : d.id);
+            u.setName(d.fullName != null && !d.fullName.isEmpty() ? d.fullName : "Registered User");
+            u.setPhone(d.phoneE164 != null ? d.phoneE164 : "");
+            u.setEmail(Boolean.TRUE.equals(d.phoneVerified) ? "Verified Phone" : "Email Verified");
+            u.setDefaultArea(d.defaultArea != null ? d.defaultArea : "Dhaka");
+            u.setRole("Customer");
+            out.add(u);
+        }
+        return out;
+    }
+
+    private static List<DemoModels.NotificationItem> mapNotifications(List<NotificationDto> list) {
+        List<DemoModels.NotificationItem> out = new ArrayList<>();
+        for (NotificationDto d : list) {
+            String timeLabel = d.createdAt != null && d.createdAt.length() >= 16
+                    ? d.createdAt.substring(11, 16) : "Recent";
+            out.add(new DemoModels.NotificationItem(
+                    d.id != null ? d.id : "n",
+                    d.portal != null ? d.portal : "Customer",
+                    d.title != null ? d.title : "Update",
+                    d.body != null ? d.body : "",
+                    timeLabel,
+                    Boolean.TRUE.equals(d.isRead)
+            ));
+        }
+        return out;
+    }
+
+    private static List<DemoModels.AdminAccount> mapAdmins(
+            List<SupabaseDataModels.UserRoleRowDto> roles,
+            List<ProfileDto> profiles
+    ) {
+        Map<String, ProfileDto> byUid = new HashMap<>();
+        for (ProfileDto p : profiles) {
+            if (p.authUserId != null) byUid.put(p.authUserId, p);
+        }
+        List<DemoModels.AdminAccount> out = new ArrayList<>();
+        for (SupabaseDataModels.UserRoleRowDto r : roles) {
+            if (r.role == null) continue;
+            if (!"admin".equalsIgnoreCase(r.role) && !"super_admin".equalsIgnoreCase(r.role)) continue;
+            ProfileDto p = r.userId != null ? byUid.get(r.userId) : null;
+            String name = (p != null && p.fullName != null && !p.fullName.isEmpty()) ? p.fullName : r.role.toUpperCase();
+            String contact = (p != null && p.phoneE164 != null && !p.phoneE164.isEmpty()) ? p.phoneE164 : "Supabase Auth";
+            String zone = (p != null && p.defaultArea != null && !p.defaultArea.isEmpty()) ? p.defaultArea : "Dhaka";
+            String title = "super_admin".equalsIgnoreCase(r.role) ? "Super Admin" : "Operations Admin";
+            boolean active = "active".equalsIgnoreCase(r.status);
+            out.add(new DemoModels.AdminAccount(
+                    r.userId != null ? r.userId : r.id,
+                    name,
+                    contact,
+                    title,
+                    zone,
+                    active
+            ));
         }
         return out;
     }

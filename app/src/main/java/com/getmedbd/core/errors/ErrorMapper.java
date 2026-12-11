@@ -50,15 +50,40 @@ public final class ErrorMapper {
     }
 
     @NonNull
+    public static String forPortalCredentialMismatch(@NonNull PortalRole expectedPortal) {
+        return "This account is not registered for " + expectedPortal.getDisplayName()
+                + " sign-in. Please use the correct portal for this account.";
+    }
+
+    @NonNull
     public static String forExpiredSession() {
         return "Your session expired. Please sign in again to continue.";
     }
 
     @NonNull
     public static String forNetworkFailure(@Nullable Throwable error) {
-        if (error == null || error.getMessage() == null || error.getMessage().trim().isEmpty()) {
-            return "Unable to reach GetMediBD servers. Check your internet connection and retry.";
+        if (error == null) {
+            return "Unable to reach GetMediBD servers. Check your internet connection and try again.";
         }
-        return "Network error: " + error.getMessage().trim();
+        if (error instanceof java.io.IOException) {
+            String raw = error.getMessage() != null ? error.getMessage().toLowerCase(java.util.Locale.US) : "";
+            if (raw.contains("unable to resolve host") || raw.contains("timeout") || raw.contains("failed to connect")
+                    || raw.contains("unreachable") || raw.contains("connection refused") || raw.contains("ssl")
+                    || raw.contains("network")) {
+                return "No internet connection. Please check your network and try again.";
+            }
+            return "Unable to reach GetMediBD servers. Please check your connection and try again.";
+        }
+        String msg = error.getMessage();
+        if (msg == null || msg.trim().isEmpty()) {
+            return "Something went wrong. Please try again.";
+        }
+        return "Something went wrong. Please try again.";
+    }
+
+    @NonNull
+    public static String forUnexpectedFailure(@Nullable Throwable error) {
+        if (error instanceof java.io.IOException) return forNetworkFailure(error);
+        return "Something went wrong. Please try again.";
     }
 }

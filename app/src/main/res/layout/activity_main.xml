@@ -9,12 +9,7 @@
         android:id="@+id/mainBlurTarget"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
-        <com.getmedbd.ui.components.AmbientBokehView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <FrameLayout
+<FrameLayout
             android:id="@+id/customerFragmentContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
@@ -27,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top"
         android:background="@color/gm_warning"
-        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:fontFamily="@font/manrope_bold"
         android:gravity="center"
         android:paddingVertical="6dp"
         android:text="SCHEDULED PLATFORM MAINTENANCE NOTICE"
@@ -41,8 +36,8 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_gravity="bottom"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="78dp"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginBottom="96dp"
         android:background="@drawable/bg_pill_primary"
         android:elevation="6dp"
         android:gravity="center_vertical"
@@ -62,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:fontFamily="@font/manrope_semibold"
             android:textColor="@color/gm_pill_primary_text"
             android:textSize="13sp" />
 
@@ -70,7 +65,7 @@
             android:id="@+id/tvFloatingCartTotal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:fontFeatureSettings="tnum"
             android:textColor="@color/gm_pill_primary_text"
             android:textSize="14sp" />
@@ -83,12 +78,14 @@
             app:tint="@color/gm_pill_primary_text" />
     </LinearLayout>
 
-    <!-- Docked Translucent Frosted Bottom Navigation -->
+    <!-- Floating Translucent Bottom Navigation -->
     <com.getmedbd.ui.components.FloatingGlassBottomNav
         android:id="@+id/floatingBottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:elevation="8dp" />
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="10dp"
+        android:elevation="10dp" />
 
 </FrameLayout>

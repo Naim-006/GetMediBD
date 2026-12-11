@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="Verified Reviews"
             android:textColor="@color/gm_text_primary"
             android:textSize="26sp" />
@@ -40,7 +40,7 @@
             android:layout_width="wrap_content"
             android:layout_height="34dp"
             android:background="@drawable/bg_pill_primary"
-            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:fontFamily="@font/manrope_semibold"
             android:gravity="center"
             android:paddingHorizontal="12dp"
             android:text="+ Review"

@@ -12,6 +12,7 @@ import com.getmedbd.db.remote.supabase.SupabaseDataApi;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.AuditEventDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PharmacyDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.RiderApplicantDto;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.VerificationDocDto;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +35,10 @@ public final class SupabaseGovernanceRepository implements GovernanceContract {
     public void fetchPendingKycPharmacies(@NonNull Callback<List<Pharmacy>> callback) {
         SupabaseRepoSupport.EXECUTOR.execute(() -> {
             try {
-                Response<List<PharmacyDto>> resp = SupabaseRepoSupport.dataApi().getPharmacies("*", "created_at.desc").execute();
+                ServiceResult.Listener<List<Pharmacy>> bridge = res -> {};
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, bridge, false);
+                String bearer = auth != null ? auth.bearer : null;
+                Response<List<PharmacyDto>> resp = SupabaseRepoSupport.dataApi().getPharmacies(bearer, "*", "created_at.desc").execute();
                 if (!resp.isSuccessful() || resp.body() == null) {
                     SupabaseRepoSupport.MAIN.post(() -> callback.onError("Unable to load pending pharmacies."));
                     return;
@@ -105,7 +109,7 @@ public final class SupabaseGovernanceRepository implements GovernanceContract {
         SupabaseRepoSupport.postLoading(listener);
         SupabaseRepoSupport.EXECUTOR.execute(() -> {
             try {
-                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener, true);
                 if (auth == null) return;
 
                 Map<String, Object> body = new HashMap<>();
@@ -147,7 +151,7 @@ public final class SupabaseGovernanceRepository implements GovernanceContract {
         SupabaseRepoSupport.postLoading(listener);
         SupabaseRepoSupport.EXECUTOR.execute(() -> {
             try {
-                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener, true);
                 if (auth == null) return;
 
                 RiderApplicantDto dto = new RiderApplicantDto();
@@ -201,6 +205,143 @@ public final class SupabaseGovernanceRepository implements GovernanceContract {
 
                 Response<Void> resp = SupabaseRepoSupport.dataApi()
                         .reviewPartnerKyc(auth.bearer, rpc)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    SupabaseRepoSupport.postHttpError(listener, resp);
+                    return;
+                }
+                DemoEcosystemRepository.getInstance().refreshFromRemote(true);
+                SupabaseRepoSupport.postResult(listener, ServiceResult.success(true));
+            } catch (Exception e) {
+                SupabaseRepoSupport.postNetworkFailure(listener, e);
+            }
+        });
+    }
+
+    @Override
+    public void fetchVerificationDocuments(
+            @NonNull String entityId,
+            @NonNull ServiceResult.Listener<List<VerificationDocDto>> listener
+    ) {
+        SupabaseRepoSupport.postLoading(listener);
+        SupabaseRepoSupport.EXECUTOR.execute(() -> {
+            try {
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                if (auth == null) return;
+                Response<List<VerificationDocDto>> resp = SupabaseRepoSupport.dataApi()
+                        .getVerificationDocuments(auth.bearer, "eq." + entityId, "*")
+                        .execute();
+                if (!resp.isSuccessful() || resp.body() == null) {
+                    SupabaseRepoSupport.postHttpError(listener, resp);
+                    return;
+                }
+                SupabaseRepoSupport.postResult(listener, ServiceResult.success(resp.body()));
+            } catch (Exception e) {
+                SupabaseRepoSupport.postNetworkFailure(listener, e);
+            }
+        });
+    }
+
+    @Override
+    public void setPharmacySuspendedLive(
+            @NonNull String pharmacyId,
+            boolean suspend,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    ) {
+        SupabaseRepoSupport.postLoading(listener);
+        SupabaseRepoSupport.EXECUTOR.execute(() -> {
+            try {
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                if (auth == null) return;
+                Map<String, Object> fields = new HashMap<>();
+                fields.put("verified", !suspend);
+                fields.put("is_open", !suspend);
+                fields.put("status", suspend ? "Suspended" : "Verified");
+                Response<Void> resp = SupabaseRepoSupport.dataApi()
+                        .patchPharmacy(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + pharmacyId, fields)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    SupabaseRepoSupport.postHttpError(listener, resp);
+                    return;
+                }
+                DemoEcosystemRepository.getInstance().logAudit("Admin", "Admin",
+                        (suspend ? "Suspended " : "Reinstated ") + pharmacyId);
+                DemoEcosystemRepository.getInstance().refreshFromRemote(true);
+                SupabaseRepoSupport.postResult(listener, ServiceResult.success(true));
+            } catch (Exception e) {
+                SupabaseRepoSupport.postNetworkFailure(listener, e);
+            }
+        });
+    }
+
+    @Override
+    public void setCustomerAccountStatusLive(
+            @NonNull String userId,
+            @NonNull String status,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    ) {
+        SupabaseRepoSupport.postLoading(listener);
+        SupabaseRepoSupport.EXECUTOR.execute(() -> {
+            try {
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                if (auth == null) return;
+                Map<String, Object> fields = new HashMap<>();
+                fields.put("status", status);
+                Response<Void> resp = SupabaseRepoSupport.dataApi()
+                        .patchAccountStatus(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + userId, fields)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    SupabaseRepoSupport.postHttpError(listener, resp);
+                    return;
+                }
+                DemoEcosystemRepository.getInstance().refreshFromRemote(true);
+                SupabaseRepoSupport.postResult(listener, ServiceResult.success(true));
+            } catch (Exception e) {
+                SupabaseRepoSupport.postNetworkFailure(listener, e);
+            }
+        });
+    }
+
+    @Override
+    public void resolveSupportTicketLive(
+            @NonNull String ticketId,
+            @NonNull String resolution,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    ) {
+        SupabaseRepoSupport.postLoading(listener);
+        SupabaseRepoSupport.EXECUTOR.execute(() -> {
+            try {
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                if (auth == null) return;
+                Map<String, Object> fields = new HashMap<>();
+                fields.put("status", resolution);
+                Response<Void> resp = SupabaseRepoSupport.dataApi()
+                        .patchTicket(auth.bearer, SupabaseDataApi.PREFER_MINIMAL, "eq." + ticketId, fields)
+                        .execute();
+                if (!resp.isSuccessful()) {
+                    SupabaseRepoSupport.postHttpError(listener, resp);
+                    return;
+                }
+                DemoEcosystemRepository.getInstance().refreshFromRemote(true);
+                SupabaseRepoSupport.postResult(listener, ServiceResult.success(true));
+            } catch (Exception e) {
+                SupabaseRepoSupport.postNetworkFailure(listener, e);
+            }
+        });
+    }
+
+    @Override
+    public void deleteReviewLive(
+            @NonNull String reviewId,
+            @NonNull ServiceResult.Listener<Boolean> listener
+    ) {
+        SupabaseRepoSupport.postLoading(listener);
+        SupabaseRepoSupport.EXECUTOR.execute(() -> {
+            try {
+                SupabaseRepoSupport.AuthContext auth = SupabaseRepoSupport.requireAuth(appContext, listener);
+                if (auth == null) return;
+                Response<Void> resp = SupabaseRepoSupport.dataApi()
+                        .deleteReview(auth.bearer, "eq." + reviewId)
                         .execute();
                 if (!resp.isSuccessful()) {
                     SupabaseRepoSupport.postHttpError(listener, resp);
