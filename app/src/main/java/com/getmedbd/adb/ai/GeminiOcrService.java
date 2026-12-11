@@ -72,17 +72,26 @@ public final class GeminiOcrService {
     private static final Gson GSON = new Gson();
     private static final MediaType JSON_TYPE = MediaType.parse("application/json; charset=utf-8");
 
+    /**
+     * Vision model that the current Gemini API keys can call.
+     * Older 2.5 models are closed to new keys and answer HTTP 404.
+     */
+    public static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
     private GeminiOcrService() {}
 
     @NonNull
     public static String resolveEffectiveApiKey() {
-        // BuildConfig field is configured in Gradle; keep safe fallback for stale generated sources.
-        return "";
+        return BuildConfig.GEMINI_API_KEY != null ? BuildConfig.GEMINI_API_KEY.trim() : "";
     }
 
     @NonNull
     public static String resolveEffectiveModel() {
-        return "gemini-2.5-flash";
+        DemoModels.PlatformSettings ps = DemoEcosystemRepository.getInstance().getPlatformSettings();
+        if (ps.ocrModel != null && !ps.ocrModel.trim().isEmpty()) {
+            return ps.ocrModel.trim();
+        }
+        return DEFAULT_MODEL;
     }
 
     public static boolean isOcrEnabled() {
@@ -144,27 +153,47 @@ public final class GeminiOcrService {
                 payload.add("contents", contents);
                 payload.add("generationConfig", genConfig);
 
-                String url = "https://generativelanguage.googleapis.com/v1beta/models/"
-                        + model + ":generateContent?key=" + apiKey;
+                // Try the configured model first, then the current default model.
+                List<String> models = new ArrayList<>();
+                models.add(model);
+                if (!DEFAULT_MODEL.equals(model)) models.add(DEFAULT_MODEL);
 
-                Request req = new Request.Builder()
-                        .url(url)
-                        .post(RequestBody.create(JSON_TYPE, GSON.toJson(payload)))
-                        .build();
-
-                try (Response resp = HTTP.newCall(req).execute()) {
-                    String rawBody = resp.body() != null ? resp.body().string() : "";
-                    if (!resp.isSuccessful()) {
-                        postError(callback, "Gemini OCR HTTP " + resp.code() + ": " + extractApiError(rawBody));
-                        return;
+                String rawBody = "";
+                boolean success = false;
+                for (String candidate : models) {
+                    String url = "https://generativelanguage.googleapis.com/v1beta/models/"
+                            + candidate + ":generateContent?key=" + apiKey;
+                    Request req = new Request.Builder()
+                            .url(url)
+                            .post(RequestBody.create(JSON_TYPE, GSON.toJson(payload)))
+                            .build();
+                    try (Response resp = HTTP.newCall(req).execute()) {
+                        rawBody = resp.body() != null ? resp.body().string() : "";
+                        if (resp.isSuccessful()) {
+                            success = true;
+                            break;
+                        }
+                        boolean modelMissing = resp.code() == 404
+                                || rawBody.contains("no longer available")
+                                || rawBody.contains("NOT_FOUND");
+                        if (!modelMissing) {
+                            postError(callback, "Gemini OCR HTTP " + resp.code() + ": " + extractApiError(rawBody));
+                            return;
+                        }
                     }
-                    OcrResult parsed = parseGeminiResponse(rawBody);
-                    if (parsed.lines.isEmpty()) {
-                        postError(callback, "No legible medicines detected. Submitting image directly to pharmacist.");
-                        return;
-                    }
-                    postSuccess(callback, parsed);
                 }
+
+                if (!success) {
+                    postError(callback, "Gemini OCR: " + extractApiError(rawBody));
+                    return;
+                }
+
+                OcrResult parsed = parseGeminiResponse(rawBody);
+                if (parsed.lines.isEmpty()) {
+                    postError(callback, "No legible medicines detected. Submitting image directly to pharmacist.");
+                    return;
+                }
+                postSuccess(callback, parsed);
             } catch (Exception e) {
                 postError(callback, e.getMessage() != null ? e.getMessage() : "OCR processing error");
             }
