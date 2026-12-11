@@ -191,11 +191,47 @@ public final class SupabaseDataModels {
         @SerializedName("ai_ocr_simulation_enabled") public Boolean aiOcrSimulationEnabled;
         @SerializedName("cod_enabled") public Boolean codEnabled;
         @SerializedName("maintenance_mode") public Boolean maintenanceMode;
+        @SerializedName("ocr_model") public String ocrModel;
     }
 
     public static class CheckoutMultiVendorResponse {
         @SerializedName("checkout_group_id") public String checkoutGroupId;
         @SerializedName("order_ids") public List<String> orderIds;
+    }
+
+    public static class CategoryDto {
+        public String id;
+        public String name;
+        @SerializedName("sort_order") public Integer sortOrder;
+    }
+
+    public static class InventoryRowDto {
+        @SerializedName("medicine_id") public String medicineId;
+        @SerializedName("pharmacy_id") public String pharmacyId;
+        @SerializedName("unit_price") public Double unitPrice;
+        @SerializedName("stock_qty") public Integer stockQty;
+        @SerializedName("in_stock") public Boolean inStock;
+        @SerializedName("batch_no") public String batchNo;
+        @SerializedName("expiry_date") public String expiryDate;
+        public MedicineDto medicine;
+    }
+
+    public static class CartDto {
+        public String id;
+        @SerializedName("user_id") public String userId;
+        @SerializedName("coupon_code") public String couponCode;
+    }
+
+    public static class CartItemDto {
+        public String id;
+        @SerializedName("cart_id") public String cartId;
+        @SerializedName("medicine_id") public String medicineId;
+        @SerializedName("pharmacy_id") public String pharmacyId;
+        @SerializedName("pack_label") public String packLabel;
+        @SerializedName("unit_price") public Double unitPrice;
+        public Integer quantity;
+        @SerializedName("saved_for_later") public Boolean savedForLater;
+        public MedicineDto medicine;
     }
 
     public static class SignedUrlRequest {
@@ -232,5 +268,45 @@ public final class SupabaseDataModels {
         @SerializedName("user_id") public String userId;
         @SerializedName("fcm_token") public String fcmToken;
         public String platform;
+    }
+
+    public static class ProfileDto {
+        public String id;
+        @SerializedName("auth_user_id") public String authUserId;
+        @SerializedName("full_name") public String fullName;
+        @SerializedName("phone_e164") public String phoneE164;
+        @SerializedName("phone_verified") public Boolean phoneVerified;
+        @SerializedName("default_area") public String defaultArea;
+    }
+
+    public static class UserRoleRowDto {
+        public String id;
+        @SerializedName("user_id") public String userId;
+        public String role;
+        public String status;
+        @SerializedName("scoped_entity_id") public String scopedEntityId;
+    }
+
+    public static class NotificationDto {
+        public String id;
+        @SerializedName("user_id") public String userId;
+        public String portal;
+        public String title;
+        public String body;
+        @SerializedName("is_read") public Boolean isRead;
+        @SerializedName("created_at") public String createdAt;
+    }
+
+    public static class VerificationDocDto {
+        public String id;
+        @SerializedName("applicant_user_id") public String applicantUserId;
+        @SerializedName("portal_type") public String portalType;
+        @SerializedName("entity_id") public String entityId;
+        @SerializedName("doc_type") public String docType;
+        @SerializedName("bucket_id") public String bucketId;
+        @SerializedName("storage_path") public String storagePath;
+        @SerializedName("mime_type") public String mimeType;
+        @SerializedName("verification_status") public String verificationStatus;
+        @SerializedName("created_at") public String createdAt;
     }
 }

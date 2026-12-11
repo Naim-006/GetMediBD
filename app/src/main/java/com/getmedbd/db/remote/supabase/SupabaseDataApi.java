@@ -6,23 +6,27 @@ import com.getmedbd.db.remote.supabase.SupabaseDataModels.CheckoutMultiVendorRes
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.DeliveryDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.DeviceTokenDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.MedicineDto;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.NotificationDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.OrderDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PaymentDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PharmacyDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PlatformSettingsDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.PrescriptionDto;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.ProfileDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.ReviewDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.RiderApplicantDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.RiderLocationDto;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.SignedUrlRequest;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.SignedUrlResponse;
 import com.getmedbd.db.remote.supabase.SupabaseDataModels.TicketDto;
+import com.getmedbd.db.remote.supabase.SupabaseDataModels.VerificationDocDto;
 import java.util.List;
 import java.util.Map;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.PATCH;
@@ -38,9 +42,13 @@ public interface SupabaseDataApi {
     String PREFER_UPSERT = "resolution=merge-duplicates,return=minimal";
     String PREFER_MINIMAL = "return=minimal";
 
-    // --- Public Catalog & Platform Rules ---
+    // --- Public Catalog & Platform Rules (optional bearer lets Admins/Owners see pending rows) ---
     @GET("rest/v1/pharmacies")
-    Call<List<PharmacyDto>> getPharmacies(@Query("select") String select, @Query("order") String order);
+    Call<List<PharmacyDto>> getPharmacies(
+            @Header("Authorization") String bearer,
+            @Query("select") String select,
+            @Query("order") String order
+    );
 
     @PATCH("rest/v1/pharmacies")
     Call<Void> patchPharmacy(
@@ -52,6 +60,92 @@ public interface SupabaseDataApi {
 
     @GET("rest/v1/medicines")
     Call<List<MedicineDto>> getMedicines(@Query("select") String select, @Query("order") String order);
+
+    @GET("rest/v1/medicines")
+    Call<List<MedicineDto>> getMedicinesByCategory(
+            @Query("select") String select,
+            @Query("category") String categoryFilter,
+            @Query("order") String order
+    );
+
+    @GET("rest/v1/medicines")
+    Call<List<MedicineDto>> searchMedicines(
+            @Query("select") String select,
+            @Query("or") String orFilter,
+            @Query("order") String order
+    );
+
+    @GET("rest/v1/medicine_categories")
+    Call<List<com.getmedbd.db.remote.supabase.SupabaseDataModels.CategoryDto>> getCategories(
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    @GET("rest/v1/pharmacies")
+    Call<List<PharmacyDto>> getVerifiedPharmacies(
+            @Query("select") String select,
+            @Query("verified") String verifiedFilter,
+            @Query("order") String order
+    );
+
+    @GET("rest/v1/pharmacy_inventory")
+    Call<List<com.getmedbd.db.remote.supabase.SupabaseDataModels.InventoryRowDto>> getInventory(
+            @Query("select") String select,
+            @Query("pharmacy_id") String pharmacyFilter,
+            @Query("in_stock") String inStockFilter,
+            @Query("order") String order
+    );
+
+    // --- Customer Cart ---
+    @GET("rest/v1/carts")
+    Call<List<com.getmedbd.db.remote.supabase.SupabaseDataModels.CartDto>> getCarts(
+            @Header("Authorization") String bearer,
+            @Query("user_id") String userFilter,
+            @Query("select") String select
+    );
+
+    @POST("rest/v1/carts")
+    Call<Void> insertCart(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Body Map<String, Object> body
+    );
+
+    @GET("rest/v1/cart_items")
+    Call<List<com.getmedbd.db.remote.supabase.SupabaseDataModels.CartItemDto>> getCartItems(
+            @Header("Authorization") String bearer,
+            @Query("cart_id") String cartFilter,
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    @POST("rest/v1/cart_items")
+    Call<Void> insertCartItem(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Query("on_conflict") String onConflict,
+            @Body Map<String, Object> body
+    );
+
+    @PATCH("rest/v1/cart_items")
+    Call<Void> patchCartItem(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Query("id") String idFilter,
+            @Body Map<String, Object> body
+    );
+
+    @DELETE("rest/v1/cart_items")
+    Call<Void> deleteCartItem(
+            @Header("Authorization") String bearer,
+            @Query("id") String idFilter
+    );
+
+    @DELETE("rest/v1/cart_items")
+    Call<Void> clearCartItems(
+            @Header("Authorization") String bearer,
+            @Query("cart_id") String cartFilter
+    );
 
     @POST("rest/v1/medicines")
     Call<Void> upsertMedicine(
@@ -185,6 +279,13 @@ public interface SupabaseDataApi {
             @Query("order") String order
     );
 
+    @POST("rest/v1/support_tickets")
+    Call<Void> insertTicket(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Body TicketDto body
+    );
+
     @PATCH("rest/v1/support_tickets")
     Call<Void> patchTicket(
             @Header("Authorization") String bearer,
@@ -202,6 +303,14 @@ public interface SupabaseDataApi {
 
     @PATCH("rest/v1/rider_applicants")
     Call<Void> patchRiderApplicant(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Query("id") String idFilter,
+            @Body Map<String, Object> fields
+    );
+
+    @PATCH("rest/v1/riders")
+    Call<Void> patchRider(
             @Header("Authorization") String bearer,
             @Header("Prefer") String prefer,
             @Query("id") String idFilter,
@@ -273,6 +382,64 @@ public interface SupabaseDataApi {
     Call<Void> insertVerificationDocument(
             @Header("Authorization") String bearer,
             @Header("Prefer") String prefer,
+            @Body Map<String, Object> body
+    );
+
+    @GET("rest/v1/verification_documents")
+    Call<List<VerificationDocDto>> getVerificationDocuments(
+            @Header("Authorization") String bearer,
+            @Query("entity_id") String entityIdFilter,
+            @Query("select") String select
+    );
+
+    @GET("rest/v1/profiles")
+    Call<List<ProfileDto>> getProfiles(
+            @Header("Authorization") String bearer,
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    @GET("rest/v1/user_roles")
+    Call<List<com.getmedbd.db.remote.supabase.SupabaseDataModels.UserRoleRowDto>> getUserRoles(
+            @Header("Authorization") String bearer,
+            @Query("select") String select
+    );
+
+    @PATCH("rest/v1/profiles")
+    Call<Void> patchProfile(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Query("auth_user_id") String authUserIdFilter,
+            @Body Map<String, Object> body
+    );
+
+    @GET("rest/v1/notifications")
+    Call<List<NotificationDto>> getNotifications(
+            @Header("Authorization") String bearer,
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    @PATCH("rest/v1/notifications")
+    Call<Void> patchNotification(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Query("id") String idFilter,
+            @Query("user_id") String userIdFilter,
+            @Body Map<String, Object> body
+    );
+
+    @DELETE("rest/v1/reviews")
+    Call<Void> deleteReview(
+            @Header("Authorization") String bearer,
+            @Query("id") String idFilter
+    );
+
+    @PATCH("rest/v1/account_status")
+    Call<Void> patchAccountStatus(
+            @Header("Authorization") String bearer,
+            @Header("Prefer") String prefer,
+            @Query("user_id") String userIdFilter,
             @Body Map<String, Object> body
     );
 
