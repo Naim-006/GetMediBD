@@ -119,29 +119,26 @@ public class PharmacyOnboardingActivity extends BaseActivity {
         LinearLayout card = PortalUiHelper.glassCard(this, false);
         card.addView(PortalUiHelper.cardTitle(this, "Business, Owner & License Information"));
 
+        CurrentSession onbSess = AuthSessionManager.getInstance(this).getOnboardingOrActiveSession();
         EditText etBiz = new EditText(this);
-        etBiz.setHint("Pharmacy Business Name (e.g., Shohag Medico)");
-        etBiz.setText("Shohag Medico & Care");
+        etBiz.setHint("Pharmacy Business Name (e.g., GreenCare Pharma)");
         etBiz.setTextColor(ContextCompat.getColor(this, R.color.gm_text_primary));
 
         EditText etOwner = new EditText(this);
         etOwner.setHint("Owner / Managing Director Name");
-        etOwner.setText("Md. Shohag Hossain");
+        if (onbSess != null && !onbSess.getFullName().isEmpty()) etOwner.setText(onbSess.getFullName());
         etOwner.setTextColor(ContextCompat.getColor(this, R.color.gm_text_primary));
 
         EditText etBranch = new EditText(this);
-        etBranch.setHint("Dhaka Branch Area");
-        etBranch.setText("Mirpur 10, Dhaka");
+        etBranch.setHint("Branch Area & Address (e.g., Mirpur 10, Dhaka)");
         etBranch.setTextColor(ContextCompat.getColor(this, R.color.gm_text_primary));
 
         EditText etDgda = new EditText(this);
         etDgda.setHint("DGDA Drug License No.");
-        etDgda.setText("DGDA-DHK-9104");
         etDgda.setTextColor(ContextCompat.getColor(this, R.color.gm_text_primary));
 
         EditText etPcb = new EditText(this);
         etPcb.setHint("Responsible Pharmacist PCB Reg.");
-        etPcb.setText("PCB-A-20411");
         etPcb.setTextColor(ContextCompat.getColor(this, R.color.gm_text_primary));
 
         card.addView(etBiz);
@@ -174,7 +171,7 @@ public class PharmacyOnboardingActivity extends BaseActivity {
                     if (!AppRuntimeConfig.isProductionMode()) {
                         DemoEcosystemRepository.getInstance().getPendingPharmacies().add(0, p);
                         DemoEcosystemRepository.getInstance().notifyExternalChange();
-                        Toast.makeText(this, "Draft saved (Demo).", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Draft saved.", Toast.LENGTH_SHORT).show();
                     }
                     step = 2;
                     render();
@@ -217,7 +214,7 @@ public class PharmacyOnboardingActivity extends BaseActivity {
         LinearLayout nav = PortalUiHelper.glassCard(this, false);
         nav.addView(PortalUiHelper.pillButton(this, "Submit Application for Verification", true, v -> {
             if (AppRuntimeConfig.isProductionMode()) {
-                CurrentSession sess = AuthSessionManager.getInstance(this).getSession();
+                CurrentSession sess = AuthSessionManager.getInstance(this).getOnboardingOrActiveSession();
                 if (sess == null || sess.isGuest()) {
                     Toast.makeText(this, "Sign in with your Partner account before submitting KYC.", Toast.LENGTH_LONG).show();
                     NavigationCoordinator.routeToRoleLogin(this, PortalRole.PHARMACY, false);
@@ -275,7 +272,7 @@ public class PharmacyOnboardingActivity extends BaseActivity {
 
         TextView msg = PortalUiHelper.body(this,
                 "Approved & Active".equals(simStatus)
-                        ? "Your DGDA & PCB documents passed Rezuan's Admin KYC check. Your branch console is now live."
+                        ? "Your DGDA & PCB documents passed Operations Admin KYC verification. Your branch console is now live."
                         : ("Rejected".equals(simStatus)
                         ? "DGDA license scan blurred. Please re-upload a clear scan in Step 3."
                         : "Admin Compliance Team is verifying your DGDA license and PCB registration."),
@@ -284,9 +281,32 @@ public class PharmacyOnboardingActivity extends BaseActivity {
         card.addView(msg);
 
         card.addView(PortalUiHelper.horizontalWrapRow(this,
-                PortalUiHelper.pillButton(this, "Check Partner Approval", true, v -> {
-                    NavigationCoordinator.routeToRoleLogin(this, PortalRole.PHARMACY, false);
-                    finish();
+                PortalUiHelper.pillButton(this, "Refresh Approval Status", true, v -> {
+                    AuthSessionManager auth = AuthSessionManager.getInstance(this);
+                    if (auth.getOnboardingOrActiveSession() == null) {
+                        NavigationCoordinator.routeToRoleLogin(this, PortalRole.PHARMACY, false);
+                        finish();
+                        return;
+                    }
+                    auth.refreshActiveSession(PortalRole.PHARMACY, new AuthSessionManager.DetailedAuthCallback() {
+                        @Override
+                        public void onResolved(com.getmedbd.core.auth.AuthResolution res) {
+                            if (res.outcome == com.getmedbd.core.auth.AuthResolution.Outcome.AUTHORIZED) {
+                                NavigationCoordinator.routeForResolution(PharmacyOnboardingActivity.this, res);
+                            } else {
+                                simStatus = res.accountStatus == com.getmedbd.core.session.AccountStatus.REJECTED ? "Rejected" : "Pending KYC";
+                                Toast.makeText(PharmacyOnboardingActivity.this,
+                                        res.message != null ? res.message : "Still pending Admin review.",
+                                        Toast.LENGTH_LONG).show();
+                                render();
+                            }
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            Toast.makeText(PharmacyOnboardingActivity.this, message, Toast.LENGTH_LONG).show();
+                        }
+                    });
                 })));
         root.addView(card);
     }
