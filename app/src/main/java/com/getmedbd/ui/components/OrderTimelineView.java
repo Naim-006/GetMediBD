@@ -64,8 +64,8 @@ public class OrderTimelineView extends View {
         nodeGlowPaint.setColor((accent & 0x00FFFFFF) | 0x33000000);
         nodeInactivePaint.setColor(muted);
 
-        Typeface sansSemi = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_semibold);
-        Typeface sansReg = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_regular);
+        Typeface sansSemi = ResourcesCompat.getFont(context, R.font.manrope_semibold);
+        Typeface sansReg = ResourcesCompat.getFont(context, R.font.manrope_regular);
 
         titleActivePaint.setColor(textPri);
         titleActivePaint.setTextSize(13.5f * getResources().getDisplayMetrics().scaledDensity);
