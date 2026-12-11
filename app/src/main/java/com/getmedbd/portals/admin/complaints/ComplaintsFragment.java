@@ -10,9 +10,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.core.contracts.ServiceResult;
 import com.getmedbd.core.utils.CurrencyUtils;
 import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.demo.DemoModels;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
 import com.getmedbd.ui.components.PortalUiHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.Arrays;
@@ -92,8 +95,21 @@ public class ComplaintsFragment extends Fragment implements DemoEcosystemReposit
                 card.addView(PortalUiHelper.body(requireContext(), r.comment, true));
                 card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
                         PortalUiHelper.pillButton(requireContext(), "Remove Violating Review", false, v -> {
+                            if (AppRuntimeConfig.isProductionMode()) {
+                                RepositoryProvider.governance(requireContext()).deleteReviewLive(r.id, res -> {
+                                    if (res.status == ServiceResult.Status.LOADING) return;
+                                    if (res.isSuccess()) {
+                                        repo.getReviews().remove(r);
+                                        repo.notifyExternalChange();
+                                        Toast.makeText(requireContext(), "Review removed from Supabase", Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(requireContext(), res.errorMessage != null ? res.errorMessage : "Delete failed", Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                                return;
+                            }
                             repo.getReviews().remove(r);
-                            repo.logAudit("Admin", "Rezuan (Admin)", "Moderated review " + r.id);
+                            repo.logAudit("Admin", "Admin", "Moderated review " + r.id);
                             repo.notifyExternalChange();
                             Toast.makeText(requireContext(), "Review removed", Toast.LENGTH_SHORT).show();
                         })));
@@ -112,6 +128,19 @@ public class ComplaintsFragment extends Fragment implements DemoEcosystemReposit
                 .setTitle("Mark " + t.id + " as " + res + "?")
                 .setMessage("Amount affected: " + CurrencyUtils.formatBdt(t.amount))
                 .setPositiveButton("Confirm", (d, w) -> {
+                    if (AppRuntimeConfig.isProductionMode()) {
+                        RepositoryProvider.governance(requireContext()).resolveSupportTicketLive(t.id, res, out -> {
+                            if (out.status == ServiceResult.Status.LOADING) return;
+                            if (out.isSuccess()) {
+                                t.status = res;
+                                repo.notifyExternalChange();
+                                Toast.makeText(requireContext(), t.id + " -> " + res, Toast.LENGTH_SHORT).show();
+                            } else {
+                                Toast.makeText(requireContext(), out.errorMessage != null ? out.errorMessage : "Ticket update failed", Toast.LENGTH_LONG).show();
+                            }
+                        });
+                        return;
+                    }
                     repo.resolveDispute(t, res);
                     Toast.makeText(requireContext(), t.id + " -> " + res, Toast.LENGTH_SHORT).show();
                 })

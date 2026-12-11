@@ -10,9 +10,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.getmedbd.core.contracts.AppRuntimeConfig;
+import com.getmedbd.core.contracts.ServiceResult;
 import com.getmedbd.db.demo.DemoEcosystemRepository;
 import com.getmedbd.db.demo.DemoModels;
 import com.getmedbd.db.models.User;
+import com.getmedbd.db.remote.repository.RepositoryProvider;
 import com.getmedbd.ui.components.PortalUiHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.Arrays;
@@ -98,8 +101,8 @@ public class UsersFragment extends Fragment implements DemoEcosystemRepository.E
                         true));
                 if ("Pending KYC".equalsIgnoreCase(r.status)) {
                     card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
-                            PortalUiHelper.pillButton(requireContext(), "Approve Rider", true, v -> repo.updateRiderStatus(r, "Verified")),
-                            PortalUiHelper.pillButton(requireContext(), "Reject", false, v -> repo.updateRiderStatus(r, "Suspended"))));
+                            PortalUiHelper.pillButton(requireContext(), "Approve Rider", true, v -> reviewRider(repo, r, true)),
+                            PortalUiHelper.pillButton(requireContext(), "Reject", false, v -> reviewRider(repo, r, false))));
                 } else {
                     boolean susp = "Suspended".equalsIgnoreCase(r.status);
                     card.addView(PortalUiHelper.horizontalWrapRow(requireContext(),
@@ -111,12 +114,45 @@ public class UsersFragment extends Fragment implements DemoEcosystemRepository.E
         }
     }
 
+    private void reviewRider(@NonNull DemoEcosystemRepository repo, @NonNull DemoModels.RiderApplicant r, boolean approve) {
+        if (AppRuntimeConfig.isProductionMode()) {
+            RepositoryProvider.governance(requireContext()).reviewPartnerKycAtomic(
+                    "rider", r.id, approve,
+                    approve ? "Rider NID & License approved" : "Rider KYC rejected",
+                    res -> {
+                        if (res.status == ServiceResult.Status.LOADING) return;
+                        if (res.isSuccess()) {
+                            Toast.makeText(requireContext(), (approve ? "Approved " : "Rejected ") + r.name, Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(requireContext(), res.errorMessage != null ? res.errorMessage : "Rider KYC failed", Toast.LENGTH_LONG).show();
+                        }
+                    });
+            return;
+        }
+        repo.updateRiderStatus(r, approve ? "Verified" : "Suspended");
+    }
+
     private void confirmCustomerAction(@NonNull DemoEcosystemRepository repo, @NonNull User u, boolean restrict) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle((restrict ? "Restrict " : "Restore ") + u.getName() + "?")
                 .setPositiveButton("Confirm", (d, w) -> {
+                    if (AppRuntimeConfig.isProductionMode()) {
+                        RepositoryProvider.governance(requireContext()).setCustomerAccountStatusLive(
+                                u.getId(), restrict ? "restricted" : "active",
+                                res -> {
+                                    if (res.status == ServiceResult.Status.LOADING) return;
+                                    if (res.isSuccess()) {
+                                        u.setRole(restrict ? "Restricted" : "Customer");
+                                        repo.notifyExternalChange();
+                                        Toast.makeText(requireContext(), u.getName() + (restrict ? " restricted" : " restored"), Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(requireContext(), res.errorMessage != null ? res.errorMessage : "Status update failed", Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                        return;
+                    }
                     u.setRole(restrict ? "Restricted" : "Customer");
-                    repo.logAudit("Admin", "Rezuan (Admin)", (restrict ? "Restricted " : "Restored ") + u.getName());
+                    repo.logAudit("Admin", "Admin", (restrict ? "Restricted " : "Restored ") + u.getName());
                     repo.notifyExternalChange();
                     Toast.makeText(requireContext(), "Account updated", Toast.LENGTH_SHORT).show();
                 })
