@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|top"
             android:background="@drawable/bg_badge_warn"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:paddingHorizontal="7dp"
             android:paddingVertical="2dp"
             android:text="Rx"
@@ -53,7 +53,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="9dp"
         android:ellipsize="end"
-        android:fontFamily="@font/plus_jakarta_sans_semibold"
+        android:fontFamily="@font/manrope_semibold"
         android:maxLines="1"
         android:textColor="@color/gm_text_primary"
         android:textSize="13.5sp" />

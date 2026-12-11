@@ -12,7 +12,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_badge_accent"
-        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:fontFamily="@font/manrope_bold"
         android:paddingHorizontal="8dp"
         android:paddingVertical="3dp"
         android:textColor="@color/gm_accent_badge_text"
@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:ellipsize="end"
-        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:fontFamily="@font/manrope_bold"
         android:maxLines="1"
         android:textColor="@color/gm_text_primary"
         android:textSize="15sp" />

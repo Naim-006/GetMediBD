@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GetMedBD</string>
+
+    <!-- Auth -->
+    <string name="login">লগইন</string>
+    <string name="register">নিবন্ধন</string>
+    <string name="logout">লগআউট</string>
+    <string name="email">ইমেইল</string>
+    <string name="password">পাসওয়ার্ড</string>
+    <string name="forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
+
+    <!-- Navigation -->
+    <string name="home">হোম</string>
+    <string name="medicines">ওষুধ</string>
+    <string name="pharmacies">ফার্মেসি</string>
+    <string name="prescription">প্রেসক্রিপশন</string>
+    <string name="cart">কার্ট</string>
+    <string name="orders">অর্ডার</string>
+    <string name="profile">প্রোফাইল</string>
+    <string name="settings">সেটিংস</string>
+
+    <!-- Common -->
+    <string name="search">খুঁজুন</string>
+    <string name="filter">ফিল্টার</string>
+    <string name="sort">সাজান</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="cancel">বাতিল</string>
+    <string name="delete">মুছুন</string>
+    <string name="edit">সম্পাদনা</string>
+    <string name="add">যোগ করুন</string>
+    <string name="submit">জমা দিন</string>
+    <string name="loading">লোড হচ্ছে…</string>
+    <string name="error">ত্রুটি</string>
+    <string name="success">সফল</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+
+    <!-- Customer -->
+    <string name="welcome">GetMedBD-তে স্বাগতম</string>
+    <string name="find_medicines">ওষুধ খুঁজুন</string>
+    <string name="nearby_pharmacies">কাছের ফার্মেসি</string>
+    <string name="upload_prescription">প্রেসক্রিপশন আপলোড করুন</string>
+    <string name="my_orders">আমার অর্ডার</string>
+
+    <!-- Pharmacy -->
+    <string name="pharmacy_dashboard">ফার্মেসি ড্যাশবোর্ড</string>
+    <string name="inventory">ইনভেন্টরি</string>
+    <string name="earnings">আয়</string>
+    <string name="incoming_orders">আগত অর্ডার</string>
+
+    <!-- Admin -->
+    <string name="admin_dashboard">অ্যাডমিন ড্যাশবোর্ড</string>
+    <string name="manage_users">ব্যবহারকারী পরিচালনা</string>
+    <string name="manage_pharmacies">ফার্মেসি পরিচালনা</string>
+    <string name="reports">রিপোর্ট</string>
+    <string name="complaints">অভিযোগ</string>
+
+    <!-- Rider / Delivery -->
+    <string name="rider_dashboard">রাইডার ড্যাশবোর্ড</string>
+    <string name="active_deliveries">সক্রিয় ডেলিভারি</string>
+    <string name="rider_earnings">রাইডার আয়</string>
+    <string name="delivery_history">ডেলিভারি ইতিহাস</string>
+    <string name="proof_of_delivery">ডেলিভারি প্রমাণ</string>
+    <string name="accept_delivery">ডেলিভারি গ্রহণ করুন</string>
+    <string name="reject_delivery">ডেলিভারি প্রত্যাখ্যান করুন</string>
+    <string name="start_delivery">ডেলিভারি শুরু করুন</string>
+    <string name="complete_delivery">ডেলিভারি সম্পন্ন করুন</string>
+    <string name="rider_online">অনলাইন (উপলব্ধ)</string>
+    <string name="rider_offline">অফলাইন</string>
+    <string name="pickup_otp">পিকআপ ওটিপি</string>
+    <string name="delivery_otp">ডেলিভারি ওটিপি</string>
+    <string name="verify_pickup">পিকআপ যাচাই করুন</string>
+    <string name="confirm_pickup_otp">পিকআপ ওটিপি নিশ্চিত করুন</string>
+    <string name="enter_pickup_otp">৪-সংখ্যার পিকআপ ওটিপি দিন</string>
+    <string name="enter_delivery_otp">গ্রাহকের ৪-সংখ্যার ডেলিভারি ওটিপি দিন</string>
+    <string name="take_proof_photo">ডেলিভারির ছবি তুলুন</string>
+    <string name="cod_to_collect">নগদ সংগ্রহ (COD)</string>
+    <string name="cod_collected_confirm">আমি গ্রাহকের কাছ থেকে টাকা নিয়েছি</string>
+    <string name="navigate_maps">Google Maps-এ নেভিগেট করুন</string>
+    <string name="rider_profile">রাইডার প্রোফাইল</string>
+    <string name="verified_rider">যাচাইকৃত রাইডার</string>
+
+    <!-- Prescription OCR & AI Matcher -->
+    <string name="scan_prescription">প্রেসক্রিপশন স্ক্যান করুন</string>
+    <string name="scanning_prescription">OCR দিয়ে প্রেসক্রিপশন স্ক্যান করা হচ্ছে…</string>
+    <string name="analyzing_handwriting">AI দিয়ে হাতের লেখা বিশ্লেষণ করা হচ্ছে…</string>
+    <string name="matching_medicines">ক্যাটালগের সাথে ওষুধ মিলানো হচ্ছে…</string>
+    <string name="matched_medicines">মিল পাওয়া ওষুধ</string>
+
+    <!-- GetMediBD Luxury Customer Portal -->
+    <string name="brand_title">GetMedBD</string>
+    <string name="nav_explore">ক্যাটাগরি</string>
+    <string name="nav_rx_scan">প্রেসক্রিপশন</string>
+    <string name="get_started">শুরু করুন</string>
+    <string name="home_greeting">আপনার দৈনন্দিন স্বাস্থ্য সঙ্গী</string>
+    <string name="home_rx_banner_title">প্রেসক্রিপশন আপলোড করুন</string>
+    <string name="home_rx_banner_sub">তাৎক্ষণিক ফার্মেসি কোট ও AI OCR যাচাই</string>
+    <string name="verified_pharmacies">যাচাইকৃত ফার্মেসি</string>
+    <string name="view_all">সব দেখুন</string>
+    <string name="compare_pharmacies">যাচাইকৃত ফার্মেসি তুলনা করুন</string>
+    <string name="add_to_cart">কার্টে যোগ করুন</string>
+    <string name="buy_now">এখন কিনুন</string>
+    <string name="my_cart">আমার কার্ট</string>
+    <string name="empty_default_title">এখনও কিছু নেই</string>
+    <string name="empty_default_subtitle">আসল ওষুধের জন্য ঢাকার যাচাইকৃত ফার্মেসি দেখুন।</string>
+    <string name="cd_decrease_qty">পরিমাণ কমান</string>
+    <string name="cd_increase_qty">পরিমাণ বাড়ান</string>
+    <string name="cd_product_render">৩ডি পণ্যের ছবি</string>
+    <string name="cd_add_to_cart">কার্টে যোগ করুন</string>
+    <string name="cd_back">পিছনে</string>
+    <string name="cd_favorite">পছন্দ</string>
+    <string name="cd_search">খুঁজুন</string>
+    <string name="cd_notifications">নোটিফিকেশন</string>
+    <string name="cd_close">বন্ধ করুন</string>
+    <string name="cd_theme_toggle">থিম পরিবর্তন</string>
+    <string name="customer_profile_title">প্রোফাইল ও সেবা</string>
+
+    <!-- Welcome / Entry -->
+    <string name="welcome_subtitle">বাংলাদেশজুড়ে বিশ্বস্ত মাল্টি-ভেন্ডর অনলাইন ফার্মেসি ও দ্রুত ওষুধ ডেলিভারি।</string>
+    <string name="role_customer_title">গ্রাহক</string>
+    <string name="role_customer_subtitle">ওষুধ অর্ডার করতে সাইন ইন করুন বা অতিথি হিসেবে চালিয়ে যান</string>
+    <string name="role_pharmacy_title">ফার্মেসি</string>
+    <string name="role_pharmacy_subtitle">শাখার অর্ডার, স্টক ও প্রেসক্রিপশন কোট পরিচালনা করুন</string>
+    <string name="role_rider_title">রাইডার</string>
+    <string name="role_rider_subtitle">টাস্ক গ্রহণ করুন, পিকআপ নেভিগেট করুন ও আয় ট্র্যাক করুন</string>
+
+    <!-- Home -->
+    <string name="deliver_to">ডেলিভারি ঠিকানা</string>
+    <string name="guest_mode">অতিথি মোড</string>
+    <string name="search_medicines_hint">ওষুধ, জেনেরিক, ব্র্যান্ড খুঁজুন...</string>
+    <string name="order_with_prescription">প্রেসক্রিপশন দিয়ে অর্ডার করুন</string>
+    <string name="upload_rx_subtitle">যাচাইকৃত কোটের জন্য আপনার প্রেসক্রিপশন আপলোড করুন</string>
+    <string name="upload">আপলোড</string>
+    <string name="popular_medicines">জনপ্রিয় ওষুধ</string>
+    <string name="offers_and_care">অফার ও সেবা</string>
+
+    <!-- Language -->
+    <string name="language">ভাষা</string>
+    <string name="language_english">English</string>
+    <string name="language_bangla">বাংলা (Bangla)</string>
+
+    <!-- Profile & Portal Navigation -->
+    <string name="prof_care_orders">সেবা ও অর্ডার</string>
+    <string name="prof_saved_addresses">সংরক্ষিত ঠিকানা</string>
+    <string name="prof_wishlist_recent">পছন্দের তালিকা ও সাম্প্রতিক</string>
+    <string name="prof_rx_quotes">প্রেসক্রিপশন ও কোট</string>
+    <string name="prof_reviews">রিভিউ ও রেটিং</string>
+    <string name="prof_preferences">পছন্দসমূহ</string>
+    <string name="prof_login_security">লগইন ও নিরাপত্তা</string>
+    <string name="prof_login_security_sub">ইমেইল, ফোন যাচাই ও পাসওয়ার্ড</string>
+    <string name="prof_payment_method">পেমেন্ট পদ্ধতি</string>
+    <string name="prof_support_legal">সহায়তা ও নীতিমালা</string>
+    <string name="prof_help_terms">হেল্প সেন্টার ও শর্তাবলী</string>
+    <string name="prof_help_terms_sub">২৪/৭ কেয়ার ডেস্ক · শর্তাবলী · গোপনীয়তা</string>
+    <string name="prof_sign_in">সাইন ইন</string>
+    <string name="prof_logout_btn">অ্যাকাউন্ট থেকে লগআউট করুন</string>
+    <string name="prof_exit_guest_btn">সাইন ইন করতে অতিথি মোড ছাড়ুন</string>
+    <string name="theme_dark_active">ডার্ক বোটানিক্যাল গ্লাস (সক্রিয়)</string>
+    <string name="theme_light_active">এডিটোরিয়াল সেজ লাইট (সক্রিয়)</string>
+
+    <!-- Customer medicines -->
+    <string name="medicines_loading">ওষুধ লোড হচ্ছে…</string>
+    <string name="medicines_load_failed">ওষুধ লোড করা যায়নি</string>
+    <string name="medicines_empty_title">কোনো ওষুধ মেলেনি</string>
+    <string name="medicines_empty_body">অন্য ক্যাটাগরি বেছে নিন বা ফিল্টার মুছে দিন।</string>
+    <string name="reset_filters">ফিল্টার রিসেট</string>
+    <string name="cart_sign_in_required">কার্টে যোগ করতে সাইন ইন করুন।</string>
+    <string name="cart_choose_pharmacy">ফার্মেসি বেছে নিতে ওষুধটি খুলুন।</string>
+    <string name="cart_added">%1$s কার্টে যোগ হয়েছে।</string>
+    <string name="cart_add_failed">কার্টে যোগ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <plurals name="medicines_found">
+        <item quantity="one">%1$dটি ওষুধ পাওয়া গেছে (%2$s)</item>
+        <item quantity="other">%1$dটি ওষুধ পাওয়া গেছে (%2$s)</item>
+    </plurals>
+    <string name="channel_orders">অর্ডার আপডেট</string>
+    <string name="channel_orders_desc">ডেলিভারি অবস্থা, রাইডার এবং অর্ডার নিশ্চিতকরণ।</string>
+    <string name="channel_promotions">অফার ও সাশ্রয়</string>
+    <string name="channel_promotions_desc">ডিসকাউন্ট, কুপন ও ফার্মেসি অফার।</string>
+    <string name="channel_system">অ্যাকাউন্ট ও নিরাপত্তা</string>
+    <string name="channel_system_desc">সাইন-ইন সতর্কতা, যাচাই ও অ্যাকাউন্ট বার্তা।</string>
+</resources>

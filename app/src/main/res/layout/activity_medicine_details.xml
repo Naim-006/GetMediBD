@@ -75,7 +75,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:text="Touch &amp; Rotate"
                             android:textColor="@color/gm_text_primary"
                             android:textSize="11sp" />
@@ -129,7 +129,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_badge_accent"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:textColor="@color/gm_accent_badge_text"
@@ -157,7 +157,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:text="2°C–8°C Cold-Chain"
                             android:textColor="@color/gm_cold_chain"
                             android:textSize="10sp" />
@@ -169,7 +169,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:textColor="@color/gm_text_primary"
                     android:textSize="22sp" />
 
@@ -208,7 +208,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:fontFamily="@font/manrope_semibold"
                         android:letterSpacing="0.1"
                         android:text="PACK SIZE"
                         android:textColor="@color/gm_text_muted"
@@ -241,7 +241,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                                android:fontFamily="@font/manrope_semibold"
                                 android:text="SELECTED PHARMACY"
                                 android:textColor="@color/gm_text_muted"
                                 android:textSize="9.5sp" />
@@ -251,7 +251,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="3dp"
-                                android:fontFamily="@font/plus_jakarta_sans_bold"
+                                android:fontFamily="@font/manrope_bold"
                                 android:textColor="@color/gm_text_primary"
                                 android:textSize="13.5sp" />
                         </LinearLayout>
@@ -261,7 +261,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="32dp"
                             android:background="@drawable/bg_pill_glass"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:gravity="center"
                             android:paddingHorizontal="12dp"
                             android:text="Compare All ▾"
@@ -274,7 +274,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="Similar &amp; Alternatives"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="17sp" />
@@ -307,7 +307,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:letterSpacing="0.1"
                             android:text="VERIFIED PHARMACIES"
                             android:textColor="@color/gm_text_muted"
@@ -317,7 +317,7 @@
                             android:id="@+id/btnVisitStorefront"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
+                            android:fontFamily="@font/manrope_semibold"
                             android:padding="4dp"
                             android:textColor="@color/gm_soft_sage"
                             android:textSize="12sp" />
@@ -350,7 +350,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFamily="@font/manrope_bold"
                             android:text="Composition &amp; Manufacturer"
                             android:textColor="@color/gm_text_primary"
                             android:textSize="14sp" />
@@ -388,7 +388,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:fontFamily="@font/plus_jakarta_sans_bold"
+                                android:fontFamily="@font/manrope_bold"
                                 android:text="Packaging &amp; Storage Guidance"
                                 android:textColor="@color/gm_text_primary"
                                 android:textSize="13.5sp" />
@@ -431,7 +431,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                                android:fontFamily="@font/manrope_semibold"
                                 android:textColor="@color/gm_text_muted"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -505,7 +505,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_glass"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:text="@string/add_to_cart"
                     android:textColor="@color/gm_text_primary"
@@ -518,7 +518,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_primary"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:text="@string/buy_now"
                     android:textColor="@color/gm_pill_primary_text"
