@@ -19,7 +19,7 @@ public class LocalDatabase extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         // Create tables
-    }
+    } 
     
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
