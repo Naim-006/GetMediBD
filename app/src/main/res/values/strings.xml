@@ -89,7 +89,7 @@
 
     <!-- GetMediBD Luxury Customer Portal -->
     <string name="brand_title">GetMediBD</string>
-    <string name="nav_explore">Categories</string>
+    <string name="nav_explore">Explore</string>
     <string name="nav_rx_scan">Prescription</string>
     <string name="get_started">Get Started</string>
     <string name="home_greeting">Your Daily Health Partner</string>
@@ -114,4 +114,68 @@
     <string name="cd_close">Close</string>
     <string name="cd_theme_toggle">Toggle theme</string>
     <string name="customer_profile_title">Profile &amp; Care</string>
+
+    <!-- Welcome / Entry -->
+    <string name="welcome_subtitle">Trusted multi-vendor online pharmacy &amp; rapid medicine delivery across Bangladesh.</string>
+    <string name="role_customer_title">Customer</string>
+    <string name="role_customer_subtitle">Sign in or continue as guest to order medicines</string>
+    <string name="role_pharmacy_title">Pharmacy</string>
+    <string name="role_pharmacy_subtitle">Manage branch orders, stock &amp; Rx quotes</string>
+    <string name="role_rider_title">Rider</string>
+    <string name="role_rider_subtitle">Accept tasks, navigate pickups &amp; track earnings</string>
+
+    <!-- Home -->
+    <string name="deliver_to">Deliver to</string>
+    <string name="guest_mode">Guest mode</string>
+    <string name="search_medicines_hint">Search medicines, generics, brands...</string>
+    <string name="order_with_prescription">Order with Prescription</string>
+    <string name="upload_rx_subtitle">Upload your Rx for verified quotes</string>
+    <string name="upload">Upload</string>
+    <string name="popular_medicines">Popular Medicines</string>
+    <string name="offers_and_care">Offers &amp; Care</string>
+
+    <!-- Language -->
+    <string name="language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_bangla">বাংলা (Bangla)</string>
+
+    <!-- Profile & Portal Navigation -->
+    <string name="prof_care_orders">CARE &amp; ORDERS</string>
+    <string name="prof_saved_addresses">Saved Addresses</string>
+    <string name="prof_wishlist_recent">Wishlist &amp; Recently Viewed</string>
+    <string name="prof_rx_quotes">Prescriptions &amp; Quotes</string>
+    <string name="prof_reviews">Reviews &amp; Ratings</string>
+    <string name="prof_preferences">Preferences</string>
+    <string name="prof_login_security">Login &amp; Security</string>
+    <string name="prof_login_security_sub">Email, phone verification &amp; password</string>
+    <string name="prof_payment_method">Payment Method</string>
+    <string name="prof_support_legal">SUPPORT &amp; LEGAL</string>
+    <string name="prof_help_terms">Help Center &amp; Terms</string>
+    <string name="prof_help_terms_sub">24/7 Care Desk · Terms · Privacy</string>
+    <string name="prof_sign_in">Sign In</string>
+    <string name="prof_logout_btn">Log Out of Customer Account</string>
+    <string name="prof_exit_guest_btn">Exit Guest Mode to Sign In</string>
+    <string name="theme_dark_active">Dark Botanical Glass (Active)</string>
+    <string name="theme_light_active">Editorial Sage Light (Active)</string>
+
+    <!-- Customer medicines -->
+    <string name="medicines_loading">Loading medicines…</string>
+    <string name="medicines_load_failed">Could not load medicines</string>
+    <string name="medicines_empty_title">No medicines matched</string>
+    <string name="medicines_empty_body">Try a different category or clear the filters.</string>
+    <string name="reset_filters">Reset filters</string>
+    <string name="cart_sign_in_required">Sign in to add items to your cart.</string>
+    <string name="cart_choose_pharmacy">Open the medicine to choose a pharmacy.</string>
+    <string name="cart_added">%1$s added to cart.</string>
+    <string name="cart_add_failed">Could not add to cart. Try again.</string>
+    <plurals name="medicines_found">
+        <item quantity="one">%1$d medicine found in %2$s</item>
+        <item quantity="other">%1$d medicines found in %2$s</item>
+    </plurals>
+    <string name="channel_orders">Order updates</string>
+    <string name="channel_orders_desc">Delivery status, rider arrival and order confirmations.</string>
+    <string name="channel_promotions">Offers and savings</string>
+    <string name="channel_promotions_desc">Discounts, coupons and pharmacy offers.</string>
+    <string name="channel_system">Account and security</string>
+    <string name="channel_system_desc">Sign-in alerts, verification and account notices.</string>
 </resources>

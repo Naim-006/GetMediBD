@@ -62,7 +62,7 @@ public final class SupabaseRealtimeClient {
         if (context == null || AppRuntimeConfig.isDemoMode() || !SupabaseAccessService.isConfigured()) return;
         if (socket != null) return;
 
-        String token = AuthSessionManager.getInstance(context.getApplicationContext()).getValidAccessTokenSync();
+        String token = AuthSessionManager.getInstance(context.getApplicationContext()).getValidAccessTokenSync(true);
         if (token == null || token.isEmpty()) return;
 
         String rawUrl = BuildConfig.SUPABASE_URL.trim();
@@ -74,8 +74,18 @@ public final class SupabaseRealtimeClient {
         socket = wsClient.newWebSocket(req, new WebSocketListener() {
             @Override
             public void onOpen(@NonNull WebSocket webSocket, @NonNull Response response) {
-                String joinOrders = "{\"topic\":\"realtime:public:orders\",\"event\":\"phx_join\",\"payload\":{\"config\":{\"postgres_changes\":[{\"event\":\"*\",\"schema\":\"public\",\"table\":\"orders\"},{\"event\":\"*\",\"schema\":\"public\",\"table\":\"deliveries\"}]},\"access_token\":\"" + token + "\"},\"ref\":\"" + (refCounter++) + "\"}";
-                webSocket.send(joinOrders);
+                String joinAll = "{\"topic\":\"realtime:public:orders\",\"event\":\"phx_join\",\"payload\":{\"config\":{\"postgres_changes\":["
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"orders\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"deliveries\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"pharmacies\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"prescriptions\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"rider_applicants\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"support_tickets\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"platform_settings\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"notifications\"},"
+                        + "{\"event\":\"*\",\"schema\":\"public\",\"table\":\"user_roles\"}"
+                        + "]},\"access_token\":\"" + token + "\"},\"ref\":\"" + (refCounter++) + "\"}";
+                webSocket.send(joinAll);
                 handler.postDelayed(heartbeatRunnable, 25_000L);
             }
 

@@ -50,12 +50,20 @@ public final class ServiceResult<T> {
         return new ServiceResult<>(Status.NETWORK_ERROR, null, message, 0);
     }
 
+    public static <T> ServiceResult<T> error(@NonNull String message) {
+        return error(message, 400);
+    }
+
     public static <T> ServiceResult<T> error(@NonNull String message, int httpCode) {
         return new ServiceResult<>(Status.ERROR, null, message, httpCode);
     }
 
     public boolean isSuccess() {
         return status == Status.SUCCESS;
+    }
+
+    public boolean isError() {
+        return status == Status.ERROR || status == Status.NETWORK_ERROR || status == Status.AUTH_EXPIRED;
     }
 
     public interface Listener<T> {

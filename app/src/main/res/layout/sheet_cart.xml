@@ -26,7 +26,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFamily="@font/manrope_bold"
             android:text="@string/my_cart"
             android:textColor="@color/gm_text_primary"
             android:textSize="26sp" />
@@ -70,13 +70,12 @@
                 android:nestedScrollingEnabled="false"
                 android:overScrollMode="never" />
 
-            <!-- Available Coupons Picker -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="@font/plus_jakarta_sans_semibold"
-                android:text="AVAILABLE COUPONS (TAP TO APPLY)"
+                android:fontFamily="@font/manrope_semibold"
+                android:text="Available coupons (tap to apply)"
                 android:textColor="@color/gm_text_muted"
                 android:textSize="10sp" />
 
@@ -94,7 +93,6 @@
                     android:orientation="horizontal" />
             </HorizontalScrollView>
 
-            <!-- Promo Input -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
@@ -109,7 +107,7 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:src="@drawable/ic_gm_tag"
-                    app:tint="@color/gm_soft_sage" />
+                    app:tint="@color/gm_accent_primary" />
 
                 <EditText
                     android:id="@+id/etPromoCode"
@@ -130,7 +128,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
                     android:background="@drawable/bg_pill_primary"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:fontFamily="@font/manrope_semibold"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
                     android:text="Apply"
@@ -138,7 +136,6 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Saved For Later Section -->
             <LinearLayout
                 android:id="@+id/cartSavedSection"
                 android:layout_width="match_parent"
@@ -150,8 +147,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_semibold"
-                    android:text="SAVED FOR LATER"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:text="Saved for later"
                     android:textColor="@color/gm_text_muted"
                     android:textSize="10sp" />
 
@@ -163,7 +160,6 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- Breakdown -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -235,7 +231,7 @@
                         android:id="@+id/tvCartColdFee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:textColor="@color/gm_cold_chain"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -261,7 +257,7 @@
                         android:id="@+id/tvCartDiscount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:textColor="@color/gm_success"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -282,7 +278,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFamily="@font/manrope_bold"
                         android:text="Grand Total"
                         android:textColor="@color/gm_text_primary"
                         android:textSize="15sp" />
@@ -302,7 +298,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_pill_primary"
-                android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFamily="@font/manrope_bold"
                 android:gravity="center"
                 android:textColor="@color/gm_pill_primary_text"
                 android:textSize="14sp" />

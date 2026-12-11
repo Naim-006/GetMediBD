@@ -138,6 +138,7 @@ public final class SupabaseAuthModels {
         public String phoneConfirmedAt;
         @SerializedName("user_metadata")
         public Map<String, Object> userMetadata;
+        public List<Object> identities;
         public List<FactorDto> factors;
     }
 
@@ -183,7 +184,7 @@ public final class SupabaseAuthModels {
     }
 
     public static class SupabaseErrorDto {
-        public int code;
+        public String code;
         @SerializedName("error_code")
         public String errorCode;
         public String msg;

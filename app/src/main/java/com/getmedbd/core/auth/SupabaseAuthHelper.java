@@ -81,7 +81,7 @@ final class SupabaseAuthHelper {
                 AuthResolution res = resolveAuthenticatedSession(authResp.body(), expectedRole, null);
                 postResolved(callback, res);
             } catch (Exception e) {
-                postError(callback, ErrorMapper.forNetworkFailure(e));
+                postError(callback, ErrorMapper.forUnexpectedFailure(e));
             }
         });
     }
@@ -116,6 +116,15 @@ final class SupabaseAuthHelper {
                 }
 
                 SupabaseAuthModels.AuthResponse body = resp.body();
+
+                // Supabase answers 200 with an empty identity list when the email is
+                // already registered. Never treat that as a new account.
+                if (body.user != null && body.user.identities != null
+                        && body.user.identities.isEmpty()) {
+                    postError(callback, "This email already has an account. Sign in instead, or use a different email.");
+                    return;
+                }
+
                 boolean emailConfirmed = body.user != null
                         && body.user.emailConfirmedAt != null
                         && !body.user.emailConfirmedAt.isEmpty();
@@ -137,7 +146,7 @@ final class SupabaseAuthHelper {
                 AuthResolution res = resolveAuthenticatedSession(body, signupPortal, null);
                 postResolved(callback, res);
             } catch (Exception e) {
-                postError(callback, ErrorMapper.forNetworkFailure(e));
+                postError(callback, ErrorMapper.forUnexpectedFailure(e));
             }
         });
     }
@@ -159,7 +168,7 @@ final class SupabaseAuthHelper {
                 AuthResolution res = resolveAuthenticatedSession(resp.body(), preferredRole, null);
                 postResolved(callback, res);
             } catch (Exception e) {
-                postError(callback, ErrorMapper.forNetworkFailure(e));
+                postError(callback, ErrorMapper.forUnexpectedFailure(e));
             }
         });
     }
@@ -188,7 +197,7 @@ final class SupabaseAuthHelper {
                 AuthResolution res = resolveAuthenticatedSession(synthetic, preferredRole, null);
                 postResolved(callback, res);
             } catch (Exception e) {
-                postError(callback, ErrorMapper.forNetworkFailure(e));
+                postError(callback, ErrorMapper.forUnexpectedFailure(e));
             }
         });
     }
@@ -221,7 +230,7 @@ final class SupabaseAuthHelper {
                 AuthResolution res = resolveAuthenticatedSession(verResp.body(), pendingSession.getRole(), "aal2");
                 postResolved(callback, res);
             } catch (Exception e) {
-                postError(callback, ErrorMapper.forNetworkFailure(e));
+                postError(callback, ErrorMapper.forUnexpectedFailure(e));
             }
         });
     }
@@ -379,9 +388,16 @@ final class SupabaseAuthHelper {
             if (uResp.isSuccessful()) user = uResp.body();
         }
 
-        String uid = user != null && user.id != null ? user.id : "";
+        String uid = user != null && user.id != null ? user.id.trim() : "";
         String email = user != null && user.email != null ? user.email : "";
         boolean emailConfirmed = user != null && user.emailConfirmedAt != null && !user.emailConfirmedAt.isEmpty();
+
+        if (uid.isEmpty()) {
+            return new AuthResolution(
+                    AuthResolution.Outcome.ROLE_DENIED, null, requestedPortal, AccountStatus.RESTRICTED,
+                    "Unable to verify this account session. Please try again.", email, null, null
+            );
+        }
 
         if (!emailConfirmed) {
             return new AuthResolution(
@@ -450,24 +466,31 @@ final class SupabaseAuthHelper {
         }
 
         if (matched == null) {
+            String denialMessage = requestedPortal != null
+                    ? ErrorMapper.forPortalCredentialMismatch(requestedPortal)
+                    : "No active workspace is available for this account. Please contact support.";
             return new AuthResolution(
                     AuthResolution.Outcome.ROLE_DENIED, null, requestedPortal,
-                    AccountStatus.RESTRICTED, ErrorMapper.forUnauthorizedRoute(requestedPortal),
+                    AccountStatus.RESTRICTED, denialMessage,
                     email, null, memberships
             );
         }
 
         if (matched.getStatus() == AccountStatus.PENDING_KYC) {
+            CurrentSession pendingSess = buildSession(uid, fullName, email, phone, matched, AccountStatus.PENDING_KYC,
+                    auth, ctx.phoneVerified, "aal1", memberships, null);
             return new AuthResolution(
-                    AuthResolution.Outcome.PENDING_APPROVAL, null, matched.getRole(),
+                    AuthResolution.Outcome.PENDING_APPROVAL, pendingSess, matched.getRole(),
                     AccountStatus.PENDING_KYC,
                     matched.getStatusReason() != null ? matched.getStatusReason() : ErrorMapper.forAccountStatus(AccountStatus.PENDING_KYC),
                     email, null, memberships
             );
         }
         if (matched.getStatus() == AccountStatus.ACTION_REQUIRED || matched.getStatus() == AccountStatus.REJECTED) {
+            CurrentSession actionSess = buildSession(uid, fullName, email, phone, matched, matched.getStatus(),
+                    auth, ctx.phoneVerified, "aal1", memberships, null);
             return new AuthResolution(
-                    AuthResolution.Outcome.ACTION_REQUIRED, null, matched.getRole(),
+                    AuthResolution.Outcome.ACTION_REQUIRED, actionSess, matched.getRole(),
                     matched.getStatus(),
                     matched.getStatusReason() != null ? matched.getStatusReason() : ErrorMapper.forAccountStatus(matched.getStatus()),
                     email, null, memberships
@@ -523,9 +546,22 @@ final class SupabaseAuthHelper {
             boolean phoneVerified, String aal, List<RoleMembership> memberships,
             @Nullable List<String> serverPermissions
     ) {
+        return buildSession(uid, fullName, email, phone, activeRole, AccountStatus.ACTIVE,
+                auth, phoneVerified, aal, memberships, serverPermissions);
+    }
+
+    private CurrentSession buildSession(
+            String uid, String fullName, String email, String phone,
+            RoleMembership activeRole, AccountStatus resolvedStatus,
+            SupabaseAuthModels.AuthResponse auth,
+            boolean phoneVerified, String aal, List<RoleMembership> memberships,
+            @Nullable List<String> serverPermissions
+    ) {
         long ttlMs = (auth.expiresIn > 0 ? auth.expiresIn : 3600L) * 1000L;
-        java.util.Set<String> perms = PermissionManager.defaultPermissionsForRole(activeRole.getRole());
-        if (serverPermissions != null && !serverPermissions.isEmpty()
+        java.util.Set<String> perms = resolvedStatus.canAccessPortal()
+                ? PermissionManager.defaultPermissionsForRole(activeRole.getRole())
+                : java.util.Collections.emptySet();
+        if (resolvedStatus.canAccessPortal() && serverPermissions != null && !serverPermissions.isEmpty()
                 && (activeRole.getRole() == PortalRole.ADMIN || activeRole.getRole() == PortalRole.SUPER_ADMIN)) {
             perms = new java.util.HashSet<>(serverPermissions);
         }
@@ -535,7 +571,7 @@ final class SupabaseAuthHelper {
                 email,
                 phone,
                 activeRole.getRole(),
-                AccountStatus.ACTIVE,
+                resolvedStatus,
                 activeRole.getScopedEntityId() != null ? activeRole.getScopedEntityId() : uid,
                 perms,
                 auth.accessToken,

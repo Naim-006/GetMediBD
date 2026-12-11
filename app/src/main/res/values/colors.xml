@@ -10,9 +10,9 @@
     <color name="white">#FFFFFFFF</color>
 
     <!-- Clean Commercial Healthcare Light Mode Tokens (Default) -->
-    <color name="gm_canvas_start">#F5F7F6</color>
-    <color name="gm_canvas_mid">#F5F7F6</color>
-    <color name="gm_canvas_end">#F5F7F6</color>
+    <color name="gm_canvas_start">#F7F9F8</color>
+    <color name="gm_canvas_mid">#F7F9F8</color>
+    <color name="gm_canvas_end">#F7F9F8</color>
 
     <!-- No blotchy orbs in Light Mode -->
     <color name="gm_orb_primary">#00000000</color>
@@ -32,7 +32,7 @@
     <color name="gm_glass_subtle">#EFF3F1</color>
     <color name="gm_glass_overlay">#40FFFFFF</color>
     <color name="gm_sheet_bg">#FFFFFF</color>
-    <color name="gm_dock_bg">#F2FFFFFF</color>
+    <color name="gm_dock_bg">#B8FFFFFF</color>
     <color name="gm_scrim">#6614251F</color>
 
     <!-- Clean 1dp Hairline Borders & Dividers -->

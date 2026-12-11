@@ -16,7 +16,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:fontFamily="@font/manrope_bold"
         android:text="Select Dhaka Location &amp; Address"
         android:textColor="@color/gm_text_primary"
         android:textSize="24sp" />
@@ -42,7 +42,7 @@
         android:layout_height="44dp"
         android:layout_marginTop="6dp"
         android:background="@drawable/bg_pill_glass"
-        android:fontFamily="@font/plus_jakarta_sans_semibold"
+        android:fontFamily="@font/manrope_semibold"
         android:gravity="center"
         android:text="Manage Saved Dhaka Addresses →"
         android:textColor="@color/gm_soft_sage"
