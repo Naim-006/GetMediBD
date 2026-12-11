@@ -17,9 +17,9 @@ import com.getmedbd.ui.components.GlassMotionHelper;
 import java.util.List;
 
 /**
- * Customer & Cross-Portal Notification Center (Demo Alerts).
+ * Customer & Cross-Portal Notification Center synced with Supabase notifications.
  */
-public class NotificationsActivity extends BaseActivity {
+public class NotificationsActivity extends BaseActivity implements DemoEcosystemRepository.EcosystemListener {
 
     private ActivityNotificationsBinding binding;
 
@@ -52,8 +52,27 @@ public class NotificationsActivity extends BaseActivity {
             for (DemoModels.NotificationItem n : DemoEcosystemRepository.getInstance().getNotifications()) {
                 n.read = true;
             }
+            com.getmedbd.db.remote.supabase.SupabaseLiveSync.markNotificationRead(this, null);
             render();
         });
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        DemoEcosystemRepository.getInstance().addListener(this);
+        render();
+    }
+
+    @Override
+    protected void onStop() {
+        DemoEcosystemRepository.getInstance().removeListener(this);
+        super.onStop();
+    }
+
+    @Override
+    public void onEcosystemUpdated() {
+        render();
     }
 
     private void render() {
@@ -83,7 +102,7 @@ public class NotificationsActivity extends BaseActivity {
                 card.setBackgroundResource(n.read ? R.drawable.bg_glass_card : R.drawable.bg_glass_elevated);
 
                 TextView meta = new TextView(NotificationsActivity.this);
-                meta.setText((n.portal + " · " + n.time).toUpperCase());
+                meta.setText(n.portal + " · " + n.time);
                 meta.setTextSize(10f);
                 meta.setTextColor(ContextCompat.getColor(NotificationsActivity.this, R.color.gm_soft_sage));
 
@@ -104,6 +123,7 @@ public class NotificationsActivity extends BaseActivity {
                 card.addView(body);
                 card.setOnClickListener(v -> {
                     n.read = true;
+                    com.getmedbd.db.remote.supabase.SupabaseLiveSync.markNotificationRead(NotificationsActivity.this, n.id);
                     notifyItemChanged(pos);
                 });
             }
