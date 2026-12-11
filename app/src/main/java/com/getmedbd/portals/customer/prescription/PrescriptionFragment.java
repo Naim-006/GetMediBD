@@ -1,8 +1,11 @@
 package com.getmedbd.portals.customer.prescription;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -51,6 +54,10 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
     private String selectedPharmacyId = "p1";
     @Nullable
     private Uri selectedRxUri = null;
+    @Nullable
+    private StorageContract.UploadedObject pendingUploadedAttachment = null;
+    private String ocrDoctor = "Uploaded Prescription";
+    private String ocrHospital = "Pending Registered Pharmacist Check";
 
     private final ActivityResultLauncher<String> pickGalleryLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -74,6 +81,28 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
             });
 
     @Nullable
+    private Runnable pendingPermissionAction = null;
+
+    private final ActivityResultLauncher<String[]> requestPermissionsLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                boolean granted = true;
+                for (Boolean v : result.values()) {
+                    if (v == null || !v) {
+                        granted = false;
+                        break;
+                    }
+                }
+                if (granted && pendingPermissionAction != null) {
+                    Runnable action = pendingPermissionAction;
+                    pendingPermissionAction = null;
+                    action.run();
+                } else if (!granted && isAdded()) {
+                    pendingPermissionAction = null;
+                    Toast.makeText(requireContext(), "Permission is required to continue.", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+    @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentPrescriptionBinding.inflate(inflater, container, false);
@@ -93,10 +122,10 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
         GlassMotionHelper.attachSpringPress(binding.btnRxSubmitToDesk);
 
         if (AppRuntimeConfig.isProductionMode()) {
-            binding.btnRxCamera.setOnClickListener(v -> takeCameraPreviewLauncher.launch(null));
-            binding.btnRxGallery.setOnClickListener(v -> pickGalleryLauncher.launch("image/*"));
+            binding.btnRxCamera.setOnClickListener(v -> launchCameraWithPermission());
+            binding.btnRxGallery.setOnClickListener(v -> launchGalleryWithPermission());
             binding.btnRxQuickDemoScan.setVisibility(View.GONE);
-            binding.btnRxConfirmScan.setText("Upload & Request Pharmacist Review");
+            binding.btnRxConfirmScan.setText("Scan & Verify Prescription");
         } else {
             View.OnClickListener toPreview = v -> showStep(1);
             binding.btnRxCamera.setOnClickListener(toPreview);
@@ -124,6 +153,41 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private void launchCameraWithPermission() {
+        runWithPermissions(new String[]{Manifest.permission.CAMERA}, () -> takeCameraPreviewLauncher.launch(null));
+    }
+
+    private void launchGalleryWithPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runWithPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES}, () -> pickGalleryLauncher.launch("image/*"));
+        } else if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+            // GetContent works without storage permission on most devices, but request when needed for older OS.
+            String perm = Manifest.permission.READ_EXTERNAL_STORAGE;
+            if (ContextCompat.checkSelfPermission(requireContext(), perm) == PackageManager.PERMISSION_GRANTED) {
+                pickGalleryLauncher.launch("image/*");
+            } else {
+                runWithPermissions(new String[]{perm}, () -> pickGalleryLauncher.launch("image/*"));
+            }
+        } else {
+            pickGalleryLauncher.launch("image/*");
+        }
+    }
+
+    private void runWithPermissions(@NonNull String[] permissions, @NonNull Runnable action) {
+        List<String> missing = new ArrayList<>();
+        for (String p : permissions) {
+            if (ContextCompat.checkSelfPermission(requireContext(), p) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(p);
+            }
+        }
+        if (missing.isEmpty()) {
+            action.run();
+            return;
+        }
+        pendingPermissionAction = action;
+        requestPermissionsLauncher.launch(missing.toArray(new String[0]));
     }
 
     @Override
@@ -207,32 +271,78 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
                         return;
                     }
 
-                    String area = DemoEcosystemRepository.getInstance().getSelectedArea();
-                    RepositoryProvider.prescriptions(requireContext()).submitPrescriptionWithAttachment(
-                            selectedPharmacyId,
-                            sess.getFullName().isEmpty() ? "Customer" : sess.getFullName(),
-                            area,
-                            "Uploaded Prescription",
-                            "Pending Registered Pharmacist Check",
-                            Collections.emptyList(),
-                            upRes.data,
-                            rxRes -> {
-                                if (!isAdded() || binding == null) return;
-                                if (rxRes.status == ServiceResult.Status.LOADING) return;
-                                binding.lottieRxScan.cancelAnimation();
-                                showStep(0);
-                                if (rxRes.isSuccess() && rxRes.data != null) {
-                                    selectedRxUri = null;
-                                    Toast.makeText(requireContext(),
-                                            "Rx #" + rxRes.data.id + " uploaded securely. Awaiting pharmacist review & quote.",
-                                            Toast.LENGTH_LONG).show();
-                                    renderHistory();
-                                } else {
-                                    Toast.makeText(requireContext(),
-                                            rxRes.errorMessage != null ? rxRes.errorMessage : "Submission failed.",
-                                            Toast.LENGTH_LONG).show();
-                                }
-                            });
+                    pendingUploadedAttachment = upRes.data;
+                    if (com.getmedbd.adb.ai.GeminiOcrService.isOcrEnabled()) {
+                        com.getmedbd.adb.ai.GeminiOcrService.extractPrescription(
+                                requireContext(), selectedRxUri,
+                                new com.getmedbd.adb.ai.GeminiOcrService.Callback() {
+                                    @Override
+                                    public void onSuccess(@NonNull com.getmedbd.adb.ai.GeminiOcrService.OcrResult result) {
+                                        if (!isAdded() || binding == null) return;
+                                        binding.lottieRxScan.cancelAnimation();
+                                        ocrDoctor = result.doctorName;
+                                        ocrHospital = result.hospital;
+                                        draftLines.clear();
+                                        draftLines.addAll(result.lines);
+                                        renderDraftReview();
+                                        showStep(3);
+                                        Toast.makeText(requireContext(),
+                                                "AI extracted " + result.lines.size() + " medicine(s). Verify before submitting.",
+                                                Toast.LENGTH_LONG).show();
+                                    }
+
+                                    @Override
+                                    public void onError(@NonNull String message) {
+                                        if (!isAdded() || binding == null) return;
+                                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                                        submitUploadedPrescription(sess, Collections.emptyList(), upRes.data);
+                                    }
+                                });
+                        return;
+                    }
+                    submitUploadedPrescription(sess, Collections.emptyList(), upRes.data);
+                });
+    }
+
+    private void submitUploadedPrescription(
+            @NonNull CurrentSession sess,
+            @NonNull List<DemoModels.DetectedLine> lines,
+            @Nullable StorageContract.UploadedObject attachment
+    ) {
+        if (attachment == null) {
+            binding.lottieRxScan.cancelAnimation();
+            showStep(1);
+            Toast.makeText(requireContext(), "Missing uploaded prescription attachment.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String area = DemoEcosystemRepository.getInstance().getSelectedArea();
+        binding.btnRxSubmitToDesk.setEnabled(false);
+        RepositoryProvider.prescriptions(requireContext()).submitPrescriptionWithAttachment(
+                selectedPharmacyId,
+                sess.getFullName().isEmpty() ? "Customer" : sess.getFullName(),
+                area,
+                ocrDoctor,
+                ocrHospital,
+                lines,
+                attachment,
+                rxRes -> {
+                    if (!isAdded() || binding == null) return;
+                    if (rxRes.status == ServiceResult.Status.LOADING) return;
+                    binding.btnRxSubmitToDesk.setEnabled(true);
+                    binding.lottieRxScan.cancelAnimation();
+                    showStep(0);
+                    if (rxRes.isSuccess() && rxRes.data != null) {
+                        selectedRxUri = null;
+                        pendingUploadedAttachment = null;
+                        Toast.makeText(requireContext(),
+                                "Rx #" + rxRes.data.id + " submitted securely. Awaiting pharmacist review & quote.",
+                                Toast.LENGTH_LONG).show();
+                        renderHistory();
+                    } else {
+                        Toast.makeText(requireContext(),
+                                rxRes.errorMessage != null ? rxRes.errorMessage : "Submission failed.",
+                                Toast.LENGTH_LONG).show();
+                    }
                 });
     }
 
@@ -342,6 +452,10 @@ public class PrescriptionFragment extends Fragment implements DemoEcosystemRepos
         }
         if (selected.isEmpty()) {
             Toast.makeText(requireContext(), "Select at least one item to submit.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (AppRuntimeConfig.isProductionMode()) {
+            submitUploadedPrescription(sess, selected, pendingUploadedAttachment);
             return;
         }
         DemoModels.DemoPrescription rx = DemoEcosystemRepository.getInstance()
